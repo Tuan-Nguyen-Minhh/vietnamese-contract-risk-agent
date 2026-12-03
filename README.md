@@ -1,21 +1,162 @@
 # vietnamese-contract-check
 
-Công cụ rà soát hợp đồng tiếng Việt: phát hiện các điều khoản rủi ro, trái luật hoặc bất lợi, đối chiếu với pháp luật Việt Nam hiện hành và đề xuất cách sửa.
+**AI agent rà soát hợp đồng tiếng Việt.** Người dùng upload hợp đồng, agent tự động phân tích ngay và trả về báo cáo gồm hai phần tách biệt:
 
-> ⚠️ **Lưu ý:** Kết quả của công cụ chỉ mang tính tham khảo, **không thay thế ý kiến tư vấn của luật sư**. Văn bản pháp luật thay đổi thường xuyên — luôn kiểm tra hiệu lực văn bản trước khi áp dụng.
+1. **⚖️ Sai luật** — điều khoản trái pháp luật Việt Nam, có thể bị vô hiệu hoặc không thi hành được.
+2. **⚠️ Bất lợi** — điều khoản hợp pháp nhưng gây thiệt cho chính người dùng.
+
+Mỗi vấn đề đều chỉ rõ vị trí trong hợp đồng, trích nguyên văn, nêu căn cứ pháp lý (với lỗi sai luật) và đề xuất cách viết lại.
+
+> ⚠️ **Lưu ý:** Kết quả của agent chỉ mang tính tham khảo, **không thay thế ý kiến tư vấn của luật sư**. Văn bản pháp luật thay đổi thường xuyên — luôn kiểm tra hiệu lực văn bản trước khi áp dụng.
 
 ---
 
-## Mục tiêu
+## Mục lục
 
-- **Đọc hợp đồng** từ file `.docx`, `.pdf` (kể cả bản scan qua OCR) hoặc văn bản thuần.
-- **Tách điều khoản** theo cấu trúc Điều / Khoản / Điểm.
-- **Phân loại hợp đồng** (lao động, mua bán, thuê nhà, dịch vụ, vay...) để chọn bộ luật áp dụng.
-- **Phát hiện rủi ro** và gắn mức độ: 🔴 Cao (vô hiệu / trái luật) · 🟠 Trung bình (bất lợi, mơ hồ) · 🟡 Thấp (thiếu sót, nên bổ sung).
-- **Trích dẫn căn cứ pháp lý** cụ thể (số hiệu văn bản, điều, khoản) cho từng cảnh báo.
-- **Đề xuất sửa đổi** điều khoản và xuất báo cáo (HTML / PDF / JSON).
+1. [Trải nghiệm người dùng](#1-trải-nghiệm-người-dùng)
+2. [Agent kiểm tra những gì](#2-agent-kiểm-tra-những-gì)
+3. [Báo cáo mẫu](#3-báo-cáo-mẫu)
+4. [Văn bản pháp luật làm cơ sở đối chiếu](#4-văn-bản-pháp-luật-làm-cơ-sở-đối-chiếu)
+5. [Kiến trúc agent](#5-kiến-trúc-agent)
+6. [Lộ trình](#6-lộ-trình)
+7. [Nguồn văn bản pháp luật](#7-nguồn-văn-bản-pháp-luật)
+8. [Đóng góp](#8-đóng-góp)
 
-## Văn bản pháp luật đề xuất làm cơ sở đối chiếu
+---
+
+## 1. Trải nghiệm người dùng
+
+```
+Upload hợp đồng ──► (tùy chọn) Chọn vai trò của bạn ──► Agent tự phân tích ──► Báo cáo ──► Hỏi tiếp
+```
+
+1. **Upload** file `.docx`, `.pdf` (kể cả bản scan) hoặc dán văn bản.
+2. **Chọn vai trò (tùy chọn):** bạn là bên nào trong hợp đồng, ví dụ Bên mua, người lao động, bên thuê nhà.
+   - Vai trò quyết định phần **Bất lợi**. Cùng một điều khoản có thể bất lợi cho bên này nhưng có lợi cho bên kia.
+   - Nếu bạn bỏ qua, agent tự đoán vai trò và ghi rõ giả định đó ở đầu báo cáo.
+3. **Agent tự chạy đến hết, không cần nhập lệnh.** Khi thiếu thông tin, agent không dừng lại để hỏi. Nó dùng giả định hợp lý, ví dụ thiếu ngày ký thì lấy ngày upload, rồi ghi rõ giả định vào báo cáo.
+4. **Nhận báo cáo** với phần Sai luật trước, phần Bất lợi sau.
+5. **Hỏi tiếp** nếu cần, ví dụ: "Nếu tôi muốn đơn phương chấm dứt thì sao?" hoặc "Viết lại Điều 8 giúp tôi". Bạn cũng có thể sửa giả định, ví dụ: "Ngày ký là 01/02/2025". Khi đó agent phân tích lại.
+
+---
+
+## 2. Agent kiểm tra những gì
+
+### So sánh hai loại vấn đề
+
+| | ⚖️ Sai luật | ⚠️ Bất lợi |
+|---|---|---|
+| **Bản chất** | Trái quy định bắt buộc của pháp luật | Hợp pháp, nhưng người dùng chịu thiệt |
+| **Hậu quả** | Điều khoản hoặc cả hợp đồng có thể vô hiệu; có thể bị xử phạt | Vẫn có hiệu lực, người dùng phải chịu nếu đã ký |
+| **Phụ thuộc vai trò người dùng?** | Không, sai với mọi bên | Có, chỉ tính từ phía người dùng |
+| **Căn cứ** | Bắt buộc trích dẫn điều luật cụ thể | Dựa trên thông lệ, so sánh với điều khoản cân bằng; trích luật nếu có liên quan |
+| **Mức độ** | 🔴 Luôn là mức cao nhất | 🟠 Nghiêm trọng · 🟡 Nên cải thiện |
+| **Thứ tự trong báo cáo** | Đứng đầu | Đứng sau |
+
+### 2.1. ⚖️ Sai luật
+
+Agent chỉ kết luận "sai luật" khi tìm được điều luật cụ thể, **còn hiệu lực tại ngày ký hợp đồng**. Nếu không tìm được căn cứ, vấn đề bị hạ xuống phần Bất lợi hoặc bị loại khỏi báo cáo.
+
+| Nhóm | Ví dụ |
+|---|---|
+| **L1. Vượt ngưỡng luật định** | Phạt vi phạm hợp đồng thương mại vượt 8% (Đ.301 Luật Thương mại, áp dụng đến 31/12/2027); lãi suất vay vượt 20%/năm (Đ.468 BLDS); thử việc quá thời hạn hoặc lương thử việc dưới 85% (Đ.25–26 BLLĐ); lương thấp hơn lương tối thiểu vùng; cọc nhà hình thành trong tương lai vượt 5% giá bán (Đ.23 Luật KDBĐS) |
+| **L2. Điều khoản bị luật cấm** | Người sử dụng lao động giữ giấy tờ gốc hoặc buộc người lao động đặt cọc (Đ.17 BLLĐ); điều khoản không có hiệu lực trong hợp đồng theo mẫu với người tiêu dùng (Luật BVQLNTD 2023); xử lý dữ liệu cá nhân không có sự đồng ý (Luật BVDLCN 2025) |
+| **L3. Sai hình thức** | Thiếu công chứng/chứng thực khi luật bắt buộc, ví dụ mua bán nhà ở; sai loại hợp đồng lao động (Đ.20 BLLĐ) |
+| **L4. Sai chủ thể / thẩm quyền** | Người ký không phải người đại diện theo pháp luật và không có giấy ủy quyền; chủ thể không đủ điều kiện kinh doanh BĐS |
+| **L5. Nội dung vô hiệu** | Mục đích hoặc nội dung vi phạm điều cấm của luật, trái đạo đức xã hội (Đ.123 BLDS); giao dịch giả tạo (Đ.124 BLDS) |
+
+### 2.2. ⚠️ Bất lợi
+
+Agent đánh giá các điều khoản **từ phía người dùng**, so sánh với một điều khoản cân bằng thông thường.
+
+| Nhóm | Ví dụ | Mức độ thường gặp |
+|---|---|---|
+| **B1. Mất cân bằng quyền lợi** | Chỉ bên kia được đơn phương chấm dứt hoặc sửa đổi; bên kia được miễn trừ toàn bộ trách nhiệm; người dùng bồi thường không giới hạn; phạt chỉ áp dụng một chiều | 🟠 |
+| **B2. Thiếu điều khoản bảo vệ** | Không có bất khả kháng, giải quyết tranh chấp, luật áp dụng, bảo mật, bảo hành, thời hạn thanh toán, điều kiện nghiệm thu | 🟠 / 🟡 |
+| **B3. Ngôn ngữ mơ hồ** | "trong thời gian hợp lý", "theo quyết định của Bên A", "các chi phí phát sinh khác" không có giới hạn | 🟠 / 🟡 |
+| **B4. Mâu thuẫn nội bộ** | Số tiền bằng số và bằng chữ khác nhau; hai điều khoản quy định khác nhau về cùng một việc; phụ lục trái với hợp đồng chính | 🟠 |
+| **B5. Bất lợi về thủ tục** | Giải quyết tranh chấp tại nơi xa người dùng; trọng tài tốn kém với hợp đồng giá trị nhỏ; thời hạn khiếu nại quá ngắn | 🟡 |
+
+> Một điều khoản có thể vừa sai luật vừa bất lợi. Khi đó agent xếp nó vào **Sai luật** và ghi thêm ảnh hưởng bất lợi trong phần giải thích.
+
+---
+
+## 3. Báo cáo mẫu
+
+Ví dụ báo cáo cho hợp đồng mua bán hàng hóa. Người dùng chọn vai trò **Bên mua**.
+
+```markdown
+# Báo cáo rà soát: Hợp đồng mua bán thiết bị số 12/2026/HĐMB
+
+**Loại hợp đồng:** Mua bán hàng hóa (thương mại)
+**Ngày ký:** 15/03/2026 → áp dụng luật có hiệu lực tại ngày này
+**Vai trò của bạn:** Bên mua
+**Giả định:** Không có
+
+Tóm tắt: 2 lỗi sai luật · 3 điểm bất lợi (2 🟠, 1 🟡)
+
+## ⚖️ Sai luật
+
+### 🔴 [L1] Điều 8, khoản 2 — Mức phạt vượt trần luật định
+> "Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 15% giá trị hợp đồng."
+
+- **Căn cứ:** Điều 301 Luật Thương mại 2005 (36/2005/QH11): mức phạt không quá 8% giá trị
+  phần nghĩa vụ bị vi phạm.
+- **Vì sao sai:** Mức 15% vượt trần 8%, và tính trên toàn bộ giá trị hợp đồng thay vì
+  phần nghĩa vụ bị vi phạm.
+- **Hậu quả:** Phần vượt 8% không được tòa án/trọng tài chấp nhận.
+- **Đề xuất viết lại:** "Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 8% giá trị phần
+  hàng hóa giao chậm hoặc không giao."
+
+### 🔴 [L4] Phần ký kết — Người ký không có thẩm quyền rõ ràng
+...
+
+## ⚠️ Bất lợi cho Bên mua
+
+### 🟠 [B1] Điều 11 — Chỉ Bên bán được đơn phương chấm dứt
+> "Bên bán có quyền đơn phương chấm dứt hợp đồng bằng văn bản báo trước 07 ngày."
+
+- **Vì sao bất lợi:** Bên mua không có quyền tương ứng, kể cả khi Bên bán giao hàng chậm.
+- **Đề xuất:** Bổ sung quyền đơn phương chấm dứt cho Bên mua khi Bên bán chậm giao hàng
+  quá 15 ngày, kèm quyền đòi hoàn tiền đã thanh toán.
+
+### 🟠 [B4] Điều 3 và Điều 5 — Mâu thuẫn thời hạn thanh toán
+...
+
+### 🟡 [B2] Thiếu điều khoản bảo hành
+...
+
+---
+Các trích dẫn pháp luật đã được đối chiếu với nguyên văn tại ngày 15/03/2026.
+Báo cáo mang tính tham khảo, không thay thế tư vấn của luật sư.
+```
+
+Báo cáo cũng xuất được dạng **JSON** để tích hợp vào hệ thống khác:
+
+```json
+{
+  "contract_type": "mua_ban_hang_hoa",
+  "signed_date": "2026-03-15",
+  "user_party": "ben_mua",
+  "assumptions": [],
+  "findings": [
+    {
+      "category": "illegal",
+      "group": "L1",
+      "severity": "high",
+      "location": "Điều 8, khoản 2",
+      "quote": "Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 15% giá trị hợp đồng.",
+      "legal_basis": [{"law": "36/2005/QH11", "article": "301"}],
+      "explanation": "Mức 15% vượt trần 8%...",
+      "suggestion": "Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 8%..."
+    }
+  ]
+}
+```
+
+---
+
+## 4. Văn bản pháp luật làm cơ sở đối chiếu
 
 > Tình trạng hiệu lực tra cứu ngày **03/12/2026**. Nguồn chủ yếu là báo chí và các trang thư viện pháp luật. Một số luật mới thông qua chưa công bố số hiệu, cần đối chiếu Công báo trước khi đưa vào quy tắc.
 
@@ -25,13 +166,13 @@ Công cụ rà soát hợp đồng tiếng Việt: phát hiện các điều kho
   - Luật có hiệu lực chung từ **01/7/2027**.
   - Từ **01/01/2028**, Chương VII Luật Thương mại 2005 bị bãi bỏ. Chương này gồm Đ.292–319: chế tài, trần phạt 8% (Đ.301), miễn trách nhiệm (Đ.294) và thời hiệu 2 năm (Đ.319).
   - Sau mốc đó, phạt vi phạm trong hợp đồng thương mại theo Bộ luật Dân sự: các bên tự thỏa thuận mức phạt (Đ.418).
-  - Số hiệu luật chưa xác nhận.
+  - Số hiệu luật chưa xác nhận. Cần kiểm tra điều khoản chuyển tiếp: trần 8% áp dụng theo ngày ký hay ngày vi phạm.
 - **Bộ luật Lao động có luật sửa đổi.** Quốc hội thông qua ngày 21/11/2026, hiệu lực **01/3/2027**. Nội dung chính: thêm ngày nghỉ và đổi cơ chế cho thuê lại lao động. Số hiệu chưa xác nhận.
 - **Luật Đầu tư 2020 đã bị thay thế** bởi Luật Đầu tư 2025 (143/2025/QH15), hiệu lực 01/3/2026.
 - **Luật Xây dựng 2014 đã bị thay thế** bởi Luật Xây dựng 2025 (135/2025/QH15), hiệu lực 01/7/2026. Nghị định 37/2015/NĐ-CP về hợp đồng xây dựng được thay bằng **Nghị định 210/2026/NĐ-CP**.
 - **Nghị định 13/2023/NĐ-CP đã hết hiệu lực** từ 01/01/2026. Văn bản thay thế là Luật Bảo vệ dữ liệu cá nhân (91/2025/QH15) và Nghị định 356/2025/NĐ-CP.
 
-➡️ Vì vậy, mỗi quy tắc phải có **khoảng hiệu lực** (`effective_from` / `effective_to`). Engine chọn quy tắc theo **ngày ký hợp đồng**. Xem ví dụ quy tắc bên dưới.
+➡️ Vì vậy, mỗi văn bản luật và mỗi quy tắc đều phải có **khoảng hiệu lực** (`effective_from` / `effective_to`). Agent chọn luật và quy tắc theo **ngày ký hợp đồng**.
 
 ### Nền tảng (áp dụng cho mọi hợp đồng)
 
@@ -54,58 +195,85 @@ Công cụ rà soát hợp đồng tiếng Việt: phát hiện các điều kho
 | Doanh nghiệp / góp vốn | Luật Doanh nghiệp 2020 (59/2020/QH14), sửa đổi bởi 76/2025/QH15; Luật Đầu tư 2025 (143/2025/QH15) | Luật Doanh nghiệp sửa đổi có hiệu lực 01/7/2025. Luật Đầu tư 2025 có hiệu lực 01/3/2026 | Thẩm quyền ký kết, người đại diện theo pháp luật, góp vốn, chuyển nhượng phần vốn, chủ sở hữu hưởng lợi |
 | Xây dựng | Luật Xây dựng 2025 (135/2025/QH15), Nghị định 210/2026/NĐ-CP | Hiệu lực 01/7/2026, thay Luật 50/2014/QH13 và Nghị định 37/2015/NĐ-CP | Bảo đảm thực hiện hợp đồng, tạm ứng, nghiệm thu, điều chỉnh giá (cả hợp đồng trọn gói) |
 
-> Gợi ý lộ trình: làm **Bộ luật Dân sự + Luật Thương mại + Bộ luật Lao động** trước, vì ba luật này phủ phần lớn hợp đồng phổ biến. Sau đó mở rộng sang nhà ở và người tiêu dùng.
+> Gợi ý thứ tự làm: **Bộ luật Dân sự + Luật Thương mại + Bộ luật Lao động** trước, vì ba luật này phủ phần lớn hợp đồng phổ biến. Sau đó mở rộng sang nhà ở và người tiêu dùng.
 
-## Các nhóm rủi ro cần phát hiện
+---
 
-1. **Trái luật / có nguy cơ vô hiệu** — phạt vi phạm vượt 8% (hợp đồng thương mại ký trước 01/01/2028), lãi suất vượt 20%/năm, thử việc quá thời hạn luật định, thiếu công chứng khi bắt buộc.
-2. **Mất cân bằng quyền lợi** — một bên được đơn phương chấm dứt/sửa đổi, miễn trừ toàn bộ trách nhiệm, bồi thường không giới hạn.
-3. **Thiếu điều khoản quan trọng** — bất khả kháng, giải quyết tranh chấp, luật áp dụng, bảo mật, thời hạn thanh toán.
-4. **Ngôn ngữ mơ hồ** — "trong thời gian hợp lý", "theo quyết định của Bên A", không xác định số tiền hoặc thời hạn cụ thể.
-5. **Rủi ro chủ thể** — người ký không có thẩm quyền, thiếu giấy ủy quyền, thông tin các bên không đầy đủ.
-6. **Mâu thuẫn nội bộ** — số tiền bằng số và bằng chữ khác nhau, các điều khoản chồng chéo.
+## 5. Kiến trúc agent
 
-## Kiến trúc đề xuất
+### 5.1. Luồng xử lý khi upload
 
 ```
-Hợp đồng (.docx/.pdf/.txt)
+Upload hợp đồng (+ vai trò người dùng, nếu có)
         │
         ▼
- 1. Trích xuất văn bản (python-docx, pdfplumber, OCR: Tesseract vie / VietOCR)
+┌──────────────────────────────────────────────────────────────┐
+│  AGENT (LLM có tool use) — tự chạy đến hết, không chờ lệnh   │
+│                                                              │
+│  B1. Hiểu hợp đồng                                           │
+│      đọc file → tách Điều/Khoản/Điểm → xác định loại hợp     │
+│      đồng, các bên, ngày ký, giá trị, vai trò người dùng     │
+│      Thiếu thông tin → đặt giả định, ghi lại                 │
+│                                                              │
+│  B2. Lập kế hoạch                                            │
+│      chọn văn bản luật còn hiệu lực tại ngày ký              │
+│      chọn bộ quy tắc và nhóm rủi ro cần kiểm tra             │
+│                                                              │
+│  B3. Kiểm tra SAI LUẬT (L1–L5)                               │
+│      • chạy quy tắc cứng (ngưỡng %, thời hạn, hình thức)     │
+│      • tra điều luật, phân tích các điều khoản còn lại       │
+│                                                              │
+│  B4. Kiểm tra BẤT LỢI (B1–B5) từ phía người dùng             │
+│      • so với điều khoản cân bằng thông thường               │
+│      • rà điều khoản bị thiếu theo checklist loại hợp đồng   │
+│                                                              │
+│  B5. Tự kiểm chứng                                           │
+│      • mở lại nguyên văn từng điều luật được trích dẫn       │
+│      • lỗi "sai luật" không có căn cứ → hạ xuống bất lợi     │
+│        hoặc loại bỏ                                          │
+│      • kiểm tra trích dẫn hợp đồng khớp nguyên văn           │
+└──────────────────────────────────────────────────────────────┘
         │
         ▼
- 2. Tách điều khoản + phân loại hợp đồng
+Báo cáo: Giả định → ⚖️ Sai luật → ⚠️ Bất lợi
         │
         ▼
- 3. Kiểm tra theo luật
-    ├─ Rule engine: quy tắc cứng (ngưỡng %, thời hạn, từ khóa) — nhanh, giải thích được
-    └─ LLM + RAG: truy xuất điều luật liên quan từ kho văn bản → phân tích ngữ nghĩa
-        │
-        ▼
- 4. Báo cáo: danh sách rủi ro, mức độ, căn cứ pháp lý, đề xuất sửa
+Người dùng hỏi tiếp / sửa giả định → agent phân tích lại phần liên quan
 ```
 
-Kết hợp hai lớp: **rule engine** bắt chính xác các vi phạm định lượng; **LLM + RAG** xử lý các điều khoản cần hiểu ngữ cảnh. Mọi cảnh báo phải kèm trích dẫn điều luật cụ thể để người dùng tự kiểm chứng.
+### 5.2. Bộ công cụ (tools) của agent
 
-### Cấu trúc thư mục dự kiến
+| Tool | Chức năng | Dùng ở bước |
+|---|---|---|
+| `read_contract(file)` | Đọc `.docx` / `.pdf`, chạy OCR nếu là bản scan (Tesseract `vie` / VietOCR) | B1 |
+| `segment_clauses(text)` | Tách Điều / Khoản / Điểm, trả về danh sách điều khoản có id và vị trí | B1 |
+| `extract_metadata(text)` | Lấy các bên, ngày ký, giá trị, loại hợp đồng; đoán vai trò người dùng nếu chưa chọn | B1 |
+| `search_law(query, date)` | Tìm điều luật liên quan trong kho `laws/`, chỉ trả bản có hiệu lực tại `date` | B2, B3 |
+| `get_article(law_id, article, date)` | Lấy nguyên văn một điều luật để trích dẫn và kiểm chứng | B3, B5 |
+| `run_rules(clauses, contract_type, date)` | Chạy quy tắc cứng trong `rules/`, trả về các vi phạm định lượng | B3, B4 |
+| `get_checklist(contract_type, party)` | Danh sách điều khoản cần có để bảo vệ một bên, theo loại hợp đồng | B4 |
+| `write_report(findings, assumptions)` | Xuất báo cáo Markdown / HTML / PDF / JSON | Cuối |
 
-```
-vietnamese-contract-check/
-├── laws/            # Kho văn bản pháp luật (đã tách theo điều, kèm ngày hiệu lực)
-├── rules/           # Quy tắc kiểm tra dạng YAML, nhóm theo loại hợp đồng
-├── src/
-│   ├── extract/     # Đọc file, OCR
-│   ├── segment/     # Tách điều khoản, phân loại
-│   ├── checks/      # Rule engine + LLM
-│   └── report/      # Xuất báo cáo
-├── samples/         # Hợp đồng mẫu để thử nghiệm
-└── tests/
-```
+### 5.3. Nguyên tắc an toàn (guardrails)
 
-### Ví dụ một quy tắc
+- **"Sai luật" phải có căn cứ.** Mọi điều luật trong phần Sai luật phải lấy qua `get_article` và còn hiệu lực tại ngày ký. Thiếu căn cứ thì không được gọi là sai luật.
+- **Không trích dẫn từ trí nhớ.** Trích dẫn không khớp nguyên văn sẽ bị loại.
+- **Quy tắc cứng được ưu tiên.** Với vi phạm định lượng (phạt %, lãi suất, thời gian thử việc), kết quả của `run_rules` quyết định. LLM chỉ giải thích và đề xuất cách sửa.
+- **Không dừng giữa chừng.** Thiếu thông tin thì đặt giả định, ghi rõ ở đầu báo cáo, và cho người dùng sửa sau.
+- **Bất lợi luôn tính theo vai trò người dùng.** Không đánh giá bất lợi chung chung.
+- **Không chắc thì nói không chắc.** Agent ghi rõ mức độ tin cậy và khuyên hỏi luật sư với mọi lỗi 🔴.
+- **Bảo mật.** Hợp đồng là dữ liệu nhạy cảm: không lưu log nội dung và có thể chạy với model triển khai nội bộ.
+
+### 5.4. Quy tắc cứng
+
+Mỗi quy tắc có `category` để báo cáo xếp đúng phần: `illegal` (Sai luật) hoặc `unfavorable` (Bất lợi).
+
+**Ví dụ quy tắc Sai luật:**
 
 ```yaml
 id: TM-301-PENALTY-CAP
+category: illegal
+group: L1
 contract_types: [thuong_mai, mua_ban_hang_hoa, dich_vu]
 severity: high
 description: Mức phạt vi phạm vượt quá 8% giá trị phần nghĩa vụ bị vi phạm
@@ -118,22 +286,78 @@ detect:
 suggestion: Giảm mức phạt xuống tối đa 8% giá trị phần nghĩa vụ bị vi phạm.
 ```
 
-## Lộ trình
+**Ví dụ quy tắc Bất lợi:**
 
-- [ ] Thu thập và chuẩn hóa văn bản luật nền tảng (BLDS, Luật Thương mại, BLLĐ)
-- [ ] Trích xuất văn bản từ `.docx` / `.pdf`
-- [ ] Tách điều khoản và phân loại hợp đồng
-- [ ] Rule engine với bộ quy tắc đầu tiên
-- [ ] Tích hợp LLM + RAG
-- [ ] Giao diện web upload hợp đồng và xem báo cáo
-- [ ] Mở rộng: nhà ở, bất động sản, người tiêu dùng, dữ liệu cá nhân
+```yaml
+id: GEN-ONE-SIDED-TERMINATION
+category: unfavorable
+group: B1
+contract_types: [all]
+severity: medium
+applies_to_party: counterparty_only   # chỉ báo khi quyền này thuộc về bên kia
+description: Chỉ một bên được đơn phương chấm dứt hợp đồng
+detect:
+  clause_topic: don_phuong_cham_dut
+  condition: "granted_to != user_party and not granted_to_both"
+suggestion: Bổ sung quyền đơn phương chấm dứt tương ứng cho bên người dùng, kèm điều kiện cụ thể.
+```
 
-## Nguồn văn bản pháp luật
+### 5.5. Cấu trúc thư mục dự kiến
+
+```
+vietnamese-contract-check/
+├── laws/                # Kho văn bản pháp luật (tách theo điều, kèm ngày hiệu lực)
+├── rules/
+│   ├── illegal/         # Quy tắc Sai luật (L1–L5)
+│   └── unfavorable/     # Quy tắc Bất lợi (B1–B5)
+├── checklists/          # Điều khoản cần có theo loại hợp đồng và vai trò
+├── src/
+│   ├── agent/           # Vòng lặp agent, system prompt, lập kế hoạch
+│   ├── tools/           # Các tool: read_contract, search_law, run_rules...
+│   ├── retrieval/       # Index và tìm kiếm văn bản luật (embedding + từ khóa)
+│   └── report/          # Xuất báo cáo
+├── evals/               # Hợp đồng mẫu có đáp án (sai luật + bất lợi) để đo chất lượng
+├── samples/             # Hợp đồng mẫu để thử nghiệm
+└── tests/
+```
+
+---
+
+## 6. Lộ trình
+
+**Giai đoạn 1 — Nền tảng**
+- [ ] Thu thập và chuẩn hóa văn bản luật nền tảng (BLDS, Luật Thương mại, BLLĐ), tách theo điều, kèm ngày hiệu lực
+- [ ] Tool đọc hợp đồng: `read_contract`, `segment_clauses`, `extract_metadata`
+- [ ] Tool tra cứu luật: `search_law`, `get_article`
+
+**Giai đoạn 2 — Phát hiện Sai luật**
+- [ ] Bộ quy tắc `rules/illegal/` đầu tiên và tool `run_rules`
+- [ ] Vòng lặp agent: tự chạy khi upload, tự kiểm chứng trích dẫn
+- [ ] Bộ eval cho phần Sai luật: đo tỉ lệ bắt đúng và tỉ lệ trích dẫn sai
+
+**Giai đoạn 3 — Phát hiện Bất lợi**
+- [ ] Chọn và đoán vai trò người dùng
+- [ ] Bộ quy tắc `rules/unfavorable/` và `checklists/` theo loại hợp đồng
+- [ ] Bộ eval cho phần Bất lợi
+
+**Giai đoạn 4 — Sản phẩm**
+- [ ] Giao diện: upload, chọn vai trò, xem báo cáo hai phần, hỏi tiếp
+- [ ] Xuất báo cáo HTML / PDF / JSON
+- [ ] Mở rộng: nhà ở, bất động sản, người tiêu dùng, dữ liệu cá nhân, xây dựng
+
+---
+
+## 7. Nguồn văn bản pháp luật
 
 - Cơ sở dữ liệu quốc gia về văn bản pháp luật: https://vbpl.vn
 - Cổng thông tin điện tử Chính phủ: https://chinhphu.vn
 - Công báo: https://congbao.chinhphu.vn
 
-## Đóng góp
+---
 
-Chào đón đóng góp, đặc biệt từ người có chuyên môn pháp lý: bổ sung quy tắc, cập nhật văn bản mới, báo lỗi trích dẫn sai. Mỗi quy tắc mới cần ghi rõ căn cứ pháp lý và ngày hiệu lực của văn bản.
+## 8. Đóng góp
+
+Chào đón đóng góp, đặc biệt từ người có chuyên môn pháp lý: bổ sung quy tắc, cập nhật văn bản mới, báo lỗi trích dẫn sai.
+
+- Quy tắc **Sai luật** bắt buộc ghi rõ căn cứ pháp lý và khoảng hiệu lực của văn bản.
+- Quy tắc **Bất lợi** cần ghi rõ bất lợi cho bên nào và lý do.
