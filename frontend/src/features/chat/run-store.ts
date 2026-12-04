@@ -56,7 +56,7 @@ export const useRunStore = create<RunStore>((set, get) => ({
       if (ac.signal.aborted) return
       if (get().sessionId !== sessionId) return
       if (ev.event === 'run_started') activeRunId = ev.run_id
-      set((state) => ({ runs: applyEventToRuns(state.runs, ev) }))
+      set((state) => ({ runs: applyEventToRuns(state.runs, ev, req) }))
     }
 
     try {
@@ -179,10 +179,10 @@ export function currentReport(runs: RunState[], version?: number): CurrentReport
 // ---------------------------------------------------------------------------
 
 /** Áp một sự kiện lên danh sách run (thuần, không mutate). */
-function applyEventToRuns(runs: RunState[], ev: AgentEvent): RunState[] {
+function applyEventToRuns(runs: RunState[], ev: AgentEvent, request: RunRequest): RunState[] {
   if (ev.event === 'run_started') {
     const started = reduceRun(null, ev)
-    return started === null ? runs : [...runs, started]
+    return started === null ? runs : [...runs, { ...started, request }]
   }
   const idx = runs.findIndex((r) => r.runId === ev.run_id)
   if (idx === -1) return runs
@@ -211,7 +211,7 @@ function replayDetail(detail: SessionDetail): RunState[] {
   for (const run of detail.runs) {
     let state: RunState | null = null
     for (const ev of run.events) state = reduceRun(state, ev)
-    if (state !== null) runs.push(state)
+    if (state !== null) runs.push({ ...state, request: run.request })
   }
   return runs
 }

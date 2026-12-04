@@ -11,6 +11,7 @@ import type {
   Finding,
   Metadata,
   RunKind,
+  RunRequest,
   RunStats,
 } from '../../lib/events'
 
@@ -43,6 +44,8 @@ export type RunState = {
   version?: number
   stats?: RunStats
   error?: { code: string; message: string; retryable: boolean }
+  /** Request đã gửi cho run này. Reducer không đặt; store gắn vào để "Thử lại" và hiện câu hỏi tiếp. */
+  request?: RunRequest
 }
 
 export function initialRunState(): RunState | null {

@@ -112,6 +112,22 @@ describe('useRunStore.startRun', () => {
     expect(runs.at(-1)?.findings.length).toBeGreaterThan(0)
   })
 
+  it('mỗi run giữ request đã gửi, cả khi chạy live lẫn khi nạp lại từ detail', async () => {
+    const sessionId = await createSampleSession()
+    await useRunStore.getState().startRun(sessionId, { kind: 'initial' })
+    await useRunStore.getState().startRun(sessionId, { kind: 'followup', text: 'Viết lại Điều 8' })
+    const live = useRunStore.getState().runs
+    expect(live.map((r) => r.request)).toEqual([
+      { kind: 'initial' },
+      { kind: 'followup', text: 'Viết lại Điều 8' },
+    ])
+
+    const detail = await api.getSession(sessionId)
+    resetStore()
+    useRunStore.getState().loadFromDetail(detail)
+    expect(useRunStore.getState().runs.map((r) => r.request)).toEqual(live.map((r) => r.request))
+  })
+
   it('stream đóng sớm: nối lại một lần bằng after_seq = lastSeq và chạy tới done', async () => {
     const sessionId = await createSampleSession()
     const full = syntheticRun('r_short', 'initial')
@@ -244,7 +260,7 @@ describe('useRunStore.loadFromDetail', () => {
       runs: [{ run_id: 'r_x', request: { kind: 'initial' }, events }],
     }
     useRunStore.getState().loadFromDetail(detail)
-    expect(useRunStore.getState().runs).toEqual([state])
+    expect(useRunStore.getState().runs).toEqual([{ ...state, request: { kind: 'initial' } }])
   })
 })
 
