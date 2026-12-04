@@ -1,0 +1,24 @@
+{"event":"run_started","run_id":"r_sales_error","seq":1,"data":{"kind":"initial"}}
+{"event":"step_started","run_id":"r_sales_error","seq":2,"data":{"step":"B1","title":"Đọc hợp đồng"}}
+{"event":"tool_call","run_id":"r_sales_error","seq":3,"data":{"step":"B1","call_id":"c1","tool":"read_contract","args_summary":"HD-mua-ban.pdf, 6 trang","by":"code"}}
+{"event":"tool_result","run_id":"r_sales_error","seq":4,"data":{"call_id":"c1","ok":true,"summary":"6 trang, 24 điều","duration_ms":120}}
+{"event":"tool_call","run_id":"r_sales_error","seq":5,"data":{"step":"B1","call_id":"c2","tool":"segment_clauses","args_summary":"24 điều","by":"code"}}
+{"event":"tool_result","run_id":"r_sales_error","seq":6,"data":{"call_id":"c2","ok":true,"summary":"24 điều khoản","duration_ms":30}}
+{"event":"tool_call","run_id":"r_sales_error","seq":7,"data":{"step":"B1","call_id":"c3","tool":"extract_metadata","args_summary":"Mua bán hàng hóa, ký 15/03/2026","by":"code"}}
+{"event":"tool_result","run_id":"r_sales_error","seq":8,"data":{"call_id":"c3","ok":true,"summary":"Mua bán hàng hóa; 2 bên","duration_ms":450}}
+{"event":"metadata","run_id":"r_sales_error","seq":9,"data":{"contract_type":"mua_ban_hang_hoa","contract_type_label":"Mua bán hàng hóa","title":"Hợp đồng mua bán thiết bị số 12/2026/HĐMB","signed_date":"2026-03-15","parties":[{"id":"p1","name":"Công ty TNHH Minh An","role_code":"ben_mua","is_user":true},{"id":"p2","name":"Công ty CP Thiết bị Bình Phú","role_code":"ben_ban","is_user":false}],"user_party":"ben_mua","user_party_guessed":true}}
+{"event":"assumption","run_id":"r_sales_error","seq":10,"data":{"id":"a1","text":"Bạn là Bên mua – Công ty TNHH Minh An, vì hợp đồng được gửi kèm báo giá của Bên bán.","editable":true}}
+{"event":"step_finished","run_id":"r_sales_error","seq":11,"data":{"step":"B1","summary":"Đã đọc 24 điều, xác định loại hợp đồng"}}
+{"event":"step_started","run_id":"r_sales_error","seq":12,"data":{"step":"B2","title":"Lập kế hoạch kiểm tra"}}
+{"event":"tool_call","run_id":"r_sales_error","seq":13,"data":{"step":"B2","call_id":"c4","tool":"search_law","args_summary":"luật có hiệu lực ngày 15/03/2026: Luật Thương mại, Bộ luật Dân sự","by":"code"}}
+{"event":"tool_result","run_id":"r_sales_error","seq":14,"data":{"call_id":"c4","ok":true,"summary":"Luật Thương mại, Bộ luật Dân sự","duration_ms":80}}
+{"event":"step_finished","run_id":"r_sales_error","seq":15,"data":{"step":"B2","summary":"Chọn 2 văn bản luật theo ngày ký"}}
+{"event":"step_started","run_id":"r_sales_error","seq":16,"data":{"step":"B3","title":"Tìm điều khoản sai luật"}}
+{"event":"tool_call","run_id":"r_sales_error","seq":17,"data":{"step":"B3","call_id":"c5","tool":"run_rules","args_summary":"1 vi phạm định lượng","by":"code"}}
+{"event":"tool_result","run_id":"r_sales_error","seq":18,"data":{"call_id":"c5","ok":true,"summary":"1 vi phạm","duration_ms":60}}
+{"event":"tool_call","run_id":"r_sales_error","seq":19,"data":{"step":"B3","call_id":"c6","tool":"search_law","args_summary":"thẩm quyền ký kết","by":"llm"}}
+{"event":"tool_result","run_id":"r_sales_error","seq":20,"data":{"call_id":"c6","ok":true,"summary":"Đ.141–142 Bộ luật Dân sự","duration_ms":50}}
+{"event":"finding","run_id":"r_sales_error","seq":21,"data":{"id":"f1","category":"illegal","group":"L1","severity":"critical","title":"Mức phạt 15% vượt trần 8%","clause_id":null,"location":"Điều 8.2","quote":"Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 15% giá trị hợp đồng.","legal_basis":[{"law":"36/2005/QH11","article":"301","label":"Đ.301 Luật Thương mại 2005"}],"disadvantaged_parties":[],"explanation":"Mức phạt vượt trần 8%, và lại tính trên toàn bộ giá trị hợp đồng thay vì phần nghĩa vụ bị vi phạm. Phần vượt sẽ không được tòa án chấp nhận.","suggestion":"Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 8% giá trị phần hàng hóa giao chậm hoặc không giao.","confidence":"high","source":"rule","rule_id":null}}
+{"event":"finding","run_id":"r_sales_error","seq":22,"data":{"id":"f2","category":"illegal","group":"L4","severity":"critical","title":"Người ký bên bán không rõ thẩm quyền","clause_id":null,"location":"Phần ký kết","quote":"Đại diện Bên bán: Ông Trần Văn Bình – Trưởng phòng Kinh doanh.","legal_basis":[{"law":"91/2015/QH13","article":"141–142","label":"Đ.141, Đ.142 Bộ luật Dân sự 2015"}],"disadvantaged_parties":[],"explanation":"Trưởng phòng Kinh doanh không phải người đại diện theo pháp luật, và hợp đồng không nhắc tới giấy ủy quyền.","suggestion":"Bổ sung số và ngày của giấy ủy quyền, hoặc để Giám đốc ký.","confidence":"medium","source":"llm","rule_id":null}}
+{"event":"step_finished","run_id":"r_sales_error","seq":23,"data":{"step":"B3","summary":"2 điều khoản sai luật"}}
+{"event":"error","run_id":"r_sales_error","seq":24,"data":{"code":"llm_unavailable","message":"Agent gặp lỗi khi tra cứu luật","retryable":true}}

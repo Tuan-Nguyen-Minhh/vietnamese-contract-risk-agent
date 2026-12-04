@@ -184,3 +184,42 @@ export type AgentEvent =
   | (EventBase & { event: 'report_ready'; data: ReportReadyData })
   | (EventBase & { event: 'run_finished'; data: RunFinishedData })
   | (EventBase & { event: 'error'; data: ErrorData })
+
+// ---------------------------------------------------------------------------
+// Session và API (spec backend mục 7, 8.5)
+// ---------------------------------------------------------------------------
+
+export type SessionStatus = 'running' | 'done' | 'incomplete' | 'error' | 'interrupted'
+
+export type SessionSummary = {
+  id: string
+  title: string
+  created_at: string
+  updated_at: string
+  counts: { illegal: number; unfavorable: number }
+  status: SessionStatus
+}
+
+export type AppConfig = {
+  upload_enabled: boolean
+  upload_requires_consent: boolean
+  upload_max_bytes: number
+  upload_max_pages: number
+  paste_max_chars: number
+  quota: {
+    runs_left_today: number
+    uploads_left_today: number
+    resets_at: string
+  }
+}
+
+export type RunRequest =
+  | { kind: 'initial' }
+  | { kind: 'followup'; text: string }
+  | { kind: 'rerun'; role?: RoleCode; edits?: { assumption_id: string; value: string }[] }
+
+export type SessionDetail = SessionSummary & {
+  role: RoleCode
+  source_name: string
+  runs: { run_id: string; request: RunRequest; events: AgentEvent[] }[]
+}

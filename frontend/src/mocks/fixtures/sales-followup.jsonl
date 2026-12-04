@@ -1,0 +1,9 @@
+{"event":"run_started","run_id":"r_sales_followup","seq":1,"data":{"kind":"followup"}}
+{"event":"step_started","run_id":"r_sales_followup","seq":2,"data":{"step":"QA","title":"Trả lời câu hỏi"}}
+{"event":"tool_call","run_id":"r_sales_followup","seq":3,"data":{"step":"QA","call_id":"q1","tool":"get_article","args_summary":"Luật Thương mại, Điều 301","by":"llm"}}
+{"event":"tool_result","run_id":"r_sales_followup","seq":4,"data":{"call_id":"q1","ok":true,"summary":"Đ.301 còn hiệu lực tại ngày ký","duration_ms":90}}
+{"event":"message_delta","run_id":"r_sales_followup","seq":5,"data":{"text":"Bản viết lại Điều 8.2 theo đúng trần của Điều 301 Luật Thương mại:\n\n"}}
+{"event":"message_delta","run_id":"r_sales_followup","seq":6,"data":{"text":"> “Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 8% giá trị phần hàng hóa giao chậm hoặc không giao, cho mỗi lần vi phạm.”\n\n"}}
+{"event":"message_delta","run_id":"r_sales_followup","seq":7,"data":{"text":"Lưu ý: nếu hợp đồng được ký từ 01/01/2028, trần 8% không còn áp dụng và mức phạt do hai bên tự thỏa thuận."}}
+{"event":"step_finished","run_id":"r_sales_followup","seq":8,"data":{"step":"QA","summary":"Đã trả lời kèm căn cứ"}}
+{"event":"run_finished","run_id":"r_sales_followup","seq":9,"data":{"stats":{"steps":1,"tool_calls":1,"duration_ms":900,"llm_calls":1,"tokens_in":6210,"tokens_out":880,"models":["mock/fixture-a"],"incomplete":false}}}
