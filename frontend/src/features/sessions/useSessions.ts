@@ -61,10 +61,11 @@ export function useDeleteSession() {
   })
 }
 
-export function useArticle(law: string, article: string) {
+/** `date` là `signed_date`: chỉ lấy bản điều luật có hiệu lực tại ngày ký (CLAUDE.md mục 7). */
+export function useArticle(law: string, article: string, date?: string) {
   return useQuery({
-    queryKey: ['article', law, article],
-    queryFn: () => api.getArticle(law, article),
+    queryKey: ['article', law, article, date ?? null],
+    queryFn: () => api.getArticle(law, article, date),
     enabled: law !== '' && article !== '',
   })
 }

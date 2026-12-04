@@ -6,6 +6,7 @@ import { describe, expect, it, beforeEach } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
+import { server } from '../../mocks/node'
 import {
   useAppConfig,
   useArticle,
@@ -77,14 +78,23 @@ describe('hook dữ liệu session', () => {
 })
 
 describe('hook khác', () => {
-  it('useArticle(law, article): query key ["article", law, article]', async () => {
-    const { result } = renderHook(() => useArticle('36/2005/QH11', '301'), {
+  it('useArticle(law, article, date): query key ["article", law, article, date], gửi date', async () => {
+    let seenDate: string | null = null
+    server.events.on('request:start', ({ request }) => {
+      const url = new URL(request.url)
+      if (url.pathname.endsWith('/api/laws/article')) seenDate = url.searchParams.get('date')
+    })
+    const { result } = renderHook(() => useArticle('36/2005/QH11', '301', '2026-03-15'), {
       wrapper: makeWrapper(client),
     })
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(result.current.data?.law_label).toContain('Luật Thương mại')
-    expect(client.getQueryData(['article', '36/2005/QH11', '301'])).toEqual(result.current.data)
+    expect(client.getQueryData(['article', '36/2005/QH11', '301', '2026-03-15'])).toEqual(
+      result.current.data,
+    )
+    expect(seenDate).toBe('2026-03-15')
+    server.events.removeAllListeners()
   })
 
   it('useAppConfig: query key ["config"]', async () => {
