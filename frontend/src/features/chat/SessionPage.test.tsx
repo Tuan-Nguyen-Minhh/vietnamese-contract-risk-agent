@@ -53,14 +53,14 @@ function renderPage(path = `/s/${SESSION_ID}`) {
 }
 
 describe('SessionPage', () => {
-  it('route /s/:sessionId, bố cục chat trái + slot panel phải, khi mount gọi loadFromDetail', async () => {
+  it('route /s/:sessionId, bố cục chat trái + panel báo cáo phải, khi mount gọi loadFromDetail', async () => {
     const loadFromDetail = vi.fn()
     useRunStore.setState({ loadFromDetail })
 
     renderPage()
 
-    // panel phải tạm placeholder (TODO nối ReportPanel Task 9)
-    expect(await screen.findByTestId('report-panel-slot')).toBeInTheDocument()
+    // panel báo cáo (ReportPanel) ở bên phải
+    expect(await screen.findByRole('tab', { name: /Sai luật/ })).toBeInTheDocument()
     await waitFor(() => expect(loadFromDetail).toHaveBeenCalledTimes(1))
     expect(loadFromDetail).toHaveBeenCalledWith(DETAIL)
     // tên file đọc từ session hiện ở tin nhắn đầu

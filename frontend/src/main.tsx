@@ -7,7 +7,8 @@ async function enableMocking(): Promise<void> {
   if (import.meta.env.VITE_USE_MOCK !== '1') return
   // MSW chỉ nạp trong chế độ mock, không đi kèm bundle production.
   const { worker } = await import('./mocks/browser')
-  await worker.start()
+  // Không in body request/response ra console (CLAUDE.md mục 7); request không có handler thì cho đi tiếp.
+  await worker.start({ quiet: true, onUnhandledFrame: 'bypass' })
 }
 
 void enableMocking().then(() => {
