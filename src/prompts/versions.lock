@@ -1,0 +1,30 @@
+{
+  "b1_metadata": {
+    "version": 1,
+    "sha256": "f59425b85eae09e415a04c22b46e2cb239a6145c660bd9ab9e09871e81793ef9"
+  },
+  "b2_plan": {
+    "version": 1,
+    "sha256": "278ac6c374b9396ad102580c2fc995bc1038d0b15897bb98c8b2abae1f3565df"
+  },
+  "b3_loop": {
+    "version": 1,
+    "sha256": "b4d87ab4cb1ce85f696184bf2b2370ad8cf8e6bcd7573a710bde4f65e9e53ddb"
+  },
+  "b4_loop": {
+    "version": 1,
+    "sha256": "712ba1aa38ab2616549e6eba1f96ef1cc08cdb254b76710ccf370ac6a78971c2"
+  },
+  "b5_critique": {
+    "version": 1,
+    "sha256": "a28b7ddb77ea78dc0ae1b7bda20a6c068a68741088c9767bcb8a0db0c2fa7ab0"
+  },
+  "base": {
+    "version": 1,
+    "sha256": "f1c4465c19d9664934bdd0eca0e286e9bfd01d4fc7e6d289a69c5f52c9239ff8"
+  },
+  "qa": {
+    "version": 1,
+    "sha256": "cec0c95f7495a756acc703db2edcaba7d45df16a33b0c04464365b8b184a0890"
+  }
+}

@@ -20,8 +20,8 @@ Cập nhật mục này mỗi khi trạng thái thay đổi.
 | Mảng | Trạng thái | Tài liệu |
 |---|---|---|
 | Sản phẩm, phạm vi kiểm tra, luật nền | Đã viết | [`README.md`](README.md) |
-| Frontend | **Đã có code** trên nhánh `feat/frontend` (Task 1–11 của plan xong, chạy trên mock MSW); chưa push, chưa PR | [spec](docs/superpowers/specs/2026-12-03-frontend-chat-design.md), [plan](docs/superpowers/plans/2026-12-03-frontend-chat.md), [mockup](docs/design/mockup.html) |
-| Agent (harness: H1–H4, H7, H10, H12) | Spec **đã duyệt** (2026-12-03), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-03-agent-design.md), [plan](docs/superpowers/plans/2026-12-03-agent.md) |
+| Frontend | **Xong**: Task 1–11 của plan, đã merge vào `main` (PR #1, #2 ngày 2026-12-05); chạy trên mock MSW, chưa nối backend thật | [spec](docs/superpowers/specs/2026-12-03-frontend-chat-design.md), [plan](docs/superpowers/plans/2026-12-03-frontend-chat.md), [mockup](docs/design/mockup.html) |
+| Agent (harness: H1–H4, H7, H10, H12) | **Đã có code** trên nhánh `feat/agent` (Task 1–19 của plan xong, 420 test; luật, quy tắc, checklist bản giả; chưa chạy với provider thật); chưa commit | [spec](docs/superpowers/specs/2026-12-03-agent-design.md), [plan](docs/superpowers/plans/2026-12-03-agent.md) |
 | Backend (H8, H9, H13, H7 vận hành) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-backend-design.md), [plan](docs/superpowers/plans/2026-12-04-backend.md) |
 | Kho luật `laws/`, retrieval (H5) | Spec **đã duyệt** (2026-12-04, bản sửa: nạp đủ 18 văn bản README §4, không chia đợt), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-law-retrieval-design.md), [plan](docs/superpowers/plans/2026-12-04-law-retrieval.md) |
 | Quy tắc `rules/`, `checklists/` (H6) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-rules-design.md), [plan](docs/superpowers/plans/2026-12-04-rules.md) |
@@ -29,7 +29,7 @@ Cập nhật mục này mỗi khi trạng thái thay đổi.
 | Harness của agent (tổng) | Bản đồ đã có, phần lớn chưa chốt | Mục 5 của file này |
 | Kiến trúc tổng thể, công nghệ | Tổng hợp từ spec, bản nháp chờ duyệt | [`docs/architecture.md`](docs/architecture.md), [`docs/tech-stack.md`](docs/tech-stack.md) |
 
-Repo mới có code frontend (`frontend/`); backend và agent chưa có code. Các lệnh và thư mục còn lại là dự kiến theo spec; chỗ nào chưa chốt thì ghi rõ "chưa chốt".
+Repo có code frontend (`frontend/`) và agent (`src/`, kho luật/quy tắc/checklist bản giả); backend chưa có code. Toàn bộ cây thư mục ở mục 4 đã dựng sẵn (`.gitkeep`). Các lệnh và thư mục còn lại là dự kiến theo spec; chỗ nào chưa chốt thì ghi rõ "chưa chốt".
 
 Đã chốt (2026-12-03): demo công khai chạy **agent thật**, dùng LLM API có gói miễn phí. Spec kiến trúc tách làm hai: **Agent** (làm trước) và **Backend**.
 
@@ -302,6 +302,19 @@ npm run dev -- --mode mock               # dev server trên mock API (đọc .en
 Không có `.env.mock` thì đặt biến tay: PowerShell `$env:VITE_USE_MOCK = "1"; npm run dev`, Git Bash `VITE_USE_MOCK=1 npm run dev`.
 
 Eval (theo spec eval mục 6.4, chạy được khi có code): `uv run python -m src.evals.cli validate | run | score | judge | report | triage | calibrate`.
+
+Agent (chạy được; chạy ở gốc repo, Python 3.12 qua `uv`):
+
+```powershell
+uv sync                                  # cài phụ thuộc
+uv run pytest                            # toàn bộ test (không gọi mạng, dùng FakeLLM)
+uv run ruff check .
+uv run mypy                              # --strict trên src/
+uv run python -m src.prompts.lock        # ghi lại src/prompts/versions.lock sau khi sửa prompt (nhớ tăng version)
+uv run python -m src.agent.cli run tests/fixtures/contracts/mua_ban_gia.txt --text-file --role ben_mua --origin sample --fake-llm tests/fixtures/fake_llm/mua_ban_gia.yaml
+```
+
+Chạy với provider thật: bỏ `--fake-llm`, cần `.env` (khóa API) và `config/llm.yaml` (chép từ `config/llm.example.yaml`).
 
 Backend: chưa chốt. Nạp luật: `scripts/laws/` theo spec kho luật mục 7 (lệnh cụ thể ghi khi có code).
 

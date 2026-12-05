@@ -1,0 +1,6 @@
+# Thứ tự ưu tiên văn bản luật theo loại hợp đồng (mã loại hợp đồng trong rules/codes.yaml).
+# Chỉ đổi thứ tự xếp hạng khi tìm kiếm, không lọc cứng (spec kho luật mục 9.2; plan agent Task 8).
+# Số hiệu văn bản lấy theo README §4.
+mua_ban_hang_hoa: ["36/2005/QH11", "91/2015/QH13"]
+dich_vu: ["36/2005/QH11", "91/2015/QH13"]
+lao_dong: ["45/2019/QH14", "91/2015/QH13"]

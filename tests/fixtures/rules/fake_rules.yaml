@@ -1,0 +1,16 @@
+# QUY TẮC GIẢ dùng cho test. Không phải quy tắc pháp lý thật. Căn cứ luật giả 01/2026/TEST.
+- id: TEST-PENALTY
+  category: illegal
+  group: L1
+  title: "Phạt vi phạm 15% (quy tắc giả)"
+  description: "Điều khoản có phạt vi phạm 15% (quy tắc giả dùng cho test, không phải luật thật)."
+  pattern: "15%"
+  severity: critical
+  suggestion: "Điều chỉnh lại mức phạt theo quy tắc giả."
+  legal_basis:
+    - ["01/2026/TEST", "1"]
+  basis_kind: mandatory
+  effective_from: 2026-01-01
+  effective_to: null
+  disadvantaged_role: null
+  measured: {}

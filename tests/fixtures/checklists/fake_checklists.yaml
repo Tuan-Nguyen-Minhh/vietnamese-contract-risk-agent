@@ -1,0 +1,15 @@
+# CHECKLIST GIẢ dùng cho test. Không phải nội dung luật thật.
+- contract_type: khac
+  role_code: ben_mua
+  topic: phat_vi_pham
+  title: "Điều khoản phạt vi phạm (mục checklist giả)"
+  severity: medium
+  why: "Bên mua cần biết mức phạt áp dụng khi vi phạm (nội dung giả dùng cho test)."
+  suggestion: "Bổ sung điều khoản phạt vi phạm rõ ràng (nội dung giả)."
+- contract_type: khac
+  role_code: ben_mua
+  topic: dat_coc
+  title: "Quy định đặt cọc (mục checklist giả)"
+  severity: low
+  why: "Bên mua cần biết điều kiện hoàn trả tiền cọc (nội dung giả dùng cho test)."
+  suggestion: "Bổ sung điều khoản hoàn trả tiền cọc (nội dung giả)."

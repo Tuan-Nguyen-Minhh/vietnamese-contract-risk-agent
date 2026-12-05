@@ -1,0 +1,33 @@
+# VĂN BẢN GIẢ dùng cho test. Không phải luật thật. Số hiệu 01/2026/TEST.
+# (CLAUDE.md §7: dữ liệu luật trong fixture phải là văn bản tự soạn, ghi rõ là giả.)
+law: "01/2026/TEST"
+law_title: "Luật Thử nghiệm 01/2026 (văn bản giả dùng cho test)"
+articles:
+  - article: "1"
+    title: "Phạm vi áp dụng"
+    text: >-
+      Điều 1 của văn bản thử nghiệm này quy định các khái niệm dùng trong bộ test.
+      Nội dung giả, không phải luật thật, chỉ dùng để kiểm tra phần mềm truy xuất luật.
+    effective_from: 2026-01-01
+    effective_to: null
+  - article: "2"
+    title: "Nghĩa vụ của các bên"
+    text: >-
+      Các bên trong văn bản thử nghiệm phải thực hiện nghĩa vụ đã thỏa thuận,
+      tuân thủ các quy tắc giả nêu tại Điều này. Nội dung giả, không phải luật thật.
+    effective_from: 2026-01-01
+    effective_to: null
+  - article: "3"
+    title: "Quy tắc đã hết hiệu lực"
+    text: >-
+      Quy tắc giả này đã hết hiệu lực kể từ năm 2026.
+      Nội dung giả, không phải luật thật, chỉ dùng để test việc lọc hiệu lực.
+    effective_from: 2025-01-01
+    effective_to: 2025-12-31
+  - article: "4"
+    title: "Hiệu lực"
+    text: >-
+      Văn bản thử nghiệm này có hiệu lực từ ngày 01/01/2026.
+      Nội dung giả, không phải luật thật.
+    effective_from: 2026-01-01
+    effective_to: null
