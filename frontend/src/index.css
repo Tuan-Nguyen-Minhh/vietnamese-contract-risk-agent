@@ -1,0 +1,162 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ------------------------------------------------------------------ */
+/* Bảng màu "Bạc hà & tử đinh hương" (spec frontend mục 5.4).         */
+/* Mỗi màu khai báo một lần, một nghĩa cố định.                        */
+/* ------------------------------------------------------------------ */
+:root {
+  /* Nền sáng bạc hà */
+  --ivory: #F6F8F7; /* nền chính */
+  --oat: #E8EFEC; /* sidebar, ô nhập, tin nhắn người dùng */
+  --oat-2: #DAE4E0; /* hover / nền nhấn nhẹ */
+  --line: #DDE5E2; /* viền */
+
+  /* Chữ */
+  --ink: #1F2A27; /* chữ chính */
+  --ink-2: #5E6B67; /* chữ phụ */
+
+  /* Màu pastel mang nghĩa cố định */
+  --rose: #FFD9DF; /* Sai luật */
+  --rose-ink: #B0244A; /* chữ/viền trên rose */
+  --apricot: #FFE7C4; /* Bất lợi */
+  --apricot-ink: #955600; /* chữ/viền trên apricot */
+  --sky: #D9E5FF; /* Giả định và căn cứ */
+  --sky-ink: #2C4D9E; /* chữ/viền trên sky */
+  --sage: #D3F1E3; /* bước đã xong */
+  --sage-ink: #1D6E4F; /* chữ/viền trên sage */
+  --lav: #EADFFF; /* bước đang chạy */
+  --lav-ink: #6A3DC0; /* chữ/viền trên lav */
+
+  /* Nút chính duy nhất mỗi màn */
+  --primary: #5B5BD6;
+  --primary-hover: #4A4AC0;
+
+  /* ---- Token shadcn bám theo hệ màu ---- */
+  --background: var(--ivory);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary-foreground: #ffffff;
+  --secondary: var(--oat);
+  --secondary-foreground: var(--ink);
+  --muted: var(--oat);
+  --muted-foreground: var(--ink-2);
+  --accent: var(--oat);
+  --accent-foreground: var(--ink);
+  --destructive: var(--rose-ink);
+  --border: var(--line);
+  --input: var(--oat-2);
+  --ring: var(--primary);
+  --radius: 0.75rem;
+
+  --sidebar: var(--oat);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--oat-2);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--primary);
+}
+
+@theme inline {
+  /* ---- Font ---- */
+  /* Giao diện: Be Vietnam Pro. Câu trả lời agent + tiêu đề báo cáo: Lora. */
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Lora", "Noto Serif", Cambria, "Times New Roman", serif;
+  --font-heading: var(--font-serif);
+
+  /* ---- Ánh xạ utility Tailwind v4 -> CSS variable ---- */
+  --color-ivory: var(--ivory);
+  --color-oat: var(--oat);
+  --color-oat-2: var(--oat-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-rose: var(--rose);
+  --color-rose-ink: var(--rose-ink);
+  --color-apricot: var(--apricot);
+  --color-apricot-ink: var(--apricot-ink);
+  --color-sky: var(--sky);
+  --color-sky-ink: var(--sky-ink);
+  --color-sage: var(--sage);
+  --color-sage-ink: var(--sage-ink);
+  --color-lav: var(--lav);
+  --color-lav-ink: var(--lav-ink);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+
+  /* shadcn */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-ivory text-ink font-sans;
+    font-size: 15px; /* cỡ chữ nội dung */
+    margin: 0;
+  }
+}
+
+/* Có focus bàn phím rõ ràng */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Tôn trọng prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,8 @@
+.superpowers/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+!.env.mock
+evals/results/runs/
