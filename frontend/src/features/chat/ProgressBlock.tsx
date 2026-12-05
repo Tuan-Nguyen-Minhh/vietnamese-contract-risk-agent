@@ -3,7 +3,9 @@
  *
  * `ProgressBlock({ run: RunState })`:
  * - Đang chạy: tiêu đề "Agent đang rà soát", mặc định mở; mỗi bước có tên,
- *   bước đang chạy `aria-busy="true"`, mỗi tool call hiện tên tool + `args_summary`.
+ *   bước đang chạy `aria-busy="true"`, mỗi tool call hiện việc đang làm bằng
+ *   tiếng Việt (`lib/tool-labels.ts`, không hiện tên tool) + `args_summary`,
+ *   kết quả sau dấu "→".
  * - Bước xong badge `sage`, bước đang chạy badge `lav` có chấm nhấp nháy
  *   (tắt khi `prefers-reduced-motion`, xem index.css).
  * - Tool call `failed` hiện nhãn "lỗi" màu `rose-ink`.
@@ -12,6 +14,7 @@
  * Không ghi log nội dung hợp đồng (CLAUDE.md mục 7).
  */
 import { useState } from 'react'
+import { toolLabel } from '../../lib/tool-labels'
 import type { RunState, StepState, ToolCallState } from './run-reducer'
 
 type Props = { run: RunState }
@@ -102,12 +105,24 @@ function StepItem({ step }: { step: StepState }) {
 }
 
 function ToolItem({ tool }: { tool: ToolCallState }) {
+  const hasResult = tool.summary !== undefined && tool.summary !== ''
   return (
-    <li className="tool flex gap-2 text-[13px] text-ink-2" data-status={tool.status}>
-      <code className="rounded-md bg-oat px-1.5 font-medium text-ink">{tool.tool}</code>
+    <li className="tool text-[13px] leading-snug text-ink-2" data-status={tool.status}>
+      <span className="font-medium text-ink">{toolLabel(tool.tool)}</span>{' '}
       <span>{tool.args_summary}</span>
-      {tool.status === 'failed' && <span className="font-medium text-rose-ink">lỗi</span>}
-      {tool.summary !== undefined && tool.summary !== '' && <span className="text-ink-2">{tool.summary}</span>}
+      {tool.status === 'failed' && (
+        <>
+          {' '}
+          <span className="font-medium text-rose-ink">lỗi</span>
+        </>
+      )}
+      {hasResult && (
+        <>
+          {' '}
+          <span aria-hidden className="text-ink-2">→</span>{' '}
+          <span>{tool.summary}</span>
+        </>
+      )}
     </li>
   )
 }

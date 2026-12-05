@@ -13,7 +13,7 @@ Giao diện lấy cảm hứng từ claude.ai: chat ở giữa, báo cáo trong 
 **Mục tiêu**
 - Upload hợp đồng (`.pdf`, `.docx`; chưa hỗ trợ bản scan) hoặc bấm một hợp đồng mẫu để thử ngay. Không có ô dán văn bản (người dùng bỏ ngày 2026-12-04).
 - Chọn vai trò trước khi chạy, có mặc định "Để agent đoán".
-- Thấy tiến trình agent theo thời gian thực: bước B1–B5, từng tool call và kết quả tóm tắt.
+- Thấy tiến trình agent theo thời gian thực: bước B1–B5, từng tool call và kết quả tóm tắt. Mỗi tool call hiện bằng việc đang làm tiếng Việt ("Tra cứu luật", "Tách điều khoản"), không hiện tên tool kỹ thuật; bảng nhãn ở `frontend/src/lib/tool-labels.ts` (người dùng chốt 2026-12-05).
 - Đọc báo cáo trong panel cố định: tab Sai luật / Bất lợi / Giả định; bấm vào căn cứ pháp lý thì hiện nguyên văn điều luật.
 - Hỏi tiếp và sửa giả định; báo cáo lên phiên bản mới (v2, v3…) và vẫn xem lại được bản cũ.
 - Danh sách session ở sidebar: mở lại, đổi tên, xóa.
