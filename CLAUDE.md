@@ -21,7 +21,7 @@ Cập nhật mục này mỗi khi trạng thái thay đổi.
 |---|---|---|
 | Sản phẩm, phạm vi kiểm tra, luật nền | Đã viết | [`README.md`](README.md) |
 | Frontend | **Xong**: Task 1–11 của plan, đã merge vào `main` (PR #1, #2 ngày 2026-12-05); chạy trên mock MSW, chưa nối backend thật | [spec](docs/superpowers/specs/2026-12-03-frontend-chat-design.md), [plan](docs/superpowers/plans/2026-12-03-frontend-chat.md), [mockup](docs/design/mockup.html) |
-| Agent (harness: H1–H4, H7, H10, H12) | **Đã có code** trên nhánh `feat/agent` (Task 1–19 của plan xong, 420 test; luật, quy tắc, checklist bản giả; chưa chạy với provider thật); chưa commit | [spec](docs/superpowers/specs/2026-12-03-agent-design.md), [plan](docs/superpowers/plans/2026-12-03-agent.md) |
+| Agent (harness: H1–H4, H7, H10, H12) | **Xong**: Task 1–19 của plan, đã merge vào `main` (PR #3 ngày 2026-12-05), 420 test; luật, quy tắc, checklist còn bản giả; chưa chạy với provider thật | [spec](docs/superpowers/specs/2026-12-03-agent-design.md), [plan](docs/superpowers/plans/2026-12-03-agent.md) |
 | Backend (H8, H9, H13, H7 vận hành) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-backend-design.md), [plan](docs/superpowers/plans/2026-12-04-backend.md) |
 | Kho luật `laws/`, retrieval (H5) | Spec **đã duyệt** (2026-12-04, bản sửa: nạp đủ 18 văn bản README §4, không chia đợt), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-law-retrieval-design.md), [plan](docs/superpowers/plans/2026-12-04-law-retrieval.md) |
 | Quy tắc `rules/`, `checklists/` (H6) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-rules-design.md), [plan](docs/superpowers/plans/2026-12-04-rules.md) |
