@@ -1,0 +1,20 @@
+HỢP ĐỒNG MUA BÁN HÀNG HÓA
+(bản giả, dùng cho test)
+
+Công ty Cổ phần Bắc Nam (giả), sau đây gọi là Bên bán, có trụ sở tại Hà Nội.
+Công ty TNHH Minh Anh (giả), sau đây gọi là Bên mua, có trụ sở tại TP. Hồ Chí Minh.
+
+Hai bên thỏa thuận và ký kết hợp đồng này với các nội dung sau:
+
+Điều 1. Mục đích hợp đồng
+1. Bên bán giao hàng hóa theo quy định tại Điều 2.
+2. Bên mua thanh toán tiền hàng theo quy định tại Điều 3.
+
+Điều 2. Phạt vi phạm
+1. Khi giao hàng chậm so với hạn, Bên bán phạt 1,5% giá trị đơn hàng mỗi ngày chậm trễ.
+2. Khi Bên mua không nhận hàng, phạt 10% giá trị tổng hợp đồng.
+
+Điều 3. Giải quyết tranh chấp
+Mọi tranh chấp về hợp đồng được giải quyết theo quy định của pháp luật.
+
+Ghi chú: văn bản này là bản giả, tên công ty không thực sự, dùng cho kiểm thử.

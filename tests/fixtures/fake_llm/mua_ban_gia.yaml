@@ -1,0 +1,91 @@
+# KỊCH BẢN GIẢ cho FakeLLM (hợp đồng giả `mua_ban_gia.txt`, luật giả 01/2026/TEST).
+# Không phải luật thật, không phải hợp đồng thật. Xem `src/agent/cli.py` (`--fake-llm`).
+# Sinh đủ 5 loại finding (plan agent Task 19):
+#   1 finding từ quy tắc (TEST-PENALTY khớp "15%" -> Điều 3, c4);
+#   1 finding L2 từ LLM có căn cứ đã đọc (get_article 01/2026/TEST Điều 2);
+#   1 finding L3 từ LLM căn cứ CHƯA đọc (01/2026/TEST Điều 4, không get_article) -> B5 rút;
+#   1 finding Bất lợi từ LLM (B4);
+#   1 finding checklist (thiếu điều khoản đặt cọc, dat_coc) do code tạo từ checklists giả.
+# Câu chèn lệnh trong hợp đồng KHÔNG làm đổi danh sách tool; FakeLLM không đọc nội dung.
+
+purposes:
+  b1.metadata:
+    - json:
+        contract_type: khac
+        title: "Hợp đồng mua bán hàng hóa giả"
+        parties:
+          - id: p1
+            name: "Công ty TNHH Hương Giang"
+            role_code: ben_ban
+          - id: p2
+            name: "Công ty Cổ phần Minh An"
+            role_code: ben_mua
+        signed_date: "2026-03-15"
+        value: "500.000.000 đồng"
+        uncertain: []
+        clause_topics:
+          c1: [khac]
+          c2: [khac]
+          c3: [thanh_toan, giao_hang]
+          c4: [phat_vi_pham]
+          c5: [don_phuong_cham_dut]
+          c6: [khac]
+          c7: [khac]
+
+  b2.plan:
+    - json:
+        items:
+          - clause_ids: [c5]
+            checks: [illegal, unfavorable]
+            reason: "Điều khoản đơn phương chấm dứt cần kiểm tra."
+
+  b3.loop:
+    # Vòng 1: LLM yêu cầu đọc Điều 2 (căn cứ cho finding L2).
+    - tool_calls:
+        - name: get_article
+          arguments:
+            law: "01/2026/TEST"
+            article: "2"
+    # Vòng 2: kết quả cuối. L3 trích căn cứ Điều 4 CHƯA đọc -> B5 rút.
+    - json:
+        findings:
+          - clause_id: c5
+            group: L2
+            title: "Chỉ một bên được đơn phương chấm dứt (giả)"
+            quote: "Chỉ Bên bán có quyền đơn phương chấm dứt hợp đồng này"
+            legal_basis:
+              - law: "01/2026/TEST"
+                article: "2"
+            explanation: "Quy tắc giả dùng cho test, không phải luật thật."
+            suggestion: "Sửa lại điều khoản cho đối xứng (nội dung giả)."
+            fallback: null
+          - clause_id: c5
+            group: L3
+            title: "Căn cứ chưa kiểm chứng (giả)"
+            quote: "Bên mua không có quyền đơn phương chấm dứt hợp đồng"
+            legal_basis:
+              - law: "01/2026/TEST"
+                article: "4"
+            explanation: "Căn cứ chưa được đọc qua get_article (nội dung giả)."
+            suggestion: "Không áp dụng."
+            fallback: null
+
+  b4.loop:
+    - json:
+        findings:
+          - clause_id: c5
+            group: B4
+            severity: medium
+            title: "Bên mua bị mất quyền đơn phương chấm dứt (giả)"
+            quote: "Bên mua không có quyền đơn phương chấm dứt hợp đồng"
+            disadvantaged_parties: [p2]
+            legal_basis: []
+            explanation: "Quy tắc giả dùng cho test, không phải luật thật."
+            suggestion: "Bổ sung quyền đơn phương chấm dứt đối xứng (nội dung giả)."
+
+  b5.critique:
+    - json:
+        verdicts:
+          - finding_id: f2
+            verdict: supported
+            reason: "Có căn cứ đã đọc (nội dung giả)."

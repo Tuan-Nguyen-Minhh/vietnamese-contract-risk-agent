@@ -1,0 +1,32 @@
+# Nguồn duy nhất cho mã loại hợp đồng và mã chủ đề điều khoản.
+# Thuộc spec quy tắc (docs/superpowers/specs/2026-12-04-rules-design.md) mục 12.
+contract_types:
+  mua_ban_hang_hoa: Mua bán hàng hóa
+  dich_vu: Dịch vụ
+  thuong_mai: Thương mại khác
+  lao_dong: Lao động
+  thue_tai_san: Thuê tài sản
+  vay: Vay
+  khac: Khác
+
+clause_topics:
+  phat_vi_pham: Phạt vi phạm
+  boi_thuong: Bồi thường thiệt hại
+  don_phuong_cham_dut: Đơn phương chấm dứt
+  bat_kha_khang: Bất khả kháng
+  giai_quyet_tranh_chap: Giải quyết tranh chấp
+  luat_ap_dung: Luật áp dụng
+  thanh_toan: Thanh toán
+  giao_hang: Giao hàng
+  nghiem_thu: Nghiệm thu
+  bao_hanh: Bảo hành
+  bao_mat: Bảo mật
+  dat_coc: Đặt cọc
+  lai_suat: Lãi suất
+  thu_viec: Thử việc
+  tien_luong: Tiền lương
+  thoi_han: Thời hạn
+  sua_doi_hop_dong: Sửa đổi hợp đồng
+  chu_the_ky_ket: Chủ thể ký kết
+  khieu_nai: Khiếu nại
+  khac: Khác

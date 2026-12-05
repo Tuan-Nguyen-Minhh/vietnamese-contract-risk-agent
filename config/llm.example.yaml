@@ -1,0 +1,55 @@
+# Example LLM provider configuration.
+# Copy to config/llm.yaml and fill in real values.
+# API keys are read from environment variables (see .env.example).
+
+providers:
+  - name: provider_a
+    base_url: "https://api.example-a.com/v1"
+    model: "model-a-free"
+    api_key_env: "PROVIDER_A_API_KEY"
+    supports_tools: true
+    supports_json: true
+    rpm: 30
+    rpd: 1000
+    trains_on_data: true
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+
+  - name: provider_b
+    base_url: "https://api.example-b.com/v1"
+    model: "model-b-free"
+    api_key_env: "PROVIDER_B_API_KEY"
+    supports_tools: true
+    supports_json: true
+    rpm: 20
+    rpd: 500
+    trains_on_data: false
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+
+  - name: provider_c
+    base_url: "https://api.example-c.com/v1"
+    model: "model-c-free"
+    api_key_env: "PROVIDER_C_API_KEY"
+    supports_tools: false
+    supports_json: true
+    rpm: 10
+    rpd: 100
+    trains_on_data: false
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+
+# Routing: purpose -> ordered list of provider names.
+# The first available provider (by capability and rate limit) is used.
+routes:
+  b1.metadata: ["provider_a", "provider_b"]
+  b2.plan: ["provider_b", "provider_a"]
+  b3.extract: ["provider_b", "provider_a"]
+  b3.loop: ["provider_b", "provider_a"]
+  b4.loop: ["provider_a", "provider_b"]
+  b5.critique: ["provider_a"]
+  qa.loop: ["provider_b"]
+
+# When true, providers with trains_on_data: true may receive upload content.
+# Default: false. Only backend may set this with user consent.
+allow_training_providers_for_upload: false

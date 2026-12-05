@@ -6,3 +6,10 @@ dist/
 !.env.example
 !.env.mock
 evals/results/runs/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+config/llm.yaml

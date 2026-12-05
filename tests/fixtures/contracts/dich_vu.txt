@@ -1,0 +1,12 @@
+HỢP ĐỒNG DỊCH VỤ
+(bản giả, dùng cho test)
+
+Công ty TNHH Sáng Tạo (giả), sau đây gọi là Bên cung cấp dịch vụ.
+Công ty Cổ phần Dịch Vụ (giả), sau đây gọi là Bên sử dụng dịch vụ.
+
+Điều 1. Phạm vi dịch vụ
+1. Bên cung cấp dịch vụ tư vấn thiết kế theo thỏa thuận.
+2. Bên sử dụng dịch vụ thanh toán phí dịch vụ theo hợp đồng.
+
+Điều 2. Bất khả kháng
+Nếu có biến cố bất khả kháng, hai bên miễn trách nhiệm trong thời gian biến cố xảy ra.
