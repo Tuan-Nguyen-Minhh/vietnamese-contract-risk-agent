@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="mint">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rà soát hợp đồng · mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#FAF8F3; --oat:#F1ECE2; --oat-2:#E7E0D3; --ink:#2B2824; --ink-2:#6B655C; --line:#E4DED2;
+    --rose:#F8DCD7; --rose-ink:#A23E33;
+    --apricot:#FCE7CF; --apricot-ink:#965A17;
+    --sky:#DDEAF6; --sky-ink:#2F5D86;
+    --sage:#DFECDF; --sage-ink:#3D6B47;
+    --lav:#E8E2F4; --lav-ink:#5B4A8B;
+    --clay:#C96442; --clay-2:#B5573A;
+    --sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --serif:"Lora","Noto Serif",Cambria,"Times New Roman",serif; /* Georgia lacks Vietnamese diacritics */
+  }
+  /* Bảng màu thử nghiệm. Mỗi bảng giữ nguyên nghĩa: rose = Sai luật, apricot = Bất lợi,
+     sky = Giả định/căn cứ, sage = bước xong, lav = bước đang chạy, clay = nút chính. */
+  [data-theme="do"]{ /* Giấy dó & mực lam */
+    --ivory:#F7F4EC; --oat:#ECE5D5; --oat-2:#E0D7C3; --ink:#262A3B; --ink-2:#646779; --line:#E2DBCB;
+    --rose:#F5D2CB; --rose-ink:#A3301F; --apricot:#F5E6B5; --apricot-ink:#7E5E0C;
+    --sky:#D5E6E0; --sky-ink:#2B6656; --sage:#E2EAD2; --sage-ink:#506B2B; --lav:#E1E0F1; --lav-ink:#3F4E8C;
+    --clay:#3F4E8C; --clay-2:#33407A;
+  }
+  [data-theme="mint"]{ /* Bạc hà & tử đinh hương */
+    --ivory:#F6F8F7; --oat:#E8EFEC; --oat-2:#DAE4E0; --ink:#1F2A27; --ink-2:#5E6B67; --line:#DDE5E2;
+    --rose:#FFD9DF; --rose-ink:#B0244A; --apricot:#FFE7C4; --apricot-ink:#955600;
+    --sky:#D9E5FF; --sky-ink:#2C4D9E; --sage:#D3F1E3; --sage-ink:#1D6E4F; --lav:#EADFFF; --lav-ink:#6A3DC0;
+    --clay:#5B5BD6; --clay-2:#4A4AC0;
+  }
+  [data-theme="sen"]{ /* Hồ sen */
+    --ivory:#FAF7F7; --oat:#F1E8EA; --oat-2:#E6DADD; --ink:#2E2629; --ink-2:#6F6266; --line:#EADFE1;
+    --rose:#F9D3DC; --rose-ink:#A42B4E; --apricot:#F3EDBB; --apricot-ink:#73650F;
+    --sky:#D2ECE9; --sky-ink:#236A64; --sage:#DDEED8; --sage-ink:#3F6C35; --lav:#E9DDF0; --lav-ink:#74458A;
+    --clay:#2F7D6D; --clay-2:#266A5C;
+  }
+  [data-theme="dusk"]{ /* Hoàng hôn */
+    --ivory:#FBF7F4; --oat:#F2E9E3; --oat-2:#E8DBD2; --ink:#2F2530; --ink-2:#6F6270; --line:#EBE0D8;
+    --rose:#F6D0D7; --rose-ink:#9E2D45; --apricot:#F9DFC6; --apricot-ink:#8F5014;
+    --sky:#DDE2F4; --sky-ink:#3D4C8F; --sage:#DAEBE2; --sage-ink:#356650; --lav:#EEDFEE; --lav-ink:#7A4E7E;
+    --clay:#7A4E7E; --clay-2:#663F6A;
+  }
+  .themes{position:fixed;right:16px;bottom:16px;z-index:10;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 8px;display:flex;gap:6px;align-items:center;box-shadow:0 4px 18px rgba(0,0,0,.08);font-size:12px}
+  .themes .name{padding:0 6px;color:var(--ink-2);min-width:120px}
+  .sw{flex:none;width:26px;height:26px;border-radius:50%;display:flex;overflow:hidden;border:2px solid transparent}
+  .sw[aria-pressed="true"]{border-color:var(--ink)}
+  .sw i{flex:1}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font:15px/1.6 var(--sans);color:var(--ink);background:var(--ivory)}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  :focus-visible{outline:2px solid var(--sky-ink);outline-offset:2px;border-radius:8px}
+  .app{display:flex;height:100vh;overflow:hidden}
+
+  /* Sidebar */
+  .side{width:264px;flex:none;background:var(--oat);display:flex;flex-direction:column;padding:14px 10px}
+  .brand{font-family:var(--serif);font-size:18px;padding:4px 10px 14px}
+  .new{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;font-weight:500}
+  .new:hover{background:var(--oat-2)}
+  .new .plus{width:22px;height:22px;border-radius:50%;background:var(--clay);color:#fff;display:grid;place-items:center;font-size:15px;line-height:1}
+  .group{font-size:12px;color:var(--ink-2);padding:16px 12px 4px}
+  .sess{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:7px 12px;border-radius:10px;font-size:14px}
+  .sess:hover{background:var(--oat-2)}
+  .sess.on{background:var(--oat-2);font-weight:500}
+  .sess .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dot{font-size:11px;padding:0 6px;border-radius:999px;font-weight:500}
+  .dot.r{background:var(--rose);color:var(--rose-ink)} .dot.o{background:var(--apricot);color:var(--apricot-ink)}
+  .side .foot{margin-top:auto;font-size:12px;color:var(--ink-2);padding:10px 12px;line-height:1.5}
+
+  /* Main */
+  .main{flex:1;display:flex;min-width:0}
+  .home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px}
+  .home h1{font-family:var(--serif);font-weight:500;font-size:32px;margin:0 0 6px;letter-spacing:-.01em}
+  .home p.lead{color:var(--ink-2);margin:0 0 26px}
+  .composer{width:min(640px,100%);background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+  .drop{border:1.5px dashed var(--oat-2);border-radius:12px;padding:22px;text-align:center;color:var(--ink-2);background:var(--ivory);width:100%}
+  .drop:hover{border-color:var(--clay)}
+  .drop b{color:var(--ink)}
+  .filechip{display:inline-flex;align-items:center;gap:8px;background:var(--oat);border-radius:10px;padding:6px 10px;font-size:14px}
+  .filechip .x{color:var(--ink-2);padding:0 2px}
+  .q{font-size:13px;color:var(--ink-2);margin:16px 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{padding:5px 12px;border-radius:999px;background:var(--oat);font-size:13px}
+  .chip:hover{background:var(--oat-2)}
+  .chip[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .row-end{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:12px}
+  .hint{font-size:12px;color:var(--ink-2)}
+  .btn{background:var(--clay);color:#fff;padding:9px 18px;border-radius:10px;font-weight:500}
+  .btn:hover{background:var(--clay-2)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .samples{margin-top:22px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--ink-2)}
+  .sample{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 12px;color:var(--ink);font-size:13px}
+  .sample:hover{border-color:var(--clay)}
+
+  /* Session view */
+  .chat{flex:1;display:flex;flex-direction:column;min-width:0}
+  .scroll{flex:1;overflow:auto;padding:28px 28px 8px}
+  .col{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+  .user{align-self:flex-end;background:var(--oat);border-radius:14px;padding:10px 14px;max-width:85%}
+  .user .meta{font-size:13px;color:var(--ink-2);margin-top:4px}
+  .agent{font-family:var(--serif);font-size:16px;line-height:1.7}
+  .agent p{margin:0 0 8px}
+  .progress{border-radius:14px;background:#fff;border:1px solid var(--line);overflow:hidden}
+  .progress-h{display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px;font-size:14px;text-align:left}
+  .progress-h .car{transition:transform .2s;color:var(--ink-2)}
+  .progress.closed .car{transform:rotate(-90deg)}
+  .progress.closed .steps{display:none}
+  .steps{padding:2px 14px 12px}
+  .step{padding:6px 0}
+  .step-t{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
+  .badge{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;flex:none}
+  .step.done .badge{background:var(--sage);color:var(--sage-ink)}
+  .step.run .badge{background:var(--lav);color:var(--lav-ink)}
+  .step.run .badge::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--lav-ink);animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  .tools{margin:4px 0 0 28px;display:flex;flex-direction:column;gap:3px}
+  .tool{font-size:13px;color:var(--ink-2);display:flex;gap:8px}
+  .tool code{font-family:inherit;font-weight:500;color:var(--ink);background:var(--oat);padding:0 6px;border-radius:6px}
+  .appear{animation:appear .25s ease-out}
+  @keyframes appear{from{opacity:0;transform:translateY(4px)}}
+  .inputbar{padding:10px 28px 22px}
+  .input{max-width:620px;margin:0 auto;display:flex;gap:8px;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 14px}
+  .input textarea{flex:1;border:0;resize:none;font:inherit;background:none;outline:none;padding:6px 0;min-height:24px;max-height:120px}
+  .send{width:34px;height:34px;border-radius:10px;background:var(--clay);color:#fff;display:grid;place-items:center}
+  .send:disabled{opacity:.4;cursor:not-allowed}
+
+  /* Report panel */
+  .panel{width:44%;max-width:560px;flex:none;border-left:1px solid var(--line);background:#fff;display:flex;flex-direction:column}
+  .panel-h{padding:18px 22px 10px}
+  .panel-h h2{font-family:var(--serif);font-weight:500;font-size:20px;margin:0 0 4px;line-height:1.35}
+  .facts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink-2)}
+  .facts button{color:var(--sky-ink);text-decoration:underline;text-underline-offset:3px}
+  .ver{margin-left:auto;font-size:12px;background:var(--oat);border-radius:8px;padding:2px 8px;color:var(--ink)}
+  .tabs{display:flex;gap:4px;padding:6px 18px 0;border-bottom:1px solid var(--line)}
+  .tab{padding:8px 10px;font-size:14px;color:var(--ink-2);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+  .tab[aria-selected="true"]{color:var(--ink);border-color:var(--ink);font-weight:500}
+  .count{font-size:12px;border-radius:999px;padding:0 7px}
+  .tab[data-k="illegal"] .count{background:var(--rose);color:var(--rose-ink)}
+  .tab[data-k="unfav"] .count{background:var(--apricot);color:var(--apricot-ink)}
+  .tab[data-k="assume"] .count{background:var(--sky);color:var(--sky-ink)}
+  .findings{flex:1;overflow:auto;padding:16px 18px 24px;display:flex;flex-direction:column;gap:10px}
+  .empty{color:var(--ink-2);font-size:14px;padding:20px 4px}
+  .f{border-radius:14px;padding:12px 14px}
+  .f.illegal{background:var(--rose)} .f.unfav{background:var(--apricot)} .f.assume{background:var(--sky)}
+  .f-h{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left}
+  .f-h .where{font-size:12px;font-weight:600;white-space:nowrap}
+  .f.illegal .where{color:var(--rose-ink)} .f.unfav .where{color:var(--apricot-ink)} .f.assume .where{color:var(--sky-ink)}
+  .f-h .title{font-weight:500;flex:1}
+  .f-b{display:none;margin-top:8px;font-size:14px}
+  .f.open .f-b{display:block}
+  .quote{font-family:var(--serif);background:rgba(255,255,255,.6);border-radius:10px;padding:8px 12px;margin:0 0 8px}
+  .lbl{font-weight:600;font-size:13px}
+  .fix{background:#fff;border-radius:10px;padding:8px 12px;margin-top:6px;display:flex;gap:8px;align-items:flex-start}
+  .fix span{flex:1}
+  .copy{font-size:12px;color:var(--ink-2);text-decoration:underline}
+  .cite{color:var(--sky-ink);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+  .law{margin-top:8px;background:#fff;border:1.5px solid var(--sky);border-radius:10px;padding:10px 12px;font-size:13px}
+  .law .src{font-weight:600;color:var(--sky-ink)}
+  .law .eff{color:var(--ink-2);font-size:12px}
+  .law blockquote{font-family:var(--serif);margin:6px 0 0;font-size:14px}
+  .edit{font-size:13px;color:var(--sky-ink);text-decoration:underline;margin-top:6px}
+  .disclaimer{font-size:12px;color:var(--ink-2);padding:10px 22px 16px;border-top:1px solid var(--line)}
+
+  dialog{border:0;border-radius:16px;padding:20px;max-width:420px;box-shadow:0 10px 40px rgba(43,40,36,.18)}
+  dialog::backdrop{background:rgba(43,40,36,.25)}
+  dialog h3{font-family:var(--serif);font-weight:500;margin:0 0 12px}
+
+  @media (max-width:900px){
+    .side{display:none}
+    .main.session{flex-direction:column}
+    .panel{width:100%;max-width:none;border-left:0;border-top:1px solid var(--line);height:50%}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">Rà soát hợp đồng</div>
+    <button class="new" id="newBtn"><span class="plus">+</span>Rà soát mới</button>
+    <div class="group">Hôm nay</div>
+    <div id="today"></div>
+    <div class="group">Tuần này</div>
+    <button class="sess" data-demo="ld"><span class="t">HĐ lao động Công ty ABC</span><span class="dot r">1</span><span class="dot o">2</span></button>
+    <button class="sess" data-demo="tn"><span class="t">HĐ thuê nhà Quận 3</span><span class="dot o">2</span></button>
+    <div class="foot">Không cần đăng nhập. Hợp đồng và báo cáo tự xóa sau 7 ngày.</div>
+  </aside>
+
+  <main class="main" id="main"></main>
+</div>
+
+<dialog id="roleDlg">
+  <h3>Bạn là bên nào trong hợp đồng?</h3>
+  <div class="chips" id="dlgChips"></div>
+  <div class="row-end"><span class="hint">Đổi vai trò sẽ chạy lại phần Bất lợi.</span><button class="btn" id="dlgOk">Rà soát lại</button></div>
+</dialog>
+
+<script>
+const ROLES=["Bên bán","Bên mua","Người lao động","Người sử dụng lao động","Bên thuê","Bên cho thuê","Để agent đoán"];
+const LAW={
+  "Đ.301 Luật Thương mại 2005":{eff:"Hiệu lực đến 31/12/2027",text:"Mức phạt đối với vi phạm nghĩa vụ hợp đồng hoặc tổng mức phạt đối với nhiều vi phạm do các bên thoả thuận trong hợp đồng, nhưng không quá 8% giá trị phần nghĩa vụ hợp đồng bị vi phạm."},
+  "Đ.141, Đ.142 Bộ luật Dân sự 2015":{eff:"Còn hiệu lực",text:"Giao dịch dân sự do người không có quyền đại diện xác lập, thực hiện không làm phát sinh quyền, nghĩa vụ đối với người được đại diện, trừ trường hợp người được đại diện đã công nhận giao dịch…"}
+};
+const FINDINGS=[
+  {k:"illegal",where:"Điều 8.2",title:"Mức phạt 15% vượt trần 8%",quote:"Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 15% giá trị hợp đồng.",why:"Mức phạt vượt trần 8%, và lại tính trên toàn bộ giá trị hợp đồng thay vì phần nghĩa vụ bị vi phạm. Phần vượt sẽ không được tòa án chấp nhận.",law:"Đ.301 Luật Thương mại 2005",fix:"Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 8% giá trị phần hàng hóa giao chậm hoặc không giao."},
+  {k:"illegal",where:"Phần ký kết",title:"Người ký bên bán không rõ thẩm quyền",quote:"Đại diện Bên bán: Ông Trần Văn Bình – Trưởng phòng Kinh doanh.",why:"Trưởng phòng Kinh doanh không phải người đại diện theo pháp luật, và hợp đồng không nhắc tới giấy ủy quyền.",law:"Đ.141, Đ.142 Bộ luật Dân sự 2015",fix:"Bổ sung số và ngày của giấy ủy quyền, hoặc để Giám đốc ký."},
+  {k:"unfav",where:"Điều 11",title:"Chỉ Bên bán được đơn phương chấm dứt",quote:"Bên bán có quyền đơn phương chấm dứt hợp đồng bằng văn bản báo trước 07 ngày.",why:"Bên mua không có quyền tương ứng, kể cả khi Bên bán giao hàng chậm.",fix:"Bên mua có quyền đơn phương chấm dứt hợp đồng khi Bên bán chậm giao hàng quá 15 ngày, và được hoàn lại toàn bộ số tiền đã thanh toán."},
+  {k:"unfav",where:"Điều 3 và Điều 5",title:"Hai điều ghi hai thời hạn thanh toán khác nhau",quote:"Điều 3: thanh toán trong 10 ngày. Điều 5: thanh toán trong 30 ngày kể từ ngày nhận hàng.",why:"Khi có tranh chấp, Bên bán có thể viện dẫn thời hạn ngắn hơn để tính lãi chậm trả.",fix:"Thống nhất một thời hạn: 30 ngày kể từ ngày ký biên bản nghiệm thu."},
+  {k:"unfav",where:"Toàn bộ hợp đồng",title:"Không có điều khoản bảo hành",quote:"Không tìm thấy điều khoản về bảo hành thiết bị.",why:"Thiết bị hỏng sau khi nhận thì Bên mua khó yêu cầu sửa chữa hoặc đổi.",fix:"Bổ sung: Bên bán bảo hành thiết bị 12 tháng kể từ ngày nghiệm thu, sửa chữa trong 07 ngày kể từ khi nhận thông báo."},
+];
+const STEPS=[
+  {t:"Đọc hợp đồng",tools:[["read_contract","HD-mua-ban.pdf, 6 trang"],["segment_clauses","24 điều"],["extract_metadata","Mua bán hàng hóa, ký 15/03/2026"]]},
+  {t:"Lập kế hoạch kiểm tra",tools:[["search_law","luật có hiệu lực ngày 15/03/2026: Luật Thương mại, Bộ luật Dân sự"]]},
+  {t:"Tìm điều khoản sai luật",tools:[["run_rules","1 vi phạm định lượng"],["search_law","thẩm quyền ký kết"]],emit:[0,1]},
+  {t:"Tìm điều khoản bất lợi cho Bên mua",tools:[["get_checklist","mua bán hàng hóa, phía Bên mua"],["run_rules","so sánh điều khoản cân bằng"]],emit:[2,3,4]},
+  {t:"Tự kiểm chứng trích dẫn",tools:[["get_article","Luật Thương mại, Điều 301"],["get_article","Bộ luật Dân sự, Điều 141–142"]]},
+];
+
+const main=document.getElementById("main");
+let state={};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+function chipsHTML(sel){return ROLES.map(r=>`<button class="chip" aria-pressed="${r===sel}" data-role="${r}">${r}</button>`).join("")}
+function bindChips(root,onPick){root.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{root.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");onPick(b.dataset.role)})}
+
+/* ---------- Home ---------- */
+function home(){
+  document.querySelectorAll(".sess").forEach(s=>s.classList.remove("on"));
+  let file=null, role="Để agent đoán";
+  main.className="main";
+  main.innerHTML=`<section class="home">
+    <h1>Hợp đồng này có gì đáng lo?</h1>
+    <p class="lead">Tải hợp đồng lên. Agent tìm điều khoản sai luật và điều khoản bất lợi cho bạn.</p>
+    <div class="composer">
+      <div id="dropArea"></div>
+      <div class="q">Bạn là bên nào? Không bắt buộc.</div>
+      <div class="chips" id="roles">${chipsHTML(role)}</div>
+      <div class="row-end"><span class="hint">Chỉ mang tính tham khảo, không thay thế luật sư.</span><button class="btn" id="go" disabled>Rà soát</button></div>
+    </div>
+    <div class="samples">Chưa có hợp đồng? Thử ngay:
+      <button class="sample" data-s="HĐ mua bán thiết bị (mẫu).pdf">Hợp đồng mua bán</button>
+      <button class="sample" data-s="HĐ lao động (mẫu).docx">Hợp đồng lao động</button>
+      <button class="sample" data-s="HĐ thuê nhà (mẫu).pdf">Hợp đồng thuê nhà</button>
+    </div>
+  </section>`;
+  const go=main.querySelector("#go"), da=main.querySelector("#dropArea");
+  const draw=()=>{
+    da.innerHTML=file?`<span class="filechip">📄 ${esc(file)} <button class="x" aria-label="Bỏ file">✕</button></span>`
+      :`<button class="drop" id="drop"><b>Kéo thả file vào đây</b> hoặc bấm để chọn<br><span class="hint">.pdf, .docx, kể cả bản scan</span></button>`;
+    go.disabled=!file;
+    if(file) da.querySelector(".x").onclick=()=>{file=null;draw()};
+    else da.querySelector("#drop").onclick=()=>{file="HD-mua-ban-thiet-bi.pdf";draw()};
+  };
+  draw();
+  bindChips(main.querySelector("#roles"),r=>role=r);
+  go.onclick=()=>startSession(file,role,true);
+  main.querySelectorAll(".sample").forEach(b=>b.onclick=()=>startSession(b.dataset.s,"Để agent đoán",true));
+}
+
+/* ---------- Session ---------- */
+function sessionShell(file,role){
+  main.className="main session";
+  main.innerHTML=`<section class="chat">
+      <div class="scroll"><div class="col" id="col">
+        <div class="user"><span class="filechip" style="background:#fff">📄 ${esc(file)}</span>
+          <div class="meta">Vai trò: ${esc(role)}</div></div>
+      </div></div>
+      <div class="inputbar"><div class="input">
+        <textarea id="ta" rows="1" placeholder="Agent đang rà soát…" disabled></textarea>
+        <button class="send" id="send" aria-label="Gửi" disabled>↑</button>
+      </div></div>
+    </section>
+    <aside class="panel">
+      <div class="panel-h">
+        <h2 id="rTitle">Đang đọc hợp đồng…</h2>
+        <div class="facts" id="facts"></div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-k="illegal" aria-selected="true">Sai luật <span class="count" id="c-illegal">0</span></button>
+        <button class="tab" role="tab" data-k="unfav" aria-selected="false">Bất lợi <span class="count" id="c-unfav">0</span></button>
+        <button class="tab" role="tab" data-k="assume" aria-selected="false">Giả định <span class="count" id="c-assume">0</span></button>
+      </div>
+      <div class="findings" id="list"></div>
+      <div class="disclaimer">Mọi trích dẫn luật đã được đối chiếu nguyên văn. Báo cáo chỉ mang tính tham khảo, không thay thế tư vấn của luật sư.</div>
+    </aside>`;
+  main.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{state.tab=t.dataset.k;renderList()});
+}
+
+function renderFacts(){
+  const f=main.querySelector("#facts"); if(!f) return;
+  f.innerHTML=`<span>Mua bán hàng hóa</span><span>Ký ngày 15/03/2026</span>
+    <span>Bạn là <b>${esc(state.roleShown)}</b> <button id="chg">Đổi</button></span>
+    <span class="ver">Bản ${state.version}</span>`;
+  f.querySelector("#chg").onclick=openRole;
+}
+
+function renderList(){
+  main.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.k===state.tab));
+  const items=[...state.found.map(i=>({...FINDINGS[i],i})),...state.assumptions.map((a,j)=>({k:"assume",where:"Giả định",title:a,j}))];
+  ["illegal","unfav","assume"].forEach(k=>main.querySelector("#c-"+k).textContent=items.filter(x=>x.k===k).length);
+  const list=main.querySelector("#list");
+  const shown=items.filter(x=>x.k===state.tab);
+  if(!shown.length){list.innerHTML=`<div class="empty">${state.running?"Agent đang tìm…":"Không có mục nào trong phần này."}</div>`;return}
+  list.innerHTML=shown.map(x=>x.k==="assume"
+    ?`<div class="f assume"><div class="f-h"><span class="where">${x.where}</span><span class="title">${esc(x.title)}</span></div>
+       <button class="edit" data-edit="${x.j}">Sửa giả định này</button></div>`
+    :`<div class="f ${x.k} ${state.open===x.i?"open":""} ${state.fresh===x.i?"appear":""}" data-i="${x.i}">
+      <button class="f-h" aria-expanded="${state.open===x.i}"><span class="where">${x.where}</span><span class="title">${esc(x.title)}</span></button>
+      <div class="f-b">
+        <p class="quote">“${esc(x.quote)}”</p>
+        <p style="margin:0 0 6px">${esc(x.why)}</p>
+        ${x.law?`<div><span class="lbl">Căn cứ: </span><button class="cite" data-law="${x.law}">${x.law}</button></div>
+          ${state.law===x.i?`<div class="law"><div class="src">${x.law}</div><div class="eff">${LAW[x.law].eff}</div><blockquote>“${esc(LAW[x.law].text)}”</blockquote></div>`:""}`:""}
+        <div class="fix"><span><span class="lbl">Đề xuất viết lại: </span>${esc(x.fix)}</span><button class="copy">Sao chép</button></div>
+      </div></div>`).join("");
+  state.fresh=null;
+  list.querySelectorAll(".f[data-i]").forEach(el=>{
+    const i=+el.dataset.i;
+    el.querySelector(".f-h").onclick=()=>{state.open=state.open===i?null:i;state.law=null;renderList()};
+    const c=el.querySelector(".cite"); if(c) c.onclick=()=>{state.law=state.law===i?null:i;renderList()};
+    el.querySelector(".copy").onclick=e=>{e.target.textContent="Đã sao chép"};
+  });
+  list.querySelectorAll("[data-edit]").forEach(b=>b.onclick=openRole);
+}
+
+function addProgress(){
+  const col=main.querySelector("#col");
+  const el=document.createElement("div");
+  el.className="progress appear";
+  el.innerHTML=`<button class="progress-h"><span class="car">▾</span><span id="ph">Agent đang rà soát</span></button><div class="steps"></div>`;
+  el.querySelector(".progress-h").onclick=()=>el.classList.toggle("closed");
+  col.appendChild(el);
+  return el;
+}
+
+async function run(progress,fast,stepsSubset){
+  state.running=true; renderList();
+  const steps=progress.querySelector(".steps");
+  const scroll=main.querySelector(".scroll");
+  let calls=0; const t0=Date.now();
+  for(const s of stepsSubset){
+    const st=document.createElement("div"); st.className="step run appear";
+    st.innerHTML=`<div class="step-t"><span class="badge"></span>${s.t}</div><div class="tools"></div>`;
+    steps.appendChild(st); scroll.scrollTop=1e9;
+    for(const [n,a] of s.tools){
+      await sleep(fast?0:650);
+      const tl=document.createElement("div"); tl.className="tool appear";
+      tl.innerHTML=`<code>${n}</code><span>${esc(a)}</span>`;
+      st.querySelector(".tools").appendChild(tl); calls++;
+    }
+    if(s.t==="Đọc hợp đồng"){main.querySelector("#rTitle").textContent="Hợp đồng mua bán thiết bị số 12/2026/HĐMB"; if(state.roleShown==="Để agent đoán"){state.roleShown="Bên mua (agent đoán)";state.assumptions=["Bạn là Bên mua – Công ty TNHH Minh An, vì hợp đồng được gửi kèm báo giá của Bên bán."]} renderFacts(); renderList()}
+    for(const i of (s.emit||[])){await sleep(fast?0:500); if(!state.found.includes(i)) state.found.push(i); state.fresh=i; if(FINDINGS[i].k!==state.tab && !state.found.some(j=>FINDINGS[j].k===state.tab)) state.tab=FINDINGS[i].k; renderList()}
+    await sleep(fast?0:300);
+    st.className="step done"; st.querySelector(".badge").textContent="✓";
+  }
+  const sec=fast?38:Math.round((Date.now()-t0)/1000);
+  progress.querySelector("#ph").removeAttribute("id");
+  progress.querySelector(".progress-h span:last-child").textContent=`Đã rà soát xong: ${stepsSubset.length} bước, ${calls} lần gọi công cụ, ${sec} giây`;
+  progress.classList.add("closed");
+  state.running=false; renderList();
+  const ta=main.querySelector("#ta"), send=main.querySelector("#send");
+  ta.disabled=false; ta.placeholder="Hỏi tiếp, ví dụ: Viết lại Điều 8 giúp tôi";
+  ta.oninput=()=>send.disabled=!ta.value.trim();
+  send.onclick=()=>followup(ta.value.trim());
+  ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault(); if(ta.value.trim()) followup(ta.value.trim())}};
+}
+
+function agentSay(html){
+  const a=document.createElement("div"); a.className="agent appear"; a.innerHTML=html;
+  main.querySelector("#col").appendChild(a); main.querySelector(".scroll").scrollTop=1e9;
+}
+
+async function startSession(file,role,animate){
+  if(animate) addTodaySession(file);
+  state={tab:"illegal",found:[],assumptions:[],open:null,law:null,version:1,roleShown:role,running:false};
+  sessionShell(file,role); renderFacts(); renderList();
+  const p=addProgress();
+  await run(p,!animate,STEPS);
+  agentSay(`<p>Tôi tìm thấy <b>2 điều khoản sai luật</b> và <b>3 điểm bất lợi</b> cho Bên mua. Nghiêm trọng nhất là mức phạt 15% ở Điều 8.2: phần vượt 8% sẽ không được tòa án chấp nhận.</p><p>Bạn có thể bấm vào từng mục bên phải để xem căn cứ và cách viết lại, hoặc hỏi tôi tiếp.</p>`);
+}
+
+async function followup(text){
+  const ta=main.querySelector("#ta"); ta.value=""; main.querySelector("#send").disabled=true;
+  const u=document.createElement("div"); u.className="user appear"; u.textContent=text;
+  main.querySelector("#col").appendChild(u);
+  ta.disabled=true; ta.placeholder="Agent đang trả lời…";
+  await sleep(900);
+  agentSay(`<p>Bản viết lại Điều 8.2 theo đúng trần của Điều 301 Luật Thương mại:</p><p style="background:var(--oat);border-radius:10px;padding:10px 14px">“Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 8% giá trị phần hàng hóa giao chậm hoặc không giao, cho mỗi lần vi phạm.”</p><p>Lưu ý: nếu hợp đồng được ký từ 01/01/2028, trần 8% không còn áp dụng và mức phạt do hai bên tự thỏa thuận.</p>`);
+  ta.disabled=false; ta.placeholder="Hỏi tiếp…"; ta.focus();
+}
+
+function openRole(){
+  const d=document.getElementById("roleDlg"), c=document.getElementById("dlgChips");
+  let pick="Bên mua"; c.innerHTML=chipsHTML(pick); bindChips(c,r=>pick=r);
+  document.getElementById("dlgOk").onclick=async()=>{
+    d.close(); state.version++; state.roleShown=pick;
+    state.assumptions=pick==="Để agent đoán"?state.assumptions:[];
+    state.found=state.found.filter(i=>FINDINGS[i].k==="illegal"); state.tab="unfav";
+    renderFacts(); renderList();
+    const u=document.createElement("div"); u.className="user appear"; u.textContent=`Tôi là ${pick}. Rà soát lại phần Bất lợi.`;
+    main.querySelector("#col").appendChild(u);
+    const p=addProgress();
+    await run(p,false,[STEPS[3]]);
+    agentSay(`<p>Đã cập nhật báo cáo thành <b>bản ${state.version}</b>. Phần Sai luật giữ nguyên, phần Bất lợi đã tính lại theo vai trò ${esc(pick)}.</p>`);
+  };
+  d.showModal();
+}
+
+function addTodaySession(file){
+  const today=document.getElementById("today");
+  document.querySelectorAll(".sess").forEach(s=>s.classList.remove("on"));
+  const b=document.createElement("button"); b.className="sess on";
+  b.innerHTML=`<span class="t">${esc(file.replace(/\.(pdf|docx)$/,""))}</span><span class="dot r">2</span><span class="dot o">3</span>`;
+  b.onclick=()=>{startSession(file,"Bên mua",false)};
+  today.prepend(b);
+}
+
+/* ---------- Bộ chọn bảng màu (chỉ có trong mockup) ---------- */
+const THEMES=[
+  ["", "Kem Claude", ["#F8DCD7","#FCE7CF","#DDEAF6","#C96442"]],
+  ["do", "Giấy dó & mực lam", ["#F5D2CB","#F5E6B5","#D5E6E0","#3F4E8C"]],
+  ["mint", "Bạc hà & tử đinh hương", ["#FFD9DF","#FFE7C4","#D9E5FF","#5B5BD6"]],
+  ["sen", "Hồ sen", ["#F9D3DC","#F3EDBB","#D2ECE9","#2F7D6D"]],
+  ["dusk", "Hoàng hôn", ["#F6D0D7","#F9DFC6","#DDE2F4","#7A4E7E"]],
+];
+const bar=document.createElement("div"); bar.className="themes"; bar.setAttribute("aria-label","Bảng màu");
+bar.innerHTML=`<span class="name" id="tname">Bạc hà & tử đinh hương</span>`+THEMES.map(([k,n,c])=>`<button class="sw" data-t="${k}" title="${n}" aria-label="${n}" aria-pressed="${k==="mint"}">${c.map(x=>`<i style="background:${x}"></i>`).join("")}</button>`).join("");
+document.body.appendChild(bar);
+bar.querySelectorAll(".sw").forEach(b=>b.onclick=()=>{
+  if(b.dataset.t) document.documentElement.dataset.theme=b.dataset.t; else delete document.documentElement.dataset.theme;
+  bar.querySelectorAll(".sw").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  document.getElementById("tname").textContent=b.title;
+});
+
+document.getElementById("newBtn").onclick=home;
+document.querySelectorAll(".sess[data-demo]").forEach(b=>b.onclick=()=>{startSession("HĐ mua bán thiết bị.pdf","Bên mua",false);document.querySelectorAll(".sess").forEach(s=>s.classList.remove("on"));b.classList.add("on")});
+home();
+</script>
+</body>
+</html>

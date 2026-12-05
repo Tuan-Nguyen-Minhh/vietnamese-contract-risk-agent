@@ -10,9 +10,9 @@ Tài liệu này là **bản đồ**: các khối của hệ thống, các khố
 | [Agent](superpowers/specs/2026-12-03-agent-design.md) | Đã duyệt 2026-12-03 | Bên trong một lượt chạy: B1–B5, tools, LLM client, prompt, guardrail, `Finding`, sự kiện |
 | [Backend](superpowers/specs/2026-12-04-backend-design.md) | Đã duyệt 2026-12-04 | API, SSE, nối lại, lưu trữ, quota, đánh thức, triển khai |
 | [Frontend](superpowers/specs/2026-12-03-frontend-chat-design.md) | Đã duyệt 2026-12-03 | Giao diện chat, panel báo cáo, banner đánh thức |
-| Kho luật & retrieval | Chưa có spec | `LawStore` (chỉ interface đã chốt) |
-| Quy tắc | Chưa có spec | `RulesEngine`, `Checklists` (chỉ interface đã chốt) |
-| Eval | Chưa có spec | Chạy agent qua CLI, ngoài API |
+| [Kho luật & retrieval](superpowers/specs/2026-12-04-law-retrieval-design.md) | Đã duyệt 2026-12-04 (bản sửa: đủ 18 văn bản README §4) | Nạp `laws/`, đồng bộ vào pgvector, `HybridLawStore` |
+| [Quy tắc](superpowers/specs/2026-12-04-rules-design.md) | Đã duyệt 2026-12-04 | `rules/`, `checklists/`, `YamlRulesEngine`: code trích dữ kiện, LLM chỉ ra đoạn khi code không tìm thấy, code so ngưỡng |
+| [Eval](superpowers/specs/2026-12-04-eval-design.md) | Đã duyệt 2026-12-04 | Dataset có đáp án, bộ chạy `src/evals/` gọi `run_agent` ngoài API, chấm code + giám khảo LLM, `LangfuseTraceSink`, `samples/` |
 
 [`superpowers/specs/2026-12-03-architecture-notes.md`](superpowers/specs/2026-12-03-architecture-notes.md) chỉ còn giá trị lịch sử.
 
@@ -76,7 +76,9 @@ flowchart LR
     AGENT --> REP
     TOOLS --> RET
     TOOLS --> RE
-    RET --> LAWS[("laws/")]
+    RET -->|"pgvector + bảng law_*"| PG
+    RET -->|"embed truy vấn"| CF["Cloudflare Workers AI bge-m3"]
+    LAWS[("laws/ YAML")] -.->|"sync_db.py, chạy tay"| PG
     RE --> RULES[("rules/, checklists/")]
     LLM -->|"API tương thích OpenAI"| PROV["Provider LLM có gói free"]
     LLM -->|"UsageStore: RPM/RPD"| STORE
@@ -97,8 +99,8 @@ flowchart LR
 | Prompt | File Markdown + Jinja2 có `version`, file khóa hash | `src/prompts/` | H3 | Agent mục 11 |
 | Guardrails | Bọc dữ liệu không tin cậy, kiểm trích dẫn, kiểm căn cứ, lọc `summary` | `src/guardrails/` | H7 | Agent mục 12 |
 | Report | Schema `Finding`, `Report`; dựng và sắp xếp báo cáo; bản Markdown | `src/report/` | H10 | Agent mục 13 |
-| LawStore | Tìm và lấy điều luật, **chỉ trả bản có hiệu lực tại ngày hỏi** | `src/retrieval/`, `laws/` | H5 | Agent mục 9.3; spec Kho luật (chưa có) |
-| RulesEngine, Checklists | Chạy quy tắc YAML; trả điều khoản cần có theo loại hợp đồng và vai trò | `src/rules_engine/`, `rules/`, `checklists/` | H6 | Agent mục 9.3; spec Quy tắc (chưa có) |
+| LawStore | Tìm (BM25 + pgvector, RRF) và lấy điều luật, **chỉ trả bản có hiệu lực tại ngày hỏi** | `src/retrieval/`, `laws/`, bảng `law_*` | H5 | Agent mục 9.3; Kho luật mục 8, 9 |
+| RulesEngine, Checklists | Trích dữ kiện (số, tiền, thời hạn, cụm từ) bằng code, nhận dữ kiện LLM chỉ ra sau khi kiểm nguyên văn, chạy `condition` của quy tắc YAML; trả điều khoản cần có theo loại hợp đồng và vai trò | `src/rules_engine/`, `rules/`, `checklists/` | H6 | Agent mục 9.3; Quy tắc mục 7, 11 |
 
 Ba ràng buộc định hình cả sơ đồ:
 
@@ -240,7 +242,9 @@ flowchart TB
 
     subgraph S3["B3 Sai luật"]
         direction LR
-        R3["run_rules illegal: L1"] --> G3["get_article cho căn cứ của quy tắc"]
+        X3["prepare_facts: code trích dữ kiện"] --> E3(["b3.extract: chỉ ra đoạn code không tìm thấy"])
+        E3 --> A3["accept_llm_facts: code đọc lại con số"]
+        A3 --> R3["run_rules illegal: L1"] --> G3["get_article cho căn cứ của quy tắc"]
         Q3["search_law tìm sẵn theo điều khoản"] --> L3(["b3.loop: tự gọi search_law, get_article"])
         L3 --> F3["code bỏ L1, bỏ clause ngoài lô"]
     end
@@ -452,7 +456,7 @@ Nội dung hợp đồng là dữ liệu nhạy cảm và không tin cậy (`CLA
 | `run_snapshots` | Có | Cần cho `followup`, `rerun` |
 | `run_events` | Có, giới hạn | Trích dẫn trong `finding`, `metadata`, `message_delta`: thứ người dùng cần xem lại |
 | `sessions.title` | Có, giới hạn | Tóm tắt từ `metadata.title`; chỉ lưu DB, không log |
-| Prompt gửi provider LLM | Có | Bọc trong `<contract_data>`; provider `trains_on_data` không nhận upload, trừ khi bật cờ kèm đồng ý của người dùng |
+| Prompt gửi provider LLM | Có | Bọc trong `<contract_data>`; provider `trains_on_data` không nhận upload, trừ khi bật cờ `UPLOAD_ALLOW_TRAINING_PROVIDERS` (frontend chỉ hiện dòng thông báo, không checkbox) |
 | `args_summary`, `summary` của sự kiện | Không | Chỉ số liệu, số hiệu văn bản, số điều |
 | `traces` | Không | Lọc khóa cấm `text`, `content`, `prompt`, `quote`, `query`, `messages` |
 | Log, thông báo lỗi | Không | Log chỉ route template, status, thời gian, mã lỗi; không `str(exc)` |
@@ -479,9 +483,9 @@ Hai tool duy nhất LLM gọi được đều **chỉ đọc**. Nếu hợp đ�
 
 | Câu hỏi | Ảnh hưởng tới kiến trúc | Nơi quyết định |
 |---|---|---|
-| Định dạng `laws/`, embedding, vector store, tách từ tiếng Việt | Bên trong `LawStore`; interface giữ nguyên | Spec Kho luật |
-| `detect` của quy tắc chạy bằng code hay nhờ LLM | Bên trong `RulesEngine`; interface giữ nguyên | Spec Quy tắc |
-| Dataset, chỉ số, cách chấm eval | Đường chạy riêng qua CLI, không đi qua API | Spec Eval |
+| Ngày hiệu lực các văn bản chưa có ngày trong README; số hiệu gốc Luật Sở hữu trí tuệ; cấu trúc HTML và chú thích sửa đổi trên vbpl.vn; phiên bản pgvector thật trên Neon | Chỉ dữ liệu và cấu hình bên trong `LawStore` | Kho luật mục 16 |
+| Con số "cần kiểm" của quy tắc đợt 2, nội dung checklist, danh sách cụm từ mơ hồ | Chỉ dữ liệu trong `rules/`, `checklists/` | Quy tắc mục 13.1, 16 |
+| Mẫu chính thức cho từng loại hợp đồng; hạn mức và chia sẻ trace của Langfuse Cloud; provider giám khảo | Chỉ dữ liệu `evals/` và cấu hình `TraceSink`, định tuyến `eval.judge` | Eval mục 16 |
 | Danh sách provider free và cờ `trains_on_data` | Chỉ cấu hình `config/llm.yaml` | Người dùng, khi cấu hình |
 | OCR cho PDF scan | Bên trong `read_contract`; hiện trả lỗi `scanned_pdf` | Agent mục 19 |
 | Host cụ thể cho backend và frontend | Chỉ triển khai; yêu cầu ở backend mục 3, 12 | Người triển khai |

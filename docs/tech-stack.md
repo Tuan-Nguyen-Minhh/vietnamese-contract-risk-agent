@@ -25,6 +25,9 @@ Tài liệu này liệt kê công nghệ theo từng phần của hệ thống v
 | Plan Agent | [`2026-12-03-agent.md`](superpowers/plans/2026-12-03-agent.md) |
 | Spec BE | [`2026-12-04-backend-design.md`](superpowers/specs/2026-12-04-backend-design.md) |
 | Plan BE | [`2026-12-04-backend.md`](superpowers/plans/2026-12-04-backend.md) |
+| Spec KL | [`2026-12-04-law-retrieval-design.md`](superpowers/specs/2026-12-04-law-retrieval-design.md) (kho luật và retrieval) |
+| Spec Eval | [`2026-12-04-eval-design.md`](superpowers/specs/2026-12-04-eval-design.md) |
+| Plan Eval | [`2026-12-04-eval.md`](superpowers/plans/2026-12-04-eval.md) |
 | README | [`README.md`](../README.md) |
 
 Số sau tên tài liệu là số mục, ví dụ "Spec Agent §10" là mục 10 của spec agent.
@@ -37,9 +40,9 @@ Số sau tên tài liệu là số mục, ví dụ "Spec Agent §10" là mục 1
 | API | FastAPI, uvicorn 1 worker, SSE qua `fetch` stream | Đã chốt |
 | Agent | Python 3.12 asyncio, vòng lặp tự viết, tool khai báo bằng Pydantic | Đã chốt |
 | LLM | Adapter API tương thích OpenAI, định tuyến nhiều provider free | Đã chốt; provider cụ thể chưa |
-| Retrieval | Tìm kết hợp embedding + từ khóa, lọc theo ngày hiệu lực | Nguyên tắc đã chốt; công nghệ chưa |
-| Quy tắc | YAML trong `rules/`, `checklists/` | Schema có ví dụ; engine chưa |
-| Eval | Chạy agent qua CLI, ra JSONL | Chưa chốt |
+| Retrieval | Cloudflare Workers AI `bge-m3` + pgvector (quét tuần tự chính xác) trên Neon, BM25 trong Python, gộp RRF, lọc theo ngày hiệu lực | Đã chốt |
+| Quy tắc | YAML trong `rules/`, `checklists/`; engine Python thuần, code trích dữ kiện, LLM chỉ ra đoạn khi code không tìm thấy | Đã chốt |
+| Eval | Bộ chạy Python tự viết `src/evals/`, chấm code + LLM giám khảo; Langfuse Cloud xem trace và kết quả | Đã chốt |
 | Lưu trữ | Postgres free bên ngoài, SQLAlchemy 2 async, Alembic | Đã chốt |
 | Triển khai | Docker, nền tảng free có ngủ máy; frontend host tĩnh | Đã chốt; host cụ thể chưa |
 
@@ -61,7 +64,7 @@ Số sau tên tài liệu là số mục, ví dụ "Spec Agent §10" là mục 1
 | Kiểu sự kiện | Discriminated union trong `src/lib/events.ts` | Đã chốt | Spec FE §6.2; `CLAUDE.md` §9 |
 | Font | Be Vietnam Pro (giao diện), Lora (câu trả lời, tiêu đề báo cáo); không fallback Georgia | Đã chốt | Spec FE §5.4; `CLAUDE.md` §8 |
 | Test | Vitest, Testing Library, jsdom | Đã chốt | Spec FE §6.1; Plan FE |
-| Mock API | MSW 2 phát lại `src/mocks/fixtures/*.jsonl` | Đã chốt | Spec FE §6.1; Plan FE Task 4 |
+| Mock API | MSW 3 phát lại `src/mocks/fixtures/*.jsonl` | Đã chốt | Spec FE §6.1; Plan FE Task 4 |
 | Lint, format | ESLint, Prettier | Đã chốt | Spec FE §6.2 |
 | Hiển thị Markdown câu trả lời | — | Chưa chốt (để người xây chọn) | Spec FE §7 |
 | i18n | Không dùng; chuỗi tiếng Việt viết thẳng | Đã chốt | Spec FE §6.2 |
@@ -101,7 +104,7 @@ Số sau tên tài liệu là số mục, ví dụ "Spec Agent §10" là mục 1
 | Xuất HTML/PDF | — | Chưa chốt | Spec Agent §2; `CLAUDE.md` H10 |
 | CLI | `python -m src.agent.cli run ...`, in sự kiện JSONL; đọc `.env` bằng python-dotenv | Đã chốt; dotenv theo plan | Spec Agent §6.3; Plan Agent |
 | Tracing | JSONL qua `TraceSink`; backend cài `PostgresTraceSink` | Đã chốt | Spec Agent §15; Spec BE §14 |
-| Exporter tracing ngoài | — | Chưa chốt | Spec Agent §15; `CLAUDE.md` H12 |
+| Exporter tracing ngoài | `LangfuseTraceSink` (Langfuse Cloud gói miễn phí) qua `CompositeTraceSink`; mặc định chỉ metadata, chế độ nội dung chỉ cho eval | Đã chốt; hạn mức và SDK cần kiểm | Spec Eval §9 |
 
 ### 3.4. LLM (`src/llm/`)
 
@@ -110,7 +113,7 @@ Số sau tên tài liệu là số mục, ví dụ "Spec Agent §10" là mục 1
 | Giao thức | API tương thích OpenAI Chat Completions | Đã chốt | Spec Agent §10 |
 | Client | SDK `openai` (`AsyncOpenAI` với `base_url` từng provider), `httpx` | Theo plan | Plan Agent Task 10 |
 | JSON có cấu trúc | `response_format` hoặc tool khi provider hỗ trợ; validate Pydantic; sửa đúng 1 lần | Đã chốt | Spec Agent §10 |
-| Định tuyến | Theo `purpose` (`b1.metadata`, `b2.plan`, `b3.loop`, `b4.loop`, `b5.critique`, `qa.loop`) trong `config/llm.yaml` | Đã chốt | Spec Agent §10 |
+| Định tuyến | Theo `purpose` (`b1.metadata`, `b2.plan`, `b3.extract`, `b3.loop`, `b4.loop`, `b5.critique`, `qa.loop`) trong `config/llm.yaml` | Đã chốt | Spec Agent §10 |
 | Chuyển provider | 429, 5xx, quá thời gian: thử lại 2 lần có backoff rồi chuyển provider kế tiếp | Đã chốt | Spec Agent §10 |
 | Giới hạn tốc độ | RPM/RPD phía client qua `UsageStore`; backend cài bản Postgres (`llm_usage`) | Đã chốt | Spec Agent §10; Spec BE §9 |
 | Chặn dữ liệu upload | Cờ `trains_on_data` từng provider; `allow_training_providers_for_upload` mặc định `false` | Đã chốt | Spec Agent §10; Spec BE §13 |
@@ -125,38 +128,45 @@ Số sau tên tài liệu là số mục, ví dụ "Spec Agent §10" là mục 1
 | Đơn vị lưu | Theo **điều**, có số hiệu, số điều, nguyên văn, `effective_from`, `effective_to` | Đã chốt | `CLAUDE.md` H5; README §4 |
 | Interface | `LawStore.search`, `LawStore.get`, chỉ trả bản có hiệu lực tại `on_date` | Đã chốt | Spec Agent §9.3 |
 | Bản tạm | `InMemoryLawStore` với luật giả ghi rõ là giả (`01/2026/TEST`) | Đã chốt | Spec Agent §9.3; Spec BE §15.1 |
-| Cách tìm | Kết hợp embedding và từ khóa | Đã chốt (nguyên tắc) | `CLAUDE.md` H5; README §5.5 |
+| Cách tìm | BM25 + cosine, gộp bằng Reciprocal Rank Fusion (k = 60), gộp đoạn về điều; `prefer_laws` cộng điểm | Đã chốt | Spec KL §9.2 |
 | Nguồn văn bản | vbpl.vn, chinhphu.vn, congbao.chinhphu.vn | Đã chốt | README §7 |
-| Định dạng file `laws/` | — | Chưa chốt | Spec Kho luật (chưa có) |
-| Quy trình nạp | — | Chưa chốt | Spec Kho luật |
-| Embedding model tiếng Việt | — | Chưa chốt | Spec Kho luật |
-| Vector store | — | Chưa chốt | Spec Kho luật |
-| Tách từ tiếng Việt cho tìm từ khóa | — | Chưa chốt | Spec Kho luật |
-| Reranker | — | Chưa chốt | Spec Kho luật |
-| Đo chất lượng retrieval | Đề xuất recall@k trên bộ câu hỏi có đáp án | Chưa chốt | Spec Kho luật, Spec Eval |
+| Phạm vi kho | Đủ 18 luật và nghị định trong README §4, nạp ngay, không chia đợt; luật sửa đổi chưa xác nhận số hiệu không nạp | Đã chốt | Spec KL §2, §2.1 |
+| Định dạng file `laws/` | YAML: `sources.yaml`, `raw/` (HTML gốc), `parsed/` (sinh tự động), `effective/` (hiệu lực: nháp từ chú thích văn bản hợp nhất + sửa tay, người dùng duyệt ngoại lệ); YAML là nguồn sự thật | Đã chốt | Spec KL §5, §6 |
+| Quy trình nạp | `scripts/laws/`: `fetch` → `parse` (selectolax, đọc cả chú thích sửa đổi) → `validate` → `review_sheet` → người dùng duyệt → `sync_db` (chỉ văn bản đã duyệt); làm theo từng văn bản | Đã chốt | Spec KL §7 |
+| Đơn vị index | Mỗi khoản một đoạn, trả kết quả theo điều | Đã chốt | Spec KL §8.1 |
+| Embedding | Cloudflare Workers AI `@cf/baai/bge-m3` qua endpoint tương thích OpenAI; `trains_on_data: false` | Đã chốt | Spec KL §4, §9.1 |
+| Vector store | pgvector trên Neon (chung DB backend; Neon free 1 GB/project, bảng luật ước dưới 200 MB), chưa có index ANN; thêm HNSW khi kho vượt khoảng 50.000 đoạn hoặc dense chậm hơn 50 ms | Đã chốt | Spec KL §3, §8.2, §8.4 |
+| BM25 | Tự viết trong Python, posting lưu bằng `array`, dựng trong RAM khi khởi động (mục tiêu dưới 64 MB); Neon không có `pg_search` | Đã chốt | Spec KL §8.3 |
+| Tách từ tiếng Việt cho BM25 | So âm tiết + bigram, `pyvi`, `underthesea` bằng recall@k | Đã chốt cách chọn; chọn sau khi đo | Spec KL §8.3 |
+| Đồng bộ | `sync_db.py` chỉ embed đoạn mới hoặc đổi chữ (`content_hash`); cập nhật nóng qua `corpus_hash` | Đã chốt | Spec KL §8.5, §9 |
+| Hạ chế độ | Embedding lỗi hoặc hết quota thì chỉ dùng BM25 | Đã chốt | Spec KL §9.3 |
+| Reranker | Chưa dùng; thêm khi recall@k cho thấy cần | Đã chốt | Spec KL §2 |
+| Đo chất lượng retrieval | 60–100 câu LLM soạn, người dùng duyệt; recall@5/10, MRR theo chế độ | Đã chốt | Spec KL §11 |
 
 ### 3.6. Quy tắc và checklist (`rules/`, `checklists/`, `src/rules_engine/`)
 
 | Mục | Công nghệ | Trạng thái | Nguồn |
 |---|---|---|---|
-| Định dạng quy tắc | YAML: `id`, `category`, `group`, `contract_types`, `severity`, `legal_basis`, `effective_from`, `effective_to`, `detect`, `suggestion` | Đã chốt (schema có ví dụ) | README §5.4; `CLAUDE.md` H6 |
-| Interface | `RulesEngine.run`, `Checklists.get` | Đã chốt | Spec Agent §9.3 |
+| Định dạng quy tắc | YAML một quy tắc một file, có `facts`, `params`, `condition`, `tests` | Đã chốt | Spec Quy tắc §8 |
+| Interface | `RulesEngine.prepare_facts`, `accept_llm_facts`, `run(..., facts)`; `Checklists.get` | Đã chốt | Spec Agent §9.3; Spec Quy tắc §13 |
 | Bản tạm | `StubRulesEngine`, `StubChecklists` đọc từ `tests/fixtures/` | Đã chốt | Spec Agent §9.3 |
-| Cách chạy `detect` | Regex (`pattern` + `condition`) dễ sai với tiếng Việt; `clause_topic` cần nhãn từ LLM ở B1 | Chưa chốt | Spec Quy tắc (chưa có); `CLAUDE.md` H6, §8 |
-| Định dạng `checklists/` | — | Chưa chốt | Spec Quy tắc |
-| Phân tích số và phần trăm kiểu Việt (`5.310.000 đ`, `7,5%`, chữ) | Yêu cầu có test cho từng dạng; thư viện chưa chọn | Chưa chốt | `CLAUDE.md` §8 |
+| Trích dữ kiện | Bộ trích theo `kind` (`percent`, `money`, `duration`, `amount_pair`, `phrase`) lọc theo nhãn chủ đề; LLM `b3.extract` chỉ ra đoạn khi code không tìm thấy, code đọc lại con số | Đã chốt | Spec Quy tắc §7 |
+| `condition` | Cú pháp con của biểu thức Python, phân tích bằng `ast` với danh sách trắng node, không `eval` | Đã chốt | Spec Quy tắc §8.3 |
+| Kiểm tra | `validate.py` chạy trong pytest; `--strict` trước khi deploy | Đã chốt | Spec Quy tắc §9 |
+| Định dạng `checklists/` | YAML mỗi loại hợp đồng một file | Đã chốt; nội dung chờ duyệt | Spec Quy tắc §11 |
+| Phân tích số và phần trăm kiểu Việt (`5.310.000 đ`, `7,5%`, chữ) | `vn_numbers.py` tự viết, test từng dạng | Đã chốt | Spec Quy tắc §7.2 |
 
-### 3.7. Eval (`evals/`, `scripts/`)
+### 3.7. Eval (`evals/`, `src/evals/`, `scripts/eval/`)
 
 | Mục | Công nghệ | Trạng thái | Nguồn |
 |---|---|---|---|
 | Đường chạy | CLI của agent, ra JSONL; không đi qua API | Đã chốt | Spec Agent §6.3 |
 | Dữ liệu cho chỉ số trích dẫn sai | Quyết định của guardrail ghi trong trace | Đã chốt | Spec Agent §15 |
 | Ghi version | Trace và kết quả eval ghi `{prompt_id: version}` | Đã chốt | Spec Agent §11 |
-| Định dạng dataset, gán nhãn | — | Chưa chốt | Spec Eval (chưa có) |
-| Chỉ số | Đề xuất: recall, precision theo nhóm L1–L5, B1–B5; tỉ lệ trích dẫn sai; độ chính xác gán bên; thời gian, chi phí | Chưa chốt | Spec Eval; `CLAUDE.md` H11 |
-| Cách chấm | So khớp vị trí + nhóm, hoặc LLM làm giám khảo | Chưa chốt | Spec Eval |
-| Công cụ, CI, nơi lưu baseline | — | Chưa chốt | Spec Eval |
+| Định dạng dataset, gán nhãn | `contract.txt` + `manifest.yaml` (Pydantic) mỗi hợp đồng; mẫu công khai làm khung, cài lỗi theo `coverage.yaml`; LLM soạn nháp, người dùng duyệt từng nhãn; tách `dev`/`holdout` | Đã chốt | Spec Eval §4 |
+| Chỉ số | Recall, precision theo nhóm L1–L5, B1–B5; precision Sai luật; báo nhầm trên bản sạch; trước/sau B5; trích dẫn từ trace guardrail; vận hành; 3 lần mỗi hợp đồng | Đã chốt | Spec Eval §7 |
+| Cách chấm | Khớp bằng code theo `anchor` + `category` + `group` (+ bên); LLM giám khảo thang 1–3 cho giải thích và đề xuất, khác họ model, được dùng model trả phí, hiệu chỉnh bằng Cohen's kappa | Đã chốt | Spec Eval §7, §8 |
+| Công cụ, CI, nơi lưu baseline | CLI `src.evals.cli`; chạy tay, CI chỉ `validate` + unit test; tóm tắt commit trong `evals/results/`, `runs/` không commit; baseline do người dùng chốt, bảng trong README | Đã chốt | Spec Eval §6, §10 |
 
 ### 3.8. Lưu trữ (`src/storage/`)
 
@@ -201,7 +211,7 @@ Số sau tên tài liệu là số mục, ví dụ "Spec Agent §10" là mục 1
 |---|---|---|---|---|---|
 | **B1** Hiểu hợp đồng | python-docx, pypdf, `unicodedata` NFC; tách điều khoản bằng Python thuần, không LLM; đặt giả định bằng code | `b1.metadata`: 1 lời gọi, JSON, không tool; nhãn chủ đề lấy từ `rules/codes.yaml` | `read_contract`, `segment_clauses`, `extract_metadata` | NFC; bọc `<contract_data>`; thay chuỗi giống thẻ; OCR chưa có thì báo lỗi rõ | Spec Agent §7.1, §11; Plan Agent Task 7, 13 |
 | **B2** Lập kế hoạch | Lọc theo `signed_date` nằm trong `LawStore` (không vượt qua được); quy tắc, checklist lọc theo loại hợp đồng | `b2.plan`: 1 lời gọi, JSON, không tool; kiểm `clause_ids` tồn tại, cắt `plan_max_items` | — | `reason` của LLM không vào `summary` sự kiện | Spec Agent §7.2 |
-| **B3** Sai luật | `RulesEngine` cho L1 (công nghệ `detect` chưa chốt); `search_law` tìm sẵn top-k (retrieval chưa chốt) | `b3.loop`: vòng lặp tool use theo lô 3 mục, tối đa 6 vòng, 10 tool call | `run_rules`, `search_law`, `get_article` | Chỉ 2 tool chỉ đọc cho LLM; validate tham số Pydantic; LLM không tạo L1; `Budget` | Spec Agent §7.3, §9, §14 |
+| **B3** Sai luật | `RulesEngine` cho L1 (code trích dữ kiện, `b3.extract` khi code không tìm thấy, Spec Quy tắc §7); `search_law` tìm sẵn top-k (BM25 + pgvector, Spec KL §9) | `b3.extract`: 0–1 lời gọi, JSON, không tool; `b3.loop`: vòng lặp tool use theo lô 3 mục, tối đa 6 vòng, 10 tool call | `run_rules`, `search_law`, `get_article` | Chỉ 2 tool chỉ đọc cho LLM; validate tham số Pydantic; LLM không tạo L1; `Budget` | Spec Agent §7.3, §9, §14 |
 | **B4** Bất lợi | `Checklists` so với nhãn chủ đề; `RulesEngine` nhóm Bất lợi | `b4.loop`: như B3; bắt buộc `disadvantaged_parties` | `get_checklist`, `run_rules`, `search_law`, `get_article` | Như B3; một vòng lặp cho mọi bên | Spec Agent §7.4 |
 | **B5** Tự kiểm chứng | 6 kiểm tra bằng code (schema, trích dẫn nguyên văn, căn cứ qua nhật ký `get_article` và hiệu lực, bên có thật, trùng lặp); `write_report` dựng `Report` Pydantic + Markdown | `b5.critique`: phản biện theo lô 5 finding Sai luật do LLM tạo | `get_article`, `write_report` | Phần code luôn chạy kể cả khi hết ngân sách; dòng miễn trừ trách nhiệm | Spec Agent §7.5, §13 |
 | **QA** Hỏi tiếp | Đối chiếu trích dẫn mẫu `[Điều <số> <số hiệu>]` với nhật ký `get_article` | `qa.loop`: vòng lặp tool use, stream qua `message_delta` | `search_law`, `get_article` | Trích dẫn chưa kiểm chứng thì thêm dòng lưu ý; dòng miễn trừ trách nhiệm | Spec Agent §8 |
@@ -212,12 +222,12 @@ Mọi bước: lời gọi LLM đi qua `LLMClient` (định tuyến, chuyển pr
 
 | Nơi quyết định | Câu hỏi |
 |---|---|
-| Spec Kho luật | Định dạng `laws/`, quy trình nạp, embedding model, vector store, tách từ, reranker, đo recall@k |
-| Spec Quy tắc | Cách chạy `detect`, định dạng `checklists/`, phân tích số và phần trăm kiểu Việt |
-| Spec Eval | Dataset, nhãn, chỉ số, cách chấm, công cụ, CI, baseline; nội dung hợp đồng mẫu chính thức |
+| Spec Kho luật §16 | Ngày hiệu lực các văn bản chưa có ngày trong README; văn bản gốc hay hợp nhất; số hiệu gốc Luật Sở hữu trí tuệ; cấu trúc HTML và chú thích sửa đổi trên vbpl.vn; phiên bản pgvector thật trên Neon; số chiều `bge-m3` |
+| Spec Quy tắc §16 | Con số "cần kiểm" (Đ.25, Đ.17 BLLĐ; Đ.318 LTM; quy đổi lãi suất Đ.468); chuyển tiếp trần 8%; phạt theo ngày, phạt bằng số tiền; danh sách cụm từ mơ hồ; nội dung checklist |
+| Spec Eval §16 | Mẫu chính thức cho từng loại hợp đồng; điều khoản quyền tác giả; hạn mức, SDK, chia sẻ trace của Langfuse Cloud; provider giám khảo (gồm trả phí); ngưỡng kappa |
 | Người dùng, khi cấu hình | Danh sách provider free, cờ `trains_on_data` từng provider |
 | Spec Agent §19 | OCR (Tesseract `vie` hay VietOCR) và cách cài trên Windows và server |
-| Chưa có spec | Xuất báo cáo HTML/PDF; exporter tracing ngoài; model nội bộ |
+| Chưa có spec | Xuất báo cáo HTML/PDF; model nội bộ |
 | Người triển khai | Host backend và frontend cụ thể; thư viện Markdown của frontend |
 
 ## 6. Bảo trì tài liệu này

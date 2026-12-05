@@ -28,7 +28,7 @@ Mỗi vấn đề đều chỉ rõ vị trí trong hợp đồng, trích nguyên
 Upload hợp đồng ──► (tùy chọn) Chọn vai trò ──► Agent tự phân tích ──► Báo cáo ──► Hỏi tiếp
 ```
 
-1. **Upload** file `.docx`, `.pdf` (kể cả bản scan) hoặc dán văn bản.
+1. **Upload** file `.docx` hoặc `.pdf` có lớp chữ. Bản scan cần OCR, chưa hỗ trợ.
 2. **Chọn vai trò (tùy chọn):** bạn là bên nào trong hợp đồng, ví dụ Bên mua, người lao động, bên thuê nhà.
    - Agent luôn báo bất lợi cho **tất cả các bên**, mỗi điểm ghi rõ bất lợi cho bên nào.
    - Nếu bạn chọn vai trò, các điểm bất lợi cho bạn được đưa lên đầu phần Bất lợi.
@@ -146,31 +146,51 @@ Báo cáo cũng xuất được dạng JSON để tích hợp vào hệ thống 
   "contract_type": "mua_ban_hang_hoa",
   "signed_date": "2026-03-15",
   "user_party": "ben_mua",
+  "parties": [
+    {"id": "p1", "name": "Công ty TNHH Minh An", "role_code": "ben_mua", "is_user": true},
+    {"id": "p2", "name": "Công ty CP Thiết bị Bình Phú", "role_code": "ben_ban", "is_user": false}
+  ],
   "assumptions": [],
   "findings": [
     {
+      "id": "f1",
       "category": "illegal",
       "group": "L1",
       "severity": "critical",
+      "title": "Mức phạt vượt trần luật định",
+      "clause_id": "c14",
       "location": "Điều 8, khoản 2",
       "quote": "Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 15% giá trị hợp đồng.",
-      "legal_basis": [{"law": "36/2005/QH11", "article": "301"}],
+      "legal_basis": [{"law": "36/2005/QH11", "article": "301", "label": "Điều 301 Luật Thương mại 2005"}],
+      "disadvantaged_parties": [],
       "explanation": "Mức 15% vượt trần 8%...",
-      "suggestion": "Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 8%..."
+      "suggestion": "Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 8%...",
+      "confidence": "high",
+      "source": "rule",
+      "rule_id": "TM-301-PENALTY-CAP"
     },
     {
+      "id": "f3",
       "category": "unfavorable",
       "group": "B1",
       "severity": "medium",
-      "disadvantaged_parties": ["ben_mua"],
+      "title": "Chỉ Bên bán được đơn phương chấm dứt",
+      "clause_id": "c21",
       "location": "Điều 11",
       "quote": "Bên bán có quyền đơn phương chấm dứt hợp đồng bằng văn bản báo trước 07 ngày.",
+      "legal_basis": [],
+      "disadvantaged_parties": ["p1"],
       "explanation": "Bên mua không có quyền tương ứng...",
-      "suggestion": "Bổ sung quyền đơn phương chấm dứt cho Bên mua..."
+      "suggestion": "Bổ sung quyền đơn phương chấm dứt cho Bên mua...",
+      "confidence": "medium",
+      "source": "llm",
+      "rule_id": null
     }
   ]
 }
 ```
+
+Ý nghĩa từng trường và quy tắc độ tin cậy: [spec agent](docs/superpowers/specs/2026-12-03-agent-design.md) mục 13.
 
 ---
 
@@ -284,41 +304,30 @@ Người dùng hỏi tiếp / sửa giả định → agent phân tích lại ph
 
 ### 5.4. Quy tắc cứng
 
-Mỗi quy tắc có `category` để báo cáo xếp đúng phần: `illegal` (Sai luật) hoặc `unfavorable` (Bất lợi).
+Quy tắc là YAML trong `rules/illegal/` và `rules/unfavorable/`, mỗi quy tắc một file kèm test. Code trích dữ kiện (số, phần trăm, số tiền, thời hạn viết kiểu Việt) trong các điều khoản đúng chủ đề. Khi code không tìm được con số, LLM chỉ ra đoạn chứa nó; code đọc lại con số từ nguyên văn rồi mới so với ngưỡng. Ngưỡng chỉ nằm trong `params` và luôn có căn cứ:
 
-Ví dụ quy tắc Sai luật:
+- Sai luật: quy định bắt buộc của luật.
+- Bất lợi: quy định mặc định của luật (luật cho các bên thỏa thuận khác). Không có quy định mặc định thì không làm quy tắc, để LLM đánh giá theo bối cảnh.
+
+Ví dụ rút gọn:
 
 ```yaml
 id: TM-301-PENALTY-CAP
 category: illegal
 group: L1
-contract_types: [thuong_mai, mua_ban_hang_hoa, dich_vu]
-severity: critical
-description: Mức phạt vi phạm vượt quá 8% giá trị phần nghĩa vụ bị vi phạm
-legal_basis: "Điều 301 Luật Thương mại 2005 (36/2005/QH11)"
+contract_types: [mua_ban_hang_hoa, dich_vu, thuong_mai]
+topics: [phat_vi_pham]
+legal_basis:
+  - {law: "36/2005/QH11", article: "301"}
 effective_from: 2006-01-01
 effective_to: 2027-12-31   # Chương VII bị bãi bỏ từ 01/01/2028
-detect:
-  pattern: "phạt.*?(\\d+(?:[.,]\\d+)?)\\s*%"
-  condition: "value > 8"
-suggestion: Giảm mức phạt xuống tối đa 8% giá trị phần nghĩa vụ bị vi phạm.
+params: {cap: 8}
+facts:
+  penalty_rate: {kind: percent, near: ["phạt"], llm_fallback: true}
+condition: "penalty_rate.per == 'total' and penalty_rate.value > params.cap"
 ```
 
-Ví dụ quy tắc Bất lợi:
-
-```yaml
-id: GEN-ONE-SIDED-TERMINATION
-category: unfavorable
-group: B1
-contract_types: [all]
-severity: medium
-disadvantaged_party: "{bên không được quyền}"
-description: Chỉ một bên được đơn phương chấm dứt hợp đồng
-detect:
-  clause_topic: don_phuong_cham_dut
-  condition: "not granted_to_both"
-suggestion: Bổ sung quyền đơn phương chấm dứt tương ứng cho bên còn lại, kèm điều kiện cụ thể.
-```
+Schema đầy đủ, checklist và bộ quy tắc đợt 1: [spec quy tắc](docs/superpowers/specs/2026-12-04-rules-design.md).
 
 ### 5.5. Cấu trúc thư mục dự kiến
 
