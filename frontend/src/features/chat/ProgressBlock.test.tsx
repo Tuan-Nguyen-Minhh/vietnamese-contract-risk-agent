@@ -33,7 +33,7 @@ function makeRun(partial: Partial<RunState>): RunState {
 }
 
 describe('ProgressBlock', () => {
-  it('run đang chạy: tiêu đề "Agent đang rà soát", mỗi bước có tên, mỗi tool call hiện tên tool + args_summary, bước đang chạy aria-busy', () => {
+  it('run đang chạy: tiêu đề "Agent đang rà soát", mỗi bước có tên, mỗi tool call hiện việc đang làm bằng tiếng Việt + args_summary, không hiện tên tool, bước đang chạy aria-busy', () => {
     render(
       <ProgressBlock
         run={makeRun({
@@ -63,10 +63,11 @@ describe('ProgressBlock', () => {
     expect(screen.getByText('Agent đang rà soát')).toBeInTheDocument()
     expect(screen.getByText('Đọc hợp đồng')).toBeInTheDocument()
     expect(screen.getByText('Lập kế hoạch kiểm tra')).toBeInTheDocument()
-    expect(screen.getByText('read_contract')).toBeInTheDocument()
+    expect(screen.getByText('Đọc file')).toBeInTheDocument()
     expect(screen.getByText('HD-mua-ban.pdf, 6 trang')).toBeInTheDocument()
-    expect(screen.getByText('search_law')).toBeInTheDocument()
+    expect(screen.getByText('Tra cứu luật')).toBeInTheDocument()
     expect(screen.getByText('luật có hiệu lực ngày 15/03/2026')).toBeInTheDocument()
+    expect(screen.queryByText(/read_contract|search_law/)).not.toBeInTheDocument()
 
     const runningStep = screen.getByText('Lập kế hoạch kiểm tra').closest('[aria-busy]')
     expect(runningStep).toHaveAttribute('aria-busy', 'true')
@@ -96,6 +97,31 @@ describe('ProgressBlock', () => {
     expect(header).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText('Đọc hợp đồng')).toBeInTheDocument()
     expect(screen.getByText('Lập kế hoạch kiểm tra')).toBeInTheDocument()
+  })
+
+  it('tool call xong: kết quả tách khỏi đầu vào bằng "→"; tool lạ hiện nhãn chung, không lộ tên', () => {
+    render(
+      <ProgressBlock
+        run={makeRun({
+          steps: [
+            {
+              step: 'B3',
+              title: 'Tìm điều khoản sai luật',
+              status: 'running',
+              tools: [
+                { call_id: 'c1', tool: 'search_law', args_summary: 'thẩm quyền ký kết', status: 'ok', summary: 'Đ.141–142 Bộ luật Dân sự' },
+                { call_id: 'c2', tool: 'some_new_tool', args_summary: 'x', status: 'running' },
+              ],
+            },
+          ],
+        })}
+      />,
+    )
+
+    const item = screen.getByText('thẩm quyền ký kết').closest('li') as HTMLElement
+    expect(item).toHaveTextContent('Tra cứu luật thẩm quyền ký kết → Đ.141–142 Bộ luật Dân sự')
+    expect(screen.getByText('Gọi công cụ')).toBeInTheDocument()
+    expect(screen.queryByText('some_new_tool')).not.toBeInTheDocument()
   })
 
   it('tool call failed hiện nhãn "lỗi" màu rose-ink', () => {
