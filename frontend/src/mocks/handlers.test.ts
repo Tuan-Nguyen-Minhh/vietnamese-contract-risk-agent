@@ -1,3 +1,5 @@
+// @vitest-environment node
+// Node env: FormData/File/Blob native + fetch undici; jsdom File gây RequestContentLengthMismatch với MSW khi upload file.
 import { describe, expect, it } from 'vitest'
 import type { AgentEvent, SessionSummary } from '../lib/events'
 import { initialRunState, reduceRun, type RunState } from '../features/chat/run-reducer'
@@ -116,9 +118,9 @@ describe('mock API', () => {
     expect(health.ok).toBe(true)
   })
 
-  it('POST /api/sessions với text chứa "hết lượt" trả 429 quota_exhausted', async () => {
+  it('POST /api/sessions với file tên het-luot.pdf trả 429 quota_exhausted', async () => {
     const form = new FormData()
-    form.set('text', '...'.padEnd(300, 'x') + ' hết lượt')
+    form.set('file', new File(['x'], 'het-luot.pdf'))
     const res = await fetch(`${BASE}/api/sessions`, {
       method: 'POST',
       body: form,
@@ -129,6 +131,20 @@ describe('mock API', () => {
     expect(body.error.code).toBe('quota_exhausted')
     expect(body.error.message).toBe('Demo đã hết lượt hôm nay')
     expect(typeof body.error.resets_at).toBe('string')
+  })
+
+  it('POST /api/sessions không nhận trường text hay consent (chỉ nhận file hoặc sample_id)', async () => {
+    const form = new FormData()
+    form.set('text', 'nội dung hợp đồng dán trực tiếp')
+    form.set('consent', 'true')
+    const res = await fetch(`${BASE}/api/sessions`, {
+      method: 'POST',
+      body: form,
+      headers: CLIENT_HEADERS,
+    })
+    expect(res.status).toBe(400)
+    const body = (await res.json()) as { error: { code: string } }
+    expect(body.error.code).toBe('invalid_source')
   })
 
   it('DELETE xong thì GET /api/sessions/:id trả 404', async () => {
@@ -182,8 +198,9 @@ describe('mock API', () => {
     expect(configRes.ok).toBe(true)
     const config = (await configRes.json()) as Record<string, unknown>
     expect(config.upload_enabled).toBe(true)
-    expect(config.upload_requires_consent).toBe(true)
+    expect(config.upload_trains_on_data).toBe(true)
     expect(config.upload_max_bytes).toBe(2097152)
+    expect(config.paste_max_chars).toBeUndefined()
   })
 
   it('GET /api/laws/article không cần X-Client-Id (luật là dữ liệu công khai); điều không có trả 404', async () => {

@@ -190,16 +190,15 @@ export const handlers = [
     try {
       form = await request.formData()
     } catch {
-      return jsonError(400, 'invalid_source', 'Cần gửi hợp đồng mẫu, file hoặc văn bản.')
+      return jsonError(400, 'invalid_source', 'Cần gửi hợp đồng mẫu hoặc file.')
     }
 
+    // Chỉ nhận `file` hoặc `sample_id`; không nhận `text` hay `consent` (spec backend mục 7.2, quyết định 2026-12-04).
     const sampleId = formString(form, 'sample_id')?.trim() || null
-    const text = formString(form, 'text')
     const file = formFile(form, 'file')
-    const sourceCount =
-      (sampleId ? 1 : 0) + (text && text.trim() !== '' ? 1 : 0) + (file ? 1 : 0)
+    const sourceCount = (sampleId ? 1 : 0) + (file ? 1 : 0)
     if (sourceCount !== 1) {
-      return jsonError(400, 'invalid_source', 'Chỉ được gửi một nguồn hợp đồng.')
+      return jsonError(400, 'invalid_source', 'Chỉ được gửi một nguồn hợp đồng: hợp đồng mẫu hoặc file.')
     }
 
     const roleValue = formString(form, 'role')?.trim() || 'auto'
@@ -221,12 +220,14 @@ export const handlers = [
       title = file.name.replace(/\.[^.]+$/, '') || 'Hợp đồng tải lên'
       sourceName = file.name
     } else {
-      title = 'Văn bản dán'
-      sourceName = 'Văn bản dán'
+      // Đã kiểm `sourceCount === 1`, nhánh này không tới được.
+      return jsonError(400, 'invalid_source', 'Chỉ được gửi một nguồn hợp đồng: hợp đồng mẫu hoặc file.')
     }
 
-    const isUpload = Boolean(file || text)
-    if (isUpload && text && text.toLowerCase().includes('hết lượt')) {
+    // Kịch bản demo Task 11 (đổi ở Task 11, trước đó dựa vào văn bản dán):
+    // tên file chứa `het-luot` → 429; tên file chứa `loi` → chạy `sales-error`.
+    const isUpload = file !== null
+    if (isUpload && file.name.normalize('NFC').toLowerCase().includes('het-luot')) {
       return jsonError(429, 'quota_exhausted', 'Demo đã hết lượt hôm nay', {
         resets_at: getResetsAt(),
       })
@@ -236,18 +237,8 @@ export const handlers = [
     if (isUpload && !config.upload_enabled) {
       return jsonError(403, 'upload_disabled', 'Bản demo hiện chỉ chạy hợp đồng mẫu.')
     }
-    if (isUpload && config.upload_requires_consent && formString(form, 'consent') !== 'true') {
-      return jsonError(
-        400,
-        'consent_required',
-        'Cần đồng ý gửi nội dung tới LLM bên thứ ba trước khi upload.',
-      )
-    }
-    if (file && file.size > config.upload_max_bytes) {
+    if (isUpload && file.size > config.upload_max_bytes) {
       return jsonError(413, 'too_large', 'File lớn hơn giới hạn của bản demo.')
-    }
-    if (text && text.length > config.paste_max_chars) {
-      return jsonError(413, 'too_large', 'Văn bản dán dài hơn giới hạn của bản demo.')
     }
 
     const { id } = createSession({
@@ -255,7 +246,6 @@ export const handlers = [
       title,
       sourceName,
       sampleId: sampleId ?? undefined,
-      sourceText: text ?? undefined,
       clientId: clientIdOf(request),
     })
     return HttpResponse.json({ session_id: id }, { status: 201 })

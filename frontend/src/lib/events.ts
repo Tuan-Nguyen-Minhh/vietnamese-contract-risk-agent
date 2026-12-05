@@ -202,10 +202,10 @@ export type SessionSummary = {
 
 export type AppConfig = {
   upload_enabled: boolean
-  upload_requires_consent: boolean
+  /** `true`: hiện dòng thông báo nội dung có thể dùng để huấn luyện; không có checkbox (spec backend mục 13). */
+  upload_trains_on_data: boolean
   upload_max_bytes: number
   upload_max_pages: number
-  paste_max_chars: number
   quota: {
     runs_left_today: number
     uploads_left_today: number

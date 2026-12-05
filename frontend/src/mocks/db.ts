@@ -44,7 +44,6 @@ type StoredSession = {
   source_name: string
   /** id ẩn danh đã tạo session; `null` = session seed, mọi client đều thấy. */
   client_id: string | null
-  source_text?: string
   sample_id?: string
   created_at: string
   updated_at: string
@@ -93,10 +92,9 @@ function nextResetAt(now = new Date()): string {
 export function getConfig(): AppConfig {
   return {
     upload_enabled: true,
-    upload_requires_consent: true,
+    upload_trains_on_data: true,
     upload_max_bytes: 2_097_152,
     upload_max_pages: 30,
-    paste_max_chars: 60_000,
     quota: {
       runs_left_today: 8,
       uploads_left_today: 3,
@@ -119,7 +117,6 @@ export type CreateSessionInput = {
   title: string
   sourceName: string
   sampleId?: string
-  sourceText?: string
   /** id ẩn danh gửi `X-Client-Id`. */
   clientId?: string | null
 }
@@ -134,7 +131,6 @@ export function createSession(input: CreateSessionInput): { id: string } {
     role: input.role,
     source_name: input.sourceName,
     client_id: input.clientId ?? null,
-    source_text: input.sourceText,
     sample_id: input.sampleId,
     created_at: timestamp,
     updated_at: timestamp,
@@ -245,7 +241,8 @@ export function resetDb(): void {
 function selectFixture(session: StoredSession, request: RunRequest): AgentEvent[] {
   if (request.kind === 'followup') return FIXTURES.followup
   if (request.kind === 'rerun') return FIXTURES.rerun
-  if (session.source_text && /lỗi/i.test(session.source_text)) return FIXTURES.error
+  // Kịch bản demo Task 11: tên file chứa `loi` chạy `sales-error`.
+  if (/loi/i.test(session.source_name)) return FIXTURES.error
   return FIXTURES.initial
 }
 

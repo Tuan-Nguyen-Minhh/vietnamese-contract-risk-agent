@@ -1,7 +1,7 @@
 /**
  * Màn "Rà soát mới" (Task 7, spec frontend 5.1 và 5.5).
  *
- * - Chọn file .pdf/.docx, dán văn bản hoặc bấm một hợp đồng mẫu.
+ * - Chỉ nhận file .pdf/.docx hoặc bấm một hợp đồng mẫu (không có ô dán văn bản, không có checkbox đồng ý; spec backend mục 13).
  * - Vai trò mặc định "Để agent đoán"; dùng lại `RolePicker`.
  * - Nút mẫu và nút "Rà soát" chỉ bấm được khi `useWakeState() === 'ready'`.
  *   Trang KHÔNG gọi `useServerWake` (do AppLayout đảm nhiệm).
@@ -20,10 +20,12 @@ import { useAppConfig, useCreateSession } from '../sessions/useSessions'
 import { RolePicker } from './RolePicker'
 import { validateFile } from './validate-file'
 
-const MIN_PASTE_CHARS = 200
 const QUOTA_MESSAGE = 'Demo đã hết lượt hôm nay'
-const CONSENT_TEXT =
+/** Dòng thông báo khi `upload_trains_on_data`; KHÔNG có checkbox (spec backend mục 13, quyết định 2026-12-04). */
+const TRAINING_NOTICE_TEXT =
   'Nội dung sẽ được gửi tới LLM bên thứ ba và có thể được dùng để huấn luyện. Đừng upload hợp đồng thật.'
+const DEFAULT_UPLOAD_MAX_BYTES = 2 * 1024 * 1024
+const BYTES_PER_MB = 1024 * 1024
 
 /** `HH:mm dd/MM` theo định dạng của backend (`resets_at` có offset +07:00). */
 function formatResetAt(iso: string): string {
@@ -48,23 +50,20 @@ export default function NewReviewPage() {
   const [role, setRole] = useState<RoleCode>('auto')
   const [file, setFile] = useState<File | null>(null)
   const [fileError, setFileError] = useState<string | null>(null)
-  const [pasting, setPasting] = useState(false)
-  const [text, setText] = useState('')
-  const [consent, setConsent] = useState(false)
   const [quotaAt, setQuotaAt] = useState<string | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const submittingRef = useRef(false)
 
   const uploadLocked = config === undefined || config.upload_enabled === false
-  const consentRequired = config?.upload_requires_consent === true
-  const tooShort = pasting && text.trim().length < MIN_PASTE_CHARS
-  const hasSource = pasting ? text.trim().length >= MIN_PASTE_CHARS : file !== null
+  const maxUploadBytes = config?.upload_max_bytes ?? DEFAULT_UPLOAD_MAX_BYTES
+  /** `{N}` trong gợi ý vùng upload; giới hạn thật vẫn `validateFile` + `upload_max_bytes`. */
+  const maxUploadMb = Math.round(maxUploadBytes / BYTES_PER_MB)
+  const trainingNotice = config?.upload_trains_on_data === true
+  const hasSource = file !== null
   const busy = submitting || createSession.isPending
 
-  const canSubmit =
-    ready && !uploadLocked && hasSource && fileError === null &&
-    !(consentRequired && !consent) && !busy
+  const canSubmit = ready && !uploadLocked && hasSource && fileError === null && !busy
 
   function onPickFile(event: ChangeEvent<HTMLInputElement>): void {
     const picked = event.target.files?.[0]
@@ -72,7 +71,7 @@ export default function NewReviewPage() {
     if (picked === undefined) return
     setQuotaAt(null)
     setSubmitError(null)
-    const error = validateFile(picked, config?.upload_max_bytes ?? 2 * 1024 * 1024)
+    const error = validateFile(picked, maxUploadBytes)
     if (error !== null) {
       setFile(null)
       setFileError(error)
@@ -115,17 +114,11 @@ export default function NewReviewPage() {
 
   async function submit(): Promise<void> {
     if (!canSubmit || !beginSubmit()) return
-    const input: CreateSessionInput = { role }
-    if (pasting) {
-      input.text = text
-    } else {
-      if (file === null) {
-        endSubmit()
-        return
-      }
-      input.file = file
+    if (file === null) {
+      endSubmit()
+      return
     }
-    if (consentRequired) input.consent = true
+    const input: CreateSessionInput = { role, file }
 
     try {
       const { session_id: id } = await createSession.mutateAsync(input)
@@ -202,7 +195,9 @@ export default function NewReviewPage() {
                 <span>
                   <b className="text-ink">Kéo thả file vào đây hoặc bấm để chọn</b>
                 </span>
-                <span className="text-xs">.pdf, .docx, kể cả bản scan</span>
+                <span className="text-xs">
+                  .pdf hoặc .docx, tối đa {maxUploadMb} MB. Chưa hỗ trợ bản scan.
+                </span>
                 <input
                   type="file"
                   accept=".pdf,.docx"
@@ -213,14 +208,6 @@ export default function NewReviewPage() {
                 />
               </label>
             )}
-            <button
-              type="button"
-              disabled={uploadLocked}
-              onClick={() => setPasting((value) => !value)}
-              className="rounded-[10px] border border-line bg-white px-3 py-1.5 text-[13px] text-ink hover:border-primary disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              {pasting ? 'Upload file' : 'Dán văn bản'}
-            </button>
           </div>
 
           {uploadLocked && (
@@ -232,32 +219,8 @@ export default function NewReviewPage() {
             </p>
           )}
 
-          {pasting && !uploadLocked && (
-            <div className="mt-3">
-              <textarea
-                aria-label="Văn bản hợp đồng"
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-                rows={6}
-                placeholder="Dán nội dung hợp đồng vào đây"
-                className="w-full rounded-xl border border-line bg-ivory p-3 text-sm"
-              />
-              {tooShort && (
-                <p className="mt-1 text-[13px] text-ink-2">Dán ít nhất 200 ký tự của hợp đồng.</p>
-              )}
-            </div>
-          )}
-
-          {consentRequired && !uploadLocked && (
-            <label className="mt-3 flex items-start gap-2 text-[13px] text-ink-2">
-              <input
-                type="checkbox"
-                checked={consent}
-                onChange={(event) => setConsent(event.target.checked)}
-                className="mt-1"
-              />
-              <span>{CONSENT_TEXT}</span>
-            </label>
+          {trainingNotice && !uploadLocked && (
+            <p className="mt-3 text-[13px] text-ink-2">{TRAINING_NOTICE_TEXT}</p>
           )}
 
           <div className="mt-4">
@@ -266,14 +229,14 @@ export default function NewReviewPage() {
           </div>
 
           <div className="mt-4 flex items-center justify-between gap-3">
-            <span className="text-xs text-ink-2">
+            <span className="min-w-0 text-xs text-ink-2">
               Chỉ mang tính tham khảo, không thay thế luật sư.
             </span>
             <button
               type="button"
               onClick={() => void submit()}
               disabled={!canSubmit}
-              className="rounded-[10px] bg-primary px-5 py-2 font-medium text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-45"
+              className="shrink-0 whitespace-nowrap rounded-[10px] bg-primary px-5 py-2 font-medium text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-45"
             >
               Rà soát
             </button>

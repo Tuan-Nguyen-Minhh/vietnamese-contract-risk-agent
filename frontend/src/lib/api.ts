@@ -157,11 +157,8 @@ function sessionPath(id: string): string {
 
 export type CreateSessionInput = {
   file?: File
-  text?: string
   sampleId?: string
   role: RoleCode
-  /** đồng ý gửi nội dung tới LLM bên thứ ba (spec backend mục 13); gửi `consent: "true"`. */
-  consent?: boolean
 }
 
 export type Sample = { id: string; label: string }
@@ -172,14 +169,12 @@ export const api = {
     return requestJson<SessionSummary[]>('GET', '/api/sessions')
   },
 
-  /** POST /api/sessions (multipart `file` | `text` | `sample_id`, `role`, `consent`). */
+  /** POST /api/sessions (multipart `file` | `sample_id`, `role`; không có `text`, `consent`; spec backend mục 7.2). */
   createSession(input: CreateSessionInput): Promise<{ session_id: string }> {
     const form = new FormData()
     if (input.file !== undefined) form.append('file', input.file)
-    if (input.text !== undefined) form.append('text', input.text.normalize('NFC'))
     if (input.sampleId !== undefined) form.append('sample_id', input.sampleId)
     form.append('role', input.role)
-    if (input.consent !== undefined) form.append('consent', input.consent ? 'true' : 'false')
     return requestJson<{ session_id: string }>('POST', '/api/sessions', { body: form })
   },
 

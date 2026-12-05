@@ -12,7 +12,7 @@ import { http, HttpResponse, type DefaultBodyType } from 'msw'
 import { createMemoryRouter, Outlet, RouterProvider, type RouteObject } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { WakeState } from '../../app/useServerWake'
-import { api } from '../../lib/api'
+import { api, ApiError } from '../../lib/api'
 import { getConfig, getResetsAt, resetDb } from '../../mocks/db'
 import { server } from '../../mocks/node'
 import { useRunStore } from '../chat/run-store'
@@ -89,7 +89,7 @@ describe('NewReviewPage', () => {
     expect(screen.getByRole('button', { name: 'Để agent đoán' })).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('nút "Rà soát" bị disable khi chưa có file hay văn bản', () => {
+  it('nút "Rà soát" bị disable khi chưa có file', () => {
     renderPage()
     expect(screen.getByRole('button', { name: 'Rà soát' })).toBeDisabled()
   })
@@ -102,7 +102,6 @@ describe('NewReviewPage', () => {
 
     expect(await screen.findByText('Bản demo hiện chỉ chạy hợp đồng mẫu')).toBeInTheDocument()
     expect(screen.getByLabelText(FILE_INPUT)).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Dán văn bản' })).toBeDisabled()
 
     await user.click(await screen.findByRole('button', { name: 'Hợp đồng mua bán' }))
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/s\//))
@@ -118,20 +117,25 @@ describe('NewReviewPage', () => {
     renderPage()
     const input = screen.getByLabelText(FILE_INPUT)
     expect(input).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Dán văn bản' })).toBeDisabled()
     await waitFor(() => expect(input).toBeEnabled())
   })
 
-  it('có file hợp lệ nhưng chưa tick đồng ý thì nút "Rà soát" disable', async () => {
+  it('không còn checkbox đồng ý; hiện dòng thông báo khi upload_trains_on_data; nút "Rà soát" bật khi có file hợp lệ', async () => {
     const { user } = renderPage()
     await user.upload(await enabledFileInput(), fileOf('HD-mua-ban.pdf', MB))
 
-    const consent = await screen.findByRole('checkbox')
-    expect(consent).not.toBeChecked()
-    expect(screen.getByRole('button', { name: 'Rà soát' })).toBeDisabled()
-
-    await user.click(consent)
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Nội dung sẽ được gửi tới LLM bên thứ ba và có thể được dùng để huấn luyện. Đừng upload hợp đồng thật.',
+      ),
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Rà soát' })).toBeEnabled()
+  })
+
+  it('không còn nút "Dán văn bản"', () => {
+    renderPage()
+    expect(screen.queryByRole('button', { name: 'Dán văn bản' })).not.toBeInTheDocument()
   })
 
   it('chọn file .png hiện thông báo lỗi và nút vẫn disable', async () => {
@@ -151,7 +155,6 @@ describe('NewReviewPage', () => {
 
     await user.upload(await enabledFileInput(), fileOf('HD-mua-ban.pdf', MB))
     await user.click(screen.getByRole('button', { name: 'Bên mua' }))
-    await user.click(await screen.findByRole('checkbox'))
     await user.click(screen.getByRole('button', { name: 'Rà soát' }))
 
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/s\//))
@@ -169,7 +172,6 @@ describe('NewReviewPage', () => {
     const { user } = renderPage()
 
     await user.upload(await enabledFileInput(), fileOf('HD.pdf', MB))
-    await user.click(await screen.findByRole('checkbox'))
     const go = screen.getByRole('button', { name: 'Rà soát' })
     fireEvent.click(go)
     fireEvent.click(go)
@@ -188,19 +190,23 @@ describe('NewReviewPage', () => {
     expect(createSpy).toHaveBeenCalledWith({ sampleId: 'sales', role: 'auto' })
   })
 
-  it('Dán văn bản mở textarea; dưới 200 ký tự thì disable kèm gợi ý', async () => {
-    const { user } = renderPage()
-    await user.click(screen.getByRole('button', { name: 'Dán văn bản' }))
+  it('file tên het-luot.pdf: hiện hết lượt kèm giờ reset, không điều hướng', async () => {
+    // Mock trả 429 khi tên file chứa `het-luot` (mocks/handlers.ts + handlers.test.ts);
+    // jsdom + MSW không đọc được multipart file thật, nên giả `api.createSession` trả 429.
+    const createSpy = vi
+      .spyOn(api, 'createSession')
+      .mockRejectedValueOnce(new ApiError(429, 'quota_exhausted', 'Demo đã hết lượt hôm nay', getResetsAt()))
+    const { user, router } = renderPage()
 
-    const box = screen.getByRole('textbox', { name: /Văn bản hợp đồng/ })
-    await user.type(box, 'x'.repeat(199))
+    await user.upload(await enabledFileInput(), fileOf('het-luot.pdf', MB))
+    await user.click(screen.getByRole('button', { name: 'Rà soát' }))
 
-    expect(await screen.findByText('Dán ít nhất 200 ký tự của hợp đồng.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Rà soát' })).toBeDisabled()
-
-    await user.type(box, 'x')
-    await user.click(await screen.findByRole('checkbox'))
-    expect(screen.getByRole('button', { name: 'Rà soát' })).toBeEnabled()
+    expect(await screen.findByText('Demo đã hết lượt hôm nay')).toBeInTheDocument()
+    expect(screen.getByText(/\d{2}:\d{2} \d{2}\/\d{2}/)).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/')
+    expect(createSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ file: expect.objectContaining({ name: 'het-luot.pdf' }) }),
+    )
   })
 
   it('createSession trả 429: hiện hết lượt kèm giờ reset, không điều hướng', async () => {
@@ -208,7 +214,6 @@ describe('NewReviewPage', () => {
     const { user, router } = renderPage()
 
     await user.upload(await enabledFileInput(), fileOf('HD.pdf', MB))
-    await user.click(await screen.findByRole('checkbox'))
     await user.click(screen.getByRole('button', { name: 'Rà soát' }))
 
     expect(await screen.findByText('Demo đã hết lượt hôm nay')).toBeInTheDocument()
@@ -231,7 +236,6 @@ describe('NewReviewPage', () => {
 
     expect(await screen.findByRole('button', { name: 'Hợp đồng mua bán' })).toBeDisabled()
     await user.upload(await enabledFileInput(), fileOf('HD.pdf', MB))
-    await user.click(await screen.findByRole('checkbox'))
     expect(screen.getByRole('button', { name: 'Rà soát' })).toBeDisabled()
   })
 
