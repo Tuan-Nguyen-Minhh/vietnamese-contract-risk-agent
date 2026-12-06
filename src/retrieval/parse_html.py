@@ -12,7 +12,9 @@ _SECTION_RE = re.compile(r"^Mục\s+\d+", re.IGNORECASE)
 _ARTICLE_RE = re.compile(r"^Điều\s+(\d+[a-z]*)\s*[.:]\s*(.*)$", re.IGNORECASE)
 _CLAUSE_RE = re.compile(r"^(\d+)\.\s+(.*)$")
 _APPENDIX_RE = re.compile(r"^Phụ lục\b", re.IGNORECASE)
-_APPENDIX_HEAD_RE = re.compile(r"^Phụ lục(\s+[IVXLC\d]+)?\s*[:.]?$", re.IGNORECASE)
+_APPENDIX_HEAD_RE = re.compile(
+    r"^Phụ lục(\s+số)?(\s+[IVXLC\d]+(\s*[:.\-–].*)?)?$", re.IGNORECASE
+)
 _DETECT_RE = re.compile(r"^(?:Luật\s+số|Nghị\s+định\s+số|Số)\s*:\s*(\d+/\d{4}/\S+)", re.IGNORECASE)
 
 

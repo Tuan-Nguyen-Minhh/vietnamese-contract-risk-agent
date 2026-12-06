@@ -15,7 +15,11 @@ from typing import Any
 
 import yaml
 
-from src.retrieval.amendments import draft_overrides, merge_effective
+from src.retrieval.amendments import (
+    draft_overrides,
+    merge_effective,
+    unmatched_footnotes,
+)
 from src.retrieval.corpus import load_effective, load_sources
 from src.retrieval.parse_html import parse_law_html
 
@@ -42,6 +46,11 @@ def run(slug: str, laws_dir: Path) -> None:
     detected = parsed.detected_law
     note = "" if detected in (None, source.law) else f" (CHÚ Ý: văn bản ghi {detected})"
     print(f"{slug}: {len(parsed.articles)} điều, {len(parsed.notes)} chú thích{note}")
+    unmatched = unmatched_footnotes(html)
+    if unmatched:
+        print(f"{len(unmatched)} chú thích không nhận dạng được (cần xem tay):")
+        for line in unmatched:
+            print(f"  {line}")
 
 
 def main() -> None:

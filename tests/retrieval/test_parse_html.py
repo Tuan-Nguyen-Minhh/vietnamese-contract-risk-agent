@@ -73,3 +73,39 @@ def test_vbhn_footnotes_not_in_text() -> None:
     for a in p.articles:
         assert "99/2026/TEST" not in a.text
         assert "[1]" not in a.title and "[1]" not in a.text
+
+
+def test_legit_superscripts_kept_footnote_markers_dropped(parsed) -> None:  # type: ignore[no-untyped-def]
+    text = by_no(parsed, "1").text
+    assert "10 m2 và 106 đơn vị" in text
+
+
+def test_dieu_nay_inside_clause_does_not_open_article(parsed) -> None:  # type: ignore[no-untyped-def]
+    a2 = by_no(parsed, "2")
+    assert len(parsed.articles) == 6
+    assert "Điều này giả định dòng bắt đầu bằng chữ Điều trong khoản." in a2.clauses[2].text
+
+
+def _appendix_html(heading: str) -> str:
+    return (
+        "<p>Điều 1. Giả</p><p>Nội dung giả.</p>"
+        f"<p>{heading}</p><p>Chữ giả sau phụ lục.</p>"
+    )
+
+
+@pytest.mark.parametrize(
+    "heading",
+    ["PHỤ LỤC", "Phụ lục II", "Phụ lục I: Danh mục giả", "Phụ lục số 01", "Phụ lục 1. Danh mục"],
+)
+def test_appendix_headings_stop(heading: str) -> None:
+    p = parse_law_html(_appendix_html(heading), LAW)
+    assert "sau phụ lục" not in p.articles[0].text
+
+
+@pytest.mark.parametrize(
+    "line", ["Phụ lục này quy định giả.", "Phụ lục I ban hành kèm theo Luật này."]
+)
+def test_appendix_body_sentences_do_not_stop(line: str) -> None:
+    p = parse_law_html(_appendix_html(line), LAW)
+    assert line in p.articles[0].text
+    assert "sau phụ lục" in p.articles[0].text

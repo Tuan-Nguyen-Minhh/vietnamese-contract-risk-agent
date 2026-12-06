@@ -74,3 +74,12 @@ def test_run_rerun_preserves_manual_and_reviewed(laws_dir: Path) -> None:
 def test_run_unknown_slug(laws_dir: Path) -> None:
     with pytest.raises(SystemExit):
         run("khong-ton-tai", laws_dir)
+
+
+def test_run_reports_unmatched_footnotes(
+    laws_dir: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    run("03-2026-vbhn-test", laws_dir)
+    out = capsys.readouterr().out
+    assert "1 chú thích không nhận dạng được" in out
+    assert "[4] Khoản 2 Điều 7" in out

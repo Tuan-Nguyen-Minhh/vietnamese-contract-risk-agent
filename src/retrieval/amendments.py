@@ -21,6 +21,7 @@ _NOTE_RE = re.compile(
     re.IGNORECASE,
 )
 _FOOTNOTE_LINE_RE = re.compile(r"^\[\d+\]\s")
+_MARKER_RE = re.compile(r"^\s*\[\d+\]\s*$")
 _LAW_RE = re.compile(r"\b(\d+/\d{4}/[^\s,;()]+)")
 _DATE_RE = re.compile(r"ngày\s+(\d{1,2})\s+tháng\s+(\d{1,2})\s+năm\s+(\d{4})", re.IGNORECASE)
 
@@ -28,7 +29,8 @@ _DATE_RE = re.compile(r"ngày\s+(\d{1,2})\s+tháng\s+(\d{1,2})\s+năm\s+(\d{4})"
 def html_to_lines(html: str, *, drop_footnotes: bool) -> list[str]:
     """Văn bản thô: bỏ thẻ, giữ xuống dòng giữa các khối và ở `<br>`, NFC, bỏ dòng rỗng.
 
-    Luôn bỏ `script`, `style`, `sup` (dấu chú thích). `drop_footnotes` bỏ thêm khối
+    Luôn bỏ `script`, `style` và `<sup>[n]</sup>` (dấu chú thích); `sup` khác giữ chữ.
+    `drop_footnotes` bỏ thêm khối
     `.footnotes` và mọi dòng bắt đầu `[n]`.
     """
     html = re.sub(r"\s+", " ", html)
@@ -36,8 +38,12 @@ def html_to_lines(html: str, *, drop_footnotes: bool) -> list[str]:
     block_re = re.compile(rf"</?{_BLOCK_TAGS}\b[^>]*>", re.IGNORECASE)
     html = block_re.sub(lambda m: "\n" + m.group(0) + "\n", html)
     tree = LexborHTMLParser(html)
-    for node in tree.css("script, style, sup"):
+    for node in tree.css("script, style"):
         node.decompose()
+    for node in tree.css("sup"):
+        # Chỉ bỏ dấu chú thích dạng "[n]"; chỉ số mũ thật (m2, 10^6) giữ nguyên chữ.
+        if _MARKER_RE.match(node.text()):
+            node.decompose()
     if drop_footnotes:
         for node in tree.css(".footnotes, .footnote"):
             node.decompose()
@@ -82,6 +88,15 @@ def extract_amendment_notes(html: str) -> list[AmendmentNote]:
             )
         )
     return notes
+
+
+def unmatched_footnotes(html: str) -> list[str]:
+    """Dòng chú thích `[n] ...` không nhận dạng được (không thành override)."""
+    return [
+        line
+        for line in html_to_lines(html, drop_footnotes=False)
+        if _FOOTNOTE_LINE_RE.match(line) and not _NOTE_RE.match(line)
+    ]
 
 
 def draft_overrides(notes: list[AmendmentNote]) -> list[Override]:

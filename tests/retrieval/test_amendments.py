@@ -3,7 +3,12 @@
 from datetime import date
 from pathlib import Path
 
-from src.retrieval.amendments import draft_overrides, extract_amendment_notes, merge_effective
+from src.retrieval.amendments import (
+    draft_overrides,
+    extract_amendment_notes,
+    merge_effective,
+    unmatched_footnotes,
+)
 from src.retrieval.models import EffectiveFile, Override
 
 RAW = Path(__file__).parent.parent / "fixtures" / "laws_pipeline" / "raw"
@@ -58,3 +63,10 @@ def test_merge_keeps_manual_and_reviewed_replaces_unreviewed() -> None:
     assert stale not in merged.overrides
     assert {o.articles for o in merged.overrides} == {"*", "2", "3", "4"}
     assert merged.versions == existing.versions
+
+
+def test_unmatched_footnotes_surfaced() -> None:
+    html = (RAW / "03-2026-vbhn-test.html").read_text(encoding="utf-8")
+    un = unmatched_footnotes(html)
+    assert len(un) == 1
+    assert un[0].startswith("[4] Khoản 2 Điều 7")
