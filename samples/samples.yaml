@@ -1,0 +1,6 @@
+samples:
+  - id: sales
+    label: Hợp đồng mua bán
+    file: samples/mua-ban-mau.txt
+    mime: text/plain
+    default_role: auto
