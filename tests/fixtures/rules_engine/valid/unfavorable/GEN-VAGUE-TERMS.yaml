@@ -1,0 +1,24 @@
+id: GEN-VAGUE-TERMS
+category: unfavorable
+group: B3
+title: "Cụm từ mơ hồ"
+contract_types: [all]
+topics: [any]
+severity: low
+confidence: medium
+basis_kind: none
+effective_from: 2000-01-01   # không có căn cứ luật, áp dụng mọi ngày
+facts:
+  term:
+    kind: phrase
+    phrases: ["trong thời gian hợp lý"]
+condition: "term.matched != None"
+explanation: "Cụm \"{term.matched}\" không rõ ràng."
+suggestion: "Thay bằng thời hạn cụ thể."
+tests:
+  - text: "Thanh toán trong thời gian hợp lý."
+    topics: [thanh_toan]
+    expect: {hit: true}
+  - text: "Thanh toán trong 15 ngày."
+    topics: [thanh_toan]
+    expect: {hit: false}
