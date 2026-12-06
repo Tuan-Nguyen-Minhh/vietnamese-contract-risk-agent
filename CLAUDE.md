@@ -22,14 +22,14 @@ Cập nhật mục này mỗi khi trạng thái thay đổi.
 | Sản phẩm, phạm vi kiểm tra, luật nền | Đã viết | [`README.md`](README.md) |
 | Frontend | **Xong**: Task 1–11 của plan, đã merge vào `main` (PR #1, #2 ngày 2026-12-05); chạy trên mock MSW, chưa nối backend thật | [spec](docs/superpowers/specs/2026-12-03-frontend-chat-design.md), [plan](docs/superpowers/plans/2026-12-03-frontend-chat.md), [mockup](docs/design/mockup.html) |
 | Agent (harness: H1–H4, H7, H10, H12) | **Xong**: Task 1–19 của plan, đã merge vào `main` (PR #3 ngày 2026-12-05), 420 test; luật, quy tắc, checklist còn bản giả; chưa chạy với provider thật | [spec](docs/superpowers/specs/2026-12-03-agent-design.md), [plan](docs/superpowers/plans/2026-12-03-agent.md) |
-| Backend (H8, H9, H13, H7 vận hành) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-backend-design.md), [plan](docs/superpowers/plans/2026-12-04-backend.md) |
+| Backend (H8, H9, H13, H7 vận hành) | **Đã có code (luật giả, chưa triển khai)**: Task 1–9 của plan xong (API, SSE, Postgres/InMemoryStore, quota, jobs, Dockerfile, test đầu-cuối và rò rỉ); chạy với luật/quy tắc giả, chưa triển khai lên nền tảng thật | [spec](docs/superpowers/specs/2026-12-04-backend-design.md), [plan](docs/superpowers/plans/2026-12-04-backend.md) |
 | Kho luật `laws/`, retrieval (H5) | Spec **đã duyệt** (2026-12-04, bản sửa: nạp đủ 18 văn bản README §4, không chia đợt). **Đang làm** trên nhánh `feat/law-retrieval`: Task 1–9 xong (pipeline nạp, kiểm tra, phiếu đối chiếu, chia đoạn/BM25/RRF, `EmbeddingClient`, bảng `law_*` + `LawRepo`, `sync_db`, `HybridLawStore`; đã merge backend Task 1–7 vào nhánh); Task 10 chờ backend Task 8 (`cleanup`, `/api/health`); Task 11 (bộ đo recall) chưa làm; Task 12 (nạp luật thật) cần người dùng; `laws/` chưa có dữ liệu | [spec](docs/superpowers/specs/2026-12-04-law-retrieval-design.md), [plan](docs/superpowers/plans/2026-12-04-law-retrieval.md) |
 | Quy tắc `rules/`, `checklists/` (H6) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-rules-design.md), [plan](docs/superpowers/plans/2026-12-04-rules.md) |
 | Eval (H11, exporter Langfuse của H12, mẫu demo của H13) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-eval-design.md), [plan](docs/superpowers/plans/2026-12-04-eval.md) |
 | Harness của agent (tổng) | Bản đồ đã có, phần lớn chưa chốt | Mục 5 của file này |
 | Kiến trúc tổng thể, công nghệ | Tổng hợp từ spec, bản nháp chờ duyệt | [`docs/architecture.md`](docs/architecture.md), [`docs/tech-stack.md`](docs/tech-stack.md) |
 
-Repo có code frontend (`frontend/`) và agent (`src/`, kho luật/quy tắc/checklist bản giả); backend chưa có code. Toàn bộ cây thư mục ở mục 4 đã dựng sẵn (`.gitkeep`). Các lệnh và thư mục còn lại là dự kiến theo spec; chỗ nào chưa chốt thì ghi rõ "chưa chốt".
+Repo có code frontend (`frontend/`), agent và backend (`src/`, kho luật/quy tắc/checklist bản giả). Toàn bộ cây thư mục ở mục 4 đã dựng sẵn (`.gitkeep`). Các lệnh và thư mục còn lại là dự kiến theo spec; chỗ nào chưa chốt thì ghi rõ "chưa chốt".
 
 Đã chốt (2026-12-03): demo công khai chạy **agent thật**, dùng LLM API có gói miễn phí. Spec kiến trúc tách làm hai: **Agent** (làm trước) và **Backend**.
 
@@ -322,7 +322,15 @@ uv run python -m scripts.llm.smoke                    # gọi thử chat, tool, 
 uv run python -m scripts.llm.smoke --list-models zai  # liệt kê model ID provider trả về
 ```
 
-Backend: chưa chốt. Nạp luật (spec kho luật mục 7):
+Backend (chạy ở gốc repo):
+
+```powershell
+uv run uvicorn src.api.app:app --reload          # API local, không DATABASE_URL thì dùng InMemoryStore
+uv run alembic upgrade head                      # tạo bảng trên DATABASE_URL
+$env:TEST_DATABASE_URL = "postgresql+asyncpg://..."; uv run pytest tests/storage   # test Postgres
+```
+
+Nạp luật (spec kho luật mục 7):
 
 ```powershell
 uv run python -m scripts.laws.fetch <slug>          # tải trang nguồn vào laws/raw/
