@@ -357,7 +357,7 @@ LIMIT 50;
 
 - Chữ thường, giữ dấu, NFC, bỏ dấu câu.
 - Ba cách tách từ được so bằng recall@k (mục 11), chọn một cho bản chạy thật **(Claude đề xuất)**: (a) âm tiết + bigram âm tiết, không cần thư viện; (b) `pyvi`; (c) `underthesea`. Ưu tiên (a) nếu chênh lệch nhỏ, vì không thêm phụ thuộc nặng vào image.
-- Token của từng đoạn tính lúc đồng bộ, lưu ở cột `tokens text[]` của `law_chunks`.
+- Token của từng đoạn tính lúc đồng bộ, lưu ở cột `tokens text[]` của `law_chunks`. `law_index_meta.tokenizer` ghi dạng `tên@phiên bản` (ví dụ `syllable_bigram@1`); đổi hành vi một bộ tách từ thì tăng phiên bản trong `TOKENIZER_VERSIONS`. Đồng bộ tách lại token của đoạn được giữ khi chuỗi này đổi; `HybridLawStore` coi phiên bản lệch hoặc thiếu gói như bộ tách từ không dùng được: không dựng BM25, `search` chỉ chạy dense, `get` vẫn chạy.
 - BM25 tự cài trong Python (k1 = 1,5, b = 0,75), không cần thư viện ngoài. Khi khởi động, `HybridLawStore` đọc `tokens` của mọi đoạn từ Postgres và dựng chỉ mục ngược trong RAM.
 - **Chỉ mục gọn cho kho đầy đủ (Claude đề xuất).** 10.000–15.000 đoạn cho khoảng 1–2 triệu cặp (từ, đoạn). Lưu mỗi posting thành tuple Python sẽ tốn hàng trăm MB trên máy 512 MB. Vì vậy danh sách posting của mỗi từ lưu bằng `array` (id đoạn kiểu số nguyên, tần suất), không dùng dict hay tuple cho từng posting. Mục tiêu: chỉ mục dưới 64 MB, dựng dưới 3 giây; test đo kích thước trên kho giả cùng cỡ, Task nạp thật đo lại trên kho thật.
 - Không dùng full-text search của Postgres: không có BM25, không có bộ tách từ tiếng Việt. Extension `pg_search` **không có** trên Neon ([danh sách extension](https://neon.com/docs/extensions/pg-extensions), tra ngày 2026-12-04).
