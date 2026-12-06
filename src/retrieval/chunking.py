@@ -23,7 +23,8 @@ def _make_chunk(
     version: ArticleVersion, label: str, clause: str | None, body: str, model: str
 ) -> Chunk:
     embed_text = nfc(f"{label} Điều {version.article}. {version.title}\n{body}")
-    content_hash = hashlib.sha256(f"{model}\n{embed_text}".encode()).hexdigest()
+    key = f"{model}\n{version.version_id}\n{clause or ''}\n{embed_text}"
+    content_hash = hashlib.sha256(key.encode()).hexdigest()
     return Chunk(
         chunk_id=content_hash[:16],
         version_id=version.version_id,
@@ -42,9 +43,16 @@ def build_chunks(
     labels = {normalize_law(s.law): s.short_label for s in sources}
     chunks: list[Chunk] = []
     for v in versions:
-        label = labels[normalize_law(v.law)]
+        label = labels.get(normalize_law(v.law))
+        if label is None:
+            raise ValueError(f"Thiếu nguồn cho văn bản {v.law}")
         if v.clauses:
             chunks.extend(_make_chunk(v, label, c.clause, c.text, model) for c in v.clauses)
         else:
             chunks.append(_make_chunk(v, label, None, v.text, model))
+    seen: set[str] = set()
+    for ch in chunks:
+        if ch.chunk_id in seen:
+            raise ValueError(f"Trùng chunk_id: {ch.law} Điều {ch.article}")
+        seen.add(ch.chunk_id)
     return chunks

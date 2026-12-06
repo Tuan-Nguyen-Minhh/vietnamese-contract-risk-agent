@@ -375,7 +375,7 @@ Thêm bằng một migration Alembic trong `migrations/` của backend (`CREATE 
 
 - Index B-tree: `law_article_versions (law, article, effective_from)` cho `get`; `law_chunks (version_id)` cho phép nối; `law_chunks (content_hash)` duy nhất cho đồng bộ. Cột `embedding` không có index ANN (mục 8.2).
 - Job dọn dữ liệu 7 ngày của backend (spec backend mục 11) **không** đụng tới các bảng `law_*`. Test kiểm điều này.
-- `content_hash` = SHA-256 của `embedding_model` + `embed_text`. Đổi model thì mọi hash đổi, nên đồng bộ lại sẽ embed lại toàn bộ.
+- `content_hash` = SHA-256 của `embedding_model` + `version_id` + khoản + `embed_text`, nên duy nhất theo từng phiên bản và khoản (hai khoản cùng nguyên văn, hoặc cùng một khoản không đổi ở hai phiên bản, không trùng hash). Đổi model thì mọi hash đổi, nên đồng bộ lại sẽ embed lại toàn bộ; đổi `effective_from` của một phiên bản (đổi `version_id`) thì các đoạn của nó cũng embed lại.
 
 ### 8.5. Đồng bộ (`sync_db.py`)
 

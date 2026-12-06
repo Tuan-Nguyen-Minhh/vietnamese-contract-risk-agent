@@ -67,10 +67,8 @@ def test_big_corpus_build_time_and_memory() -> None:
     del idx
 
     tracemalloc.start()
-    before = tracemalloc.take_snapshot()
     idx = BM25Index.build(docs)
     current, _ = tracemalloc.get_traced_memory()
     tracemalloc.stop()
-    del before
     assert current < 64 * 1024 * 1024, f"{current / 1e6:.1f} MB"
     assert idx.search(["t1"], None, 1)

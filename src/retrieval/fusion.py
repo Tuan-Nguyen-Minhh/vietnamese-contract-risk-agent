@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from src.retrieval.chunking import Chunk
+from src.retrieval.store import normalize_law
 
 
 def rrf(rankings: list[list[str]], k: int = 60) -> dict[str, float]:
@@ -27,9 +28,9 @@ def aggregate_articles(
         key = (meta.law, meta.article)
         if key not in best or score > best[key][0]:
             best[key] = (score, cid)
-    preferred = set(prefer_laws or [])
+    preferred = {normalize_law(x) for x in prefer_laws or []}
     out = [
-        (key, score + (prefer_bonus if key[0] in preferred else 0.0), cid)
+        (key, score + (prefer_bonus if normalize_law(key[0]) in preferred else 0.0), cid)
         for key, (score, cid) in best.items()
     ]
     out.sort(key=lambda r: (-r[1], r[0]))

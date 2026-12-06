@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from src.retrieval.chunking import build_chunks
 from src.retrieval.corpus import load_corpus
 
@@ -45,3 +47,50 @@ def test_model_change_changes_every_hash() -> None:
     assert len(a) == len(b)
     assert all(x.content_hash != y.content_hash for x, y in zip(a, b, strict=True))
     assert all(x.embed_text == y.embed_text for x, y in zip(a, b, strict=True))
+
+
+def _version(version_id: str, clauses: list[tuple[str, str]], law: str = "01/2026/TEST"):
+    from datetime import date
+
+    from src.retrieval.models import ArticleVersion, ParsedClause
+
+    return ArticleVersion(
+        law=law,
+        article="9",
+        version_id=version_id,
+        title="Điều giả",
+        text="x",
+        clauses=[ParsedClause(clause=c, text=t) for c, t in clauses],
+        effective_from=date(2020, 1, 1),
+    )
+
+
+def test_identical_clause_text_in_one_article_gets_distinct_ids() -> None:
+    sources, _ = load_corpus(FIXTURE)
+    v = _version("v1", [("1", "(được bãi bỏ)"), ("2", "(được bãi bỏ)")])
+    chunks = build_chunks([v], sources, MODEL)
+    assert chunks[0].embed_text == chunks[1].embed_text
+    assert chunks[0].chunk_id != chunks[1].chunk_id
+
+
+def test_same_clause_in_two_versions_gets_distinct_ids() -> None:
+    sources, _ = load_corpus(FIXTURE)
+    v1 = _version("v1", [("1", "Giống nhau.")])
+    v2 = _version("v2", [("1", "Giống nhau.")])
+    chunks = build_chunks([v1, v2], sources, MODEL)
+    assert chunks[0].chunk_id != chunks[1].chunk_id
+    assert chunks[0].content_hash != chunks[1].content_hash
+
+
+def test_duplicate_chunk_id_raises_value_error() -> None:
+    sources, _ = load_corpus(FIXTURE)
+    v = _version("v1", [("1", "a"), ("1", "a")])
+    with pytest.raises(ValueError, match="01/2026/TEST"):
+        build_chunks([v], sources, MODEL)
+
+
+def test_missing_source_raises_value_error_naming_law() -> None:
+    sources, _ = load_corpus(FIXTURE)
+    v = _version("v1", [("1", "a")], law="99/2026/KHONG")
+    with pytest.raises(ValueError, match="99/2026/KHONG"):
+        build_chunks([v], sources, MODEL)

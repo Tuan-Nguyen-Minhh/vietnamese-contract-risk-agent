@@ -60,7 +60,7 @@ class BM25Index:
             if not allowed_ints:
                 return []
         scores: dict[int, float] = {}
-        for term in set(tokens):
+        for term in dict.fromkeys(tokens):
             entry = self._postings.get(term)
             if entry is None:
                 continue

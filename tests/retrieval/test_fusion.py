@@ -38,3 +38,9 @@ def test_prefer_laws_bonus_reorders_but_keeps_others() -> None:
     assert [r[0] for r in res] == [("LAW_B", "1"), ("LAW_A", "1")]
     assert res[0][1] == pytest.approx(scores["b"] + 1 / 65)
     assert res[1][1] == pytest.approx(0.5)
+
+
+def test_prefer_laws_normalized() -> None:
+    meta = {"a": _chunk("a", "01/2026/NĐ-TEST", "1"), "b": _chunk("b", "LAW_B", "1")}
+    res = aggregate_articles({"a": 0.5, "b": 0.51}, meta, ["01/2026/nđ-test"], 1 / 65)
+    assert res[0][0] == ("01/2026/NĐ-TEST", "1")
