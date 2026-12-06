@@ -78,6 +78,7 @@ routes:
   b4.loop: ["groq", "openrouter", "gemini", "zai", "cohere"]
   b5.critique: ["gemini", "cohere", "openrouter", "zai"]
   qa.loop: ["groq", "openrouter", "zai", "cohere"]
+  eval.draft_queries: ["gemini", "groq", "zai"]
 
 # When true, providers with trains_on_data: true may receive upload content.
 # Default: false. Only backend may set this with user consent.

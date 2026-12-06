@@ -23,6 +23,10 @@
     "version": 1,
     "sha256": "f1c4465c19d9664934bdd0eca0e286e9bfd01d4fc7e6d289a69c5f52c9239ff8"
   },
+  "eval/draft_queries": {
+    "version": 1,
+    "sha256": "ed641acae4da555547f5ea7d02ec92db07f86ac4ff9b1eee5059e2fefc0650bc"
+  },
   "qa": {
     "version": 1,
     "sha256": "cec0c95f7495a756acc703db2edcaba7d45df16a33b0c04464365b8b184a0890"

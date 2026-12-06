@@ -1,0 +1,313 @@
+"""Test bộ đo retrieval và soạn nháp câu hỏi (spec kho luật §11)."""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+
+import yaml
+
+from scripts import eval_retrieval as er
+from scripts.laws import draft_queries as dq
+from src.agent.trace import MemoryTraceSink
+from src.llm.embeddings import FakeEmbeddingClient
+from src.llm.fake import FakeLLM
+from src.llm.types import LLMResponse, Message
+from src.prompts.loader import PromptSet
+from src.retrieval.eval import (
+    EvalQuery,
+    LawRef,
+    coverage,
+    load_queries,
+    mrr,
+    must_not_violations,
+    recall_at,
+    run_eval,
+    scored,
+)
+from src.retrieval.hybrid import HybridLawStore
+from src.retrieval.models import ArticleVersion
+from tests.retrieval.test_hybrid import LAW, Clock, make_repo
+
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURE = ROOT / "tests" / "fixtures" / "laws_pipeline"
+A, B, C = (LawRef(law=LAW, article=x) for x in "ABC")
+
+
+def q(
+    qid: str,
+    query: str,
+    article: str | None,
+    status: str = "reviewed",
+    must_not: list[LawRef] | None = None,
+    on: date = date(2026, 3, 15),
+) -> EvalQuery:
+    return EvalQuery(
+        id=qid,
+        query=query,
+        style="clause",
+        on_date=on,
+        group="L1",
+        expected=[LawRef(law=LAW, article=article)] if article else [],
+        must_not=must_not or [],
+        status=status,  # type: ignore[arg-type]
+    )
+
+
+def test_metrics() -> None:
+    assert recall_at([A, B, C], [C], 2) == 0.0
+    assert recall_at([A, B, C], [C], 3) == 1.0
+    assert recall_at([A], [], 5) is None
+    assert mrr([A, C], [C]) == 0.5
+    assert mrr([A], [C]) == 0.0
+    assert mrr([A], []) is None
+    assert must_not_violations([A, B], [B]) == 1
+    assert must_not_violations([A], []) == 0
+
+
+def test_scored_and_coverage() -> None:
+    qs = [q("1", "x", "1"), q("2", "y", "2", status="draft"), q("3", "z", "1", status="rejected")]
+    assert [x.id for x in scored(qs)] == ["1"]
+    assert coverage(qs, [LAW, "other"]) == {LAW: 1, "other": 0}
+
+
+def test_load_queries_roundtrip(tmp_path: Path) -> None:
+    path = tmp_path / "queries.yaml"
+    path.write_text(
+        yaml.safe_dump(
+            [
+                {
+                    "id": "q001",
+                    "query": "Bên bán giao hàng chậm.",
+                    "style": "clause",
+                    "on_date": date(2026, 9, 15),
+                    "group": "L1",
+                    "expected": [{"law": LAW, "article": "1"}],
+                    "status": "reviewed",
+                    "reviewed_by": "tuan",
+                }
+            ],
+            allow_unicode=True,
+        ),
+        encoding="utf-8",
+    )
+    (loaded,) = load_queries(path)
+    assert loaded.must_not == [] and loaded.expected[0].article == "1"
+
+
+async def test_run_eval_modes_and_by_law() -> None:
+    repo = await make_repo()
+
+    def make_store(mode: str, tokenizer: str) -> HybridLawStore:
+        return HybridLawStore(
+            repo,
+            FakeEmbeddingClient(),
+            MemoryTraceSink(),
+            clock=Clock(),
+            mode=mode,  # type: ignore[arg-type]
+            tokenizer=tokenizer,
+        )
+
+    qs = [
+        q("1", "Khoản giả hai", "2"),
+        q("2", "điều giả số một", "1"),
+        q("3", "Khoản giả hai", None, must_not=[LawRef(law=LAW, article="3")]),
+    ]
+    res = await run_eval(qs, make_store, tokenizers=("syllable_bigram",))
+    assert {"bm25|syllable_bigram", "dense|syllable_bigram", "hybrid|syllable_bigram"} <= set(res)
+    hyb = res["hybrid|syllable_bigram"]
+    assert hyb["must_not_violations"] == 0
+    assert hyb["recall@10"] == 1.0 and hyb["mrr"] > 0.5
+    assert hyb["by_law"][LAW]["n"] == 3
+    assert hyb["dense_latency_ms_mean"] is not None
+    bm = res["bm25|syllable_bigram"]
+    assert bm["recall@5"] == 1.0 and bm["dense_latency_ms_mean"] is None
+
+
+async def test_run_eval_marks_unavailable_tokenizer() -> None:
+    repo = await make_repo()
+
+    def make_store(mode: str, tokenizer: str) -> HybridLawStore:
+        return HybridLawStore(
+            repo,
+            FakeEmbeddingClient(),
+            MemoryTraceSink(),
+            clock=Clock(),
+            mode=mode,
+            tokenizer=tokenizer,  # type: ignore[arg-type]
+        )
+
+    res = await run_eval(
+        [q("1", "Khoản giả hai", "2")],
+        make_store,
+        modes=("bm25",),
+        tokenizers=("syllable_bigram", "no_such_tokenizer"),
+    )
+    assert res["bm25|no_such_tokenizer"] == "unavailable"
+    assert isinstance(res["bm25|syllable_bigram"], dict)
+
+
+async def test_store_override_does_not_change_default() -> None:
+    repo = await make_repo()
+    store = HybridLawStore(repo, FakeEmbeddingClient(), MemoryTraceSink(), clock=Clock())
+    await store.start()
+    hits = await store.search("Khoản giả hai", date(2026, 3, 15), k=3)
+    assert hits[0].article == "2"
+    only = HybridLawStore(
+        repo, FakeEmbeddingClient(), MemoryTraceSink(), clock=Clock(), mode="bm25"
+    )
+    await only.start()
+    assert (await only.search("Khoản giả hai", date(2026, 3, 15), k=3))[0].article == "2"
+    assert only.trace.records[-1]["mode"] == "bm25_only"  # type: ignore[attr-defined]
+
+
+def version(start: date, end: date | None) -> ArticleVersion:
+    return ArticleVersion(
+        law=LAW,
+        article="1",
+        version_id="v",
+        title="t",
+        text="x",
+        effective_from=start,
+        effective_to=end,
+    )
+
+
+def test_pick_on_date() -> None:
+    assert dq.pick_on_date(version(date(2027, 1, 1), None)) == date(2027, 1, 1)
+    assert dq.pick_on_date(version(date(2020, 1, 1), date(2030, 6, 30))) == date(2026, 9, 15)
+    assert dq.pick_on_date(version(date(2020, 1, 1), date(2025, 6, 30))) == date(2020, 1, 1)
+
+
+def draft(query: str = "Bên A giao hàng trễ hạn thì bị xử lý thế nào.") -> object:
+    return FakeLLM.json({"query": query, "style": "clause", "group": "L1"})
+
+
+def test_draft_queries_appends_without_overwrite(tmp_path: Path) -> None:
+    out = tmp_path / "queries.yaml"
+    out.write_text(
+        yaml.safe_dump(
+            [
+                {
+                    "id": "q001",
+                    "query": "cũ",
+                    "style": "legal",
+                    "on_date": date(2026, 9, 15),
+                    "group": None,
+                    "expected": [],
+                    "status": "reviewed",
+                    "reviewed_by": "tuan",
+                }
+            ],
+            allow_unicode=True,
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    llm = FakeLLM({"eval.draft_queries": [draft(), draft("Câu hỏi khác về điều này, rất khác.")]})
+    code = dq.main(
+        [
+            "--laws-dir",
+            str(FIXTURE),
+            "--queries",
+            str(out),
+            "--per-law",
+            "2",
+            "--law",
+            LAW,
+            "--seed",
+            "1",
+        ],
+        llm=llm,
+    )
+    assert code == 0
+    items = yaml.safe_load(out.read_text(encoding="utf-8"))
+    assert [i["id"] for i in items] == ["q001", "q002", "q003"]
+    assert items[0]["query"] == "cũ" and items[0]["status"] == "reviewed"
+    new = items[1:]
+    assert all(i["status"] == "draft" and i["reviewed_by"] is None for i in new)
+    assert all(i["expected"][0]["law"] == LAW for i in new)
+    # chỉ nguyên văn điều luật được gửi đi
+    for _, msgs in llm.calls:
+        assert msgs[1].content and msgs[1].content.startswith("<dieu_luat>")
+    assert [c[0] for c in llm.calls] == ["eval.draft_queries"] * 2
+
+
+async def test_draft_rejects_copied_text() -> None:
+    (art2,) = [v for v in dq.load_versions(FIXTURE)[LAW] if v.article == "2"]
+
+    def copy_article(messages: list[Message]) -> LLMResponse:
+        lines = (messages[1].content or "").splitlines()
+        body = " ".join(lines[2:-1])  # nguyên văn điều, bỏ thẻ và dòng tiêu đề
+        return FakeLLM.json({"query": " ".join(body.split()[:8]), "style": "clause", "group": None})
+
+    llm = FakeLLM({"eval.draft_queries": [copy_article, draft()]})
+    prompts = PromptSet.load()
+    assert await dq._draft_one(llm, prompts, art2) is None
+    ok = await dq._draft_one(llm, prompts, art2)
+    assert ok is not None and ok.style == "clause"
+    assert dq.copied_run("a b c d", "x a b c y") == 3
+
+
+async def test_eval_retrieval_main_and_warnings(tmp_path: Path, capsys) -> None:  # type: ignore[no-untyped-def]
+    qpath = tmp_path / "queries.yaml"
+    qpath.write_text(
+        yaml.safe_dump(
+            [
+                {
+                    "id": "q001",
+                    "query": "Khoản giả hai",
+                    "style": "clause",
+                    "on_date": date(2026, 3, 15),
+                    "group": "L1",
+                    "expected": [{"law": LAW, "article": "2"}],
+                    "status": "reviewed",
+                    "reviewed_by": "tuan",
+                }
+            ],
+            allow_unicode=True,
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    repo = await make_repo()
+
+    def make_store(mode: str, tokenizer: str) -> HybridLawStore:
+        return HybridLawStore(
+            repo,
+            FakeEmbeddingClient(),
+            MemoryTraceSink(),
+            clock=Clock(),
+            mode=mode,
+            tokenizer=tokenizer,  # type: ignore[arg-type]
+        )
+
+    async def build(args: object) -> er.EvalEnv:
+        meta = await repo.meta()
+        assert meta is not None
+        return er.EvalEnv(make_store, meta, [LAW], 1 / 65, lambda: _noop())
+
+    async def _noop() -> None:
+        return None
+
+    outdir = tmp_path / "results"
+    code = await er.amain(
+        ["--queries", str(qpath), "--out-dir", str(outdir), "--tokenizers", "syllable_bigram"],
+        build=build,
+    )
+    assert code == 0
+    (result,) = outdir.glob("retrieval-*.json")
+    data = json.loads(result.read_text(encoding="utf-8"))
+    assert data["corpus_hash"] == "h1" and data["model"] == FakeEmbeddingClient().model
+    assert "hybrid|syllable_bigram" in data["results"] and "prefer_bonus" in data
+    out = capsys.readouterr().out
+    assert "| hybrid |" in out or "hybrid" in out
+    assert "Cảnh báo" in out  # mỗi văn bản < 4 câu, < 10 câu must_not
+
+
+def test_coverage_warnings() -> None:
+    qs = [q(str(i), "x", "1") for i in range(3)]
+    warns = er.coverage_warnings(qs, [LAW, "91/2015/QH13"])
+    text = "\n".join(warns)
+    assert LAW in text and "91/2015/QH13" in text and "must_not" in text

@@ -27,6 +27,7 @@ from src.retrieval.fusion import aggregate_articles, rrf
 from src.retrieval.repo import IndexMeta, LawRepo
 from src.retrieval.store import PREFER_BONUS, Article, ArticleHit
 from src.retrieval.tokenize import (
+    TOKENIZERS,
     Tokenizer,
     TokenizerUnavailable,
     resolve_tokenizer,
@@ -36,6 +37,7 @@ from src.retrieval.tokenize import (
 logger = logging.getLogger(__name__)
 
 LawStoreStatus = Literal["ok", "empty", "bm25_only"]
+SearchMode = Literal["bm25", "dense", "hybrid"]
 
 BRANCH_LIMIT = 50
 RRF_K = 60
@@ -89,7 +91,13 @@ class HybridLawStore:
         trace: TraceSink,
         clock: Callable[[], float] = time.monotonic,
         prefer_bonus: float = PREFER_BONUS,
+        mode: SearchMode = "hybrid",
+        tokenizer: str | None = None,
     ) -> None:
+        """`mode` và `tokenizer` chỉ dành cho bộ đo (spec §11.2): `mode` bỏ một nhánh khỏi RRF;
+        `tokenizer` (tên trong `TOKENIZERS`) tách lại `embed_text` trong RAM, không đụng DB."""
+        self._mode = mode
+        self._tokenizer_override = tokenizer
         self._repo = repo
         self._embedder = embedder
         self._trace = trace
@@ -103,6 +111,14 @@ class HybridLawStore:
     @property
     def status(self) -> LawStoreStatus:
         return self._snap.status
+
+    @property
+    def trace(self) -> TraceSink:
+        return self._trace
+
+    @property
+    def bm25_available(self) -> bool:
+        return self._snap.bm25 is not None
 
     def _install(self, snap: _Snapshot) -> None:
         """Gán bản mới một lần; xóa cache vector cùng lúc (model có thể đã đổi)."""
@@ -133,7 +149,22 @@ class HybridLawStore:
     def _tokenizer_for(self, meta: IndexMeta | None) -> Tokenizer | None:
         if meta is None or meta.chunk_count == 0:
             return None
+        if self._tokenizer_override is not None:
+            return self._override_tokenizer(self._tokenizer_override)
         return self._resolve_tokenizer(meta)
+
+    @staticmethod
+    def _override_tokenizer(name: str) -> Tokenizer | None:
+        tokenize = TOKENIZERS.get(name)
+        if tokenize is None:
+            logger.error("law eval tokenizer unknown: tokenizer=%s", name)
+            return None
+        try:
+            tokenize("thử")
+        except TokenizerUnavailable:
+            logger.error("law eval tokenizer unavailable: tokenizer=%s", name)
+            return None
+        return tokenize
 
     def _dense_usable(self, meta: IndexMeta) -> bool:
         if self._embedder is None:
@@ -165,7 +196,11 @@ class HybridLawStore:
         rows = await self._repo.chunk_rows()
         bm25: BM25Index | None = None
         if tokenize is not None:
-            bm25 = await asyncio.to_thread(BM25Index.build, [(r.chunk_id, r.tokens) for r in rows])
+            if self._tokenizer_override is not None:
+                docs = [(r.chunk_id, tokenize(r.embed_text)) for r in rows]
+            else:
+                docs = [(r.chunk_id, r.tokens) for r in rows]
+            bm25 = await asyncio.to_thread(BM25Index.build, docs)
         chunk_meta = {
             r.chunk_id: _ChunkInfo(r.law, r.article, _snippet(r.embed_text)) for r in rows
         }
@@ -241,20 +276,20 @@ class HybridLawStore:
             }
             bm25_ids = (
                 [cid for cid, _ in snap.bm25.search(snap.tokenize(q), allowed, BRANCH_LIMIT)]
-                if snap.bm25 is not None
+                if snap.bm25 is not None and self._mode != "dense"
                 else []
             )
             dense_ids: list[str] = []
             if snap.status == "bm25_only":
                 reason = "model_mismatch" if self._embedder else "no_embedder"
-            else:
+            elif self._mode != "bm25":
                 dense_started = time.perf_counter()
                 try:
                     vec = await self._query_vector(q)
                     dense = await self._repo.dense_search(vec, on_date, BRANCH_LIMIT)
                     # Lưới an toàn: bỏ đoạn không thuộc bản chỉ mục này hoặc không hiệu lực.
                     dense_ids = [h.chunk_id for h in dense if h.chunk_id in allowed]
-                    mode = "dense_only" if no_bm25 else "hybrid"
+                    mode = "dense_only" if no_bm25 or self._mode == "dense" else "hybrid"
                 except EmbeddingUnavailable as exc:
                     reason = exc.reason
                 except _DB_ERRORS as exc:
