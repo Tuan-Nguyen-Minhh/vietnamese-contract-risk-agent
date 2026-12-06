@@ -8,7 +8,7 @@ articles:
   - article: "2"
     title: "Điều giả số hai"
     chapter: "Chương I (giả)"
-    text: "Điều giả có ba khoản."
+    text: "Điều giả có ba khoản.\n1. Khoản giả một.\n2. Khoản giả hai.\n3. Khoản giả ba."
     clauses:
       - {clause: "1", text: "Khoản giả một."}
       - {clause: "2", text: "Khoản giả hai."}

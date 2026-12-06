@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 
 from src.guardrails.text import nfc
 from src.retrieval.models import ArticleVersion, LawSource, _Frozen
@@ -36,6 +37,16 @@ def _make_chunk(
     )
 
 
+def _lead_in(version: ArticleVersion) -> str:
+    """Các dòng của điều đứng trước khoản đầu tiên (rỗng nếu không có)."""
+    marker = re.compile(rf"^{re.escape(version.clauses[0].clause)}\.\s+")
+    lines = version.text.split("\n")
+    for i, line in enumerate(lines):
+        if marker.match(line):
+            return "\n".join(lines[:i]).strip()
+    return ""
+
+
 def build_chunks(
     versions: list[ArticleVersion], sources: list[LawSource], model: str
 ) -> list[Chunk]:
@@ -47,7 +58,10 @@ def build_chunks(
         if label is None:
             raise ValueError(f"Thiếu nguồn cho văn bản {v.law}")
         if v.clauses:
-            chunks.extend(_make_chunk(v, label, c.clause, c.text, model) for c in v.clauses)
+            lead = _lead_in(v)
+            for c in v.clauses:
+                body = f"{lead}\n{c.text}" if lead else c.text
+                chunks.append(_make_chunk(v, label, c.clause, body, model))
         else:
             chunks.append(_make_chunk(v, label, None, v.text, model))
     seen: set[str] = set()

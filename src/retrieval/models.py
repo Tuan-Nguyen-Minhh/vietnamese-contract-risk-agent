@@ -43,6 +43,8 @@ class ParsedClause(_Frozen):
 
 
 class ParsedArticle(_Frozen):
+    """`text` = nguyên văn cả điều: phần dẫn + dòng khoản (giữ "N. "), không có tiêu đề."""
+
     article: str
     title: str
     chapter: str | None = None
@@ -90,6 +92,8 @@ class EffectiveFile(_Frozen):
 
 
 class ArticleVersion(_Frozen):
+    """`text` là nguyên văn cả điều (phần dẫn + các khoản), cùng quy ước `ParsedArticle.text`."""
+
     law: str
     article: str
     version_id: str

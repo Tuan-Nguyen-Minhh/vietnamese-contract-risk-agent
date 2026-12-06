@@ -20,8 +20,22 @@ def test_article_with_clauses_gives_one_chunk_per_clause() -> None:
     chunks = [c for c in _chunks() if c.law == "01/2026/TEST" and c.article == "2"]
     assert [c.clause for c in chunks] == ["1", "2", "3"]
     assert chunks[0].embed_text == (
-        "Luật Thử nghiệm Điều 2. Điều giả số hai\nKhoản giả một."
+        "Luật Thử nghiệm Điều 2. Điều giả số hai\nĐiều giả có ba khoản.\nKhoản giả một."
     )
+
+
+def test_lead_in_is_in_every_clause_chunk() -> None:
+    chunks = [c for c in _chunks() if c.law == "01/2026/TEST" and c.article == "2"]
+    assert len(chunks) == 3
+    assert all("Điều giả có ba khoản." in c.embed_text for c in chunks)
+    assert chunks[2].embed_text.endswith("\nKhoản giả ba.")
+
+
+def test_article_without_lead_in_unchanged() -> None:
+    sources, _ = load_corpus(FIXTURE)
+    v = _version("v1", [("1", "Khoản một.")]).model_copy(update={"text": "1. Khoản một."})
+    (chunk,) = build_chunks([v], sources, MODEL)
+    assert chunk.embed_text == "Luật Thử nghiệm Điều 9. Điều giả\nKhoản một."
 
 
 def test_article_without_clauses_gives_one_chunk() -> None:
