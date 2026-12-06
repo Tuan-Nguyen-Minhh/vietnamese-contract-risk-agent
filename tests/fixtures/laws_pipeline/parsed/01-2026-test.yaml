@@ -1,0 +1,36 @@
+law: "01/2026/TEST"
+articles:
+  - article: "1"
+    title: "Điều giả số một"
+    chapter: "Chương I (giả)"
+    text: "Nội dung giả của điều một, chỉ dùng cho test."
+    clauses: []
+  - article: "2"
+    title: "Điều giả số hai"
+    chapter: "Chương I (giả)"
+    text: "Điều giả có ba khoản."
+    clauses:
+      - {clause: "1", text: "Khoản giả một."}
+      - {clause: "2", text: "Khoản giả hai."}
+      - {clause: "3", text: "Khoản giả ba."}
+  - article: "3"
+    title: "Điều giả số ba"
+    chapter: "Chương II (giả)"
+    text: "Nội dung giả của điều ba."
+    clauses: []
+  - article: "4"
+    title: "Điều giả số bốn"
+    chapter: "Chương II (giả)"
+    text: "Nội dung giả của điều bốn."
+    clauses: []
+  - article: "5"
+    title: "Điều giả số năm"
+    chapter: "Chương II (giả)"
+    text: "Nội dung giả của điều năm."
+    clauses: []
+  - article: "5a"
+    title: "Điều giả số năm a"
+    chapter: "Chương II (giả)"
+    text: "Nội dung giả của điều năm a."
+    clauses: []
+notes: []
