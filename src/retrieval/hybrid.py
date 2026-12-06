@@ -195,7 +195,7 @@ class HybridLawStore:
             status = "ok" if dense_ok else "bm25_only"
         rows = await self._repo.chunk_rows()
         bm25: BM25Index | None = None
-        if tokenize is not None:
+        if tokenize is not None and self._mode != "dense":
             if self._tokenizer_override is not None:
                 docs = [(r.chunk_id, tokenize(r.embed_text)) for r in rows]
             else:
@@ -259,7 +259,7 @@ class HybridLawStore:
         mode: _Mode = "empty" if snap.status == "empty" else "bm25_only"
         error_code: str | None = None
         reason: str | None = None
-        no_bm25 = snap.has_data and snap.bm25 is None
+        no_bm25 = snap.has_data and snap.bm25 is None and self._mode != "dense"
         dense_ms = 0
         hits: list[ArticleHit] = []
         try:

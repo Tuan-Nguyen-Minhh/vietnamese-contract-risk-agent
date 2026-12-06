@@ -10,11 +10,13 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import logging
 import random
 import re
 import sys
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 from typing import Literal
@@ -31,11 +33,13 @@ from src.llm.adapters.openai_compat import OpenAICompatAdapter
 from src.llm.client import LLMClient, LLMLike
 from src.llm.config import load_llm_config
 from src.llm.types import Message
-from src.prompts.loader import PromptSet
+from src.prompts.loader import PromptSet, RenderedPrompt
 from src.retrieval.corpus import load_corpus
 from src.retrieval.eval import DEFAULT_ON_DATE, EvalQuery, LawRef, load_queries, save_queries
 from src.retrieval.models import ArticleVersion
 from src.retrieval.store import normalize_law
+
+logger = logging.getLogger(__name__)
 
 PURPOSE = "eval.draft_queries"
 PROMPT_ID = "eval/draft_queries"
@@ -90,15 +94,17 @@ def _parse(resp_parsed: object, content: str | None) -> _Draft:
     return _Draft.model_validate_json(content or "")
 
 
-async def _draft_one(llm: LLMLike, prompts: PromptSet, version: ArticleVersion) -> _Draft | None:
-    system = prompts.render([PROMPT_ID]).text
+async def _draft_one(
+    llm: LLMLike, prompt: RenderedPrompt, version: ArticleVersion
+) -> _Draft | None:
+    system = prompt.text
     user = f"<dieu_luat>\nĐiều {version.article}. {version.title}\n{version.text}\n</dieu_luat>"
     resp = await llm.call(
         PURPOSE,
         [Message(role="system", content=system), Message(role="user", content=user)],
         response_model=_Draft,
         content_origin="sample",
-        prompt_versions=prompts.render([PROMPT_ID]).versions,
+        prompt_versions=prompt.versions,
     )
     try:
         draft = _parse(resp.parsed, resp.content)
@@ -123,15 +129,22 @@ async def draft_all(
     plan: dict[str, int],
     existing: list[EvalQuery],
     rng: random.Random,
+    on_law_done: Callable[[list[EvalQuery]], None] | None = None,
 ) -> tuple[list[EvalQuery], int]:
-    prompts = PromptSet.load()
+    """`on_law_done(new)` được gọi sau mỗi văn bản để caller lưu dở dang; lỗi provider của một
+    điều chỉ tính là bỏ qua (log loại lỗi, không log nội dung)."""
+    prompt = PromptSet.load().render([PROMPT_ID])
     out: list[EvalQuery] = []
     skipped = 0
     next_id = _next_id(existing)
     for law, n in plan.items():
         pool = sorted(versions_by_law.get(law, []), key=lambda v: (v.article, v.effective_from))
         for version in rng.sample(pool, min(n, len(pool))):
-            draft = await _draft_one(llm, prompts, version)
+            try:
+                draft = await _draft_one(llm, prompt, version)
+            except Exception as exc:
+                logger.error("draft query failed: law=%s error=%s", law, type(exc).__name__)
+                draft = None
             if draft is None:
                 skipped += 1
                 continue
@@ -148,6 +161,8 @@ async def draft_all(
                 )
             )
             next_id += 1
+        if on_law_done is not None:
+            on_law_done(out)
     return out, skipped
 
 
@@ -197,10 +212,15 @@ def main(argv: list[str] | None = None, *, llm: LLMLike | None = None) -> int:
         llm = _build_llm(args.config)
 
     existing = load_queries(args.queries)
-    new, skipped = asyncio.run(draft_all(llm, versions, plan, existing, random.Random(args.seed)))
-    if new:
-        args.queries.parent.mkdir(parents=True, exist_ok=True)
-        save_queries(args.queries, existing + new)
+
+    def save(new_so_far: list[EvalQuery]) -> None:
+        if new_so_far:
+            args.queries.parent.mkdir(parents=True, exist_ok=True)
+            save_queries(args.queries, existing + new_so_far)
+
+    new, skipped = asyncio.run(
+        draft_all(llm, versions, plan, existing, random.Random(args.seed), save)
+    )
     print(f"Đã thêm {len(new)} câu nháp (bỏ {skipped}) vào {args.queries}")
     return 0
 

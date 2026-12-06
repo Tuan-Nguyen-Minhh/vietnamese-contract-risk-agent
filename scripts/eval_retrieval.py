@@ -28,7 +28,7 @@ from src.llm.embeddings import OpenAICompatEmbeddingClient
 from src.quota.usage import PostgresUsageStore
 from src.retrieval.corpus import load_sources
 from src.retrieval.eval import EvalQuery, coverage, load_queries, run_eval, scored
-from src.retrieval.hybrid import HybridLawStore
+from src.retrieval.hybrid import HybridLawStore, SearchMode
 from src.retrieval.repo import IndexMeta, PgLawRepo
 from src.retrieval.store import PREFER_BONUS, normalize_law
 from src.retrieval.tokenize import TOKENIZERS
@@ -42,7 +42,7 @@ MIN_MUST_NOT = 10
 
 @dataclass
 class EvalEnv:
-    make_store: Callable[[str, str], HybridLawStore]
+    make_store: Callable[[SearchMode, str], HybridLawStore]
     meta: IndexMeta
     laws: list[str]
     prefer_bonus: float
@@ -80,8 +80,8 @@ def format_table(results: dict[str, Any]) -> str:
     rows = []
     for key, r in results.items():
         mode, _, tok = key.partition("|")
-        if r == "unavailable":
-            rows.append(f"| {mode} | {tok} | unavailable | | | | | |")
+        if isinstance(r, str):  # unavailable | invalid
+            rows.append(f"| {mode} | {tok} | {r} | | | | | |")
             continue
         lat = f"{_fmt(r['dense_latency_ms_mean'])}/{_fmt(r['dense_latency_ms_p95'])}"
         rows.append(
@@ -110,7 +110,7 @@ async def _default_build(args: argparse.Namespace) -> EvalEnv:
         cfg.embeddings, PostgresUsageStore(engine), MemoryTraceSink()
     )
 
-    def make_store(mode: str, tokenizer: str) -> HybridLawStore:
+    def make_store(mode: SearchMode, tokenizer: str) -> HybridLawStore:
         return HybridLawStore(
             repo,
             embedder,
@@ -157,6 +157,12 @@ async def amain(argv: list[str] | None = None, *, build: BuildFn = _default_buil
     }
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(format_table(results))
+    invalid = [k for k, r in results.items() if r == "invalid"]
+    if invalid:
+        print(
+            "\nCảnh báo: tổ hợp bị lùi nhánh (embedding lỗi hoặc kho thiếu dense), "
+            f"không tính số liệu: {', '.join(invalid)}"
+        )
     warnings = coverage_warnings(queries, env.laws)
     if warnings:
         print("\nCảnh báo độ phủ của bộ câu hỏi:")

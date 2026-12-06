@@ -11,7 +11,7 @@ import yaml
 from scripts import eval_retrieval as er
 from scripts.laws import draft_queries as dq
 from src.agent.trace import MemoryTraceSink
-from src.llm.embeddings import FakeEmbeddingClient
+from src.llm.embeddings import EmbeddingUnavailable, FakeEmbeddingClient
 from src.llm.fake import FakeLLM
 from src.llm.types import LLMResponse, Message
 from src.prompts.loader import PromptSet
@@ -243,9 +243,9 @@ async def test_draft_rejects_copied_text() -> None:
         return FakeLLM.json({"query": " ".join(body.split()[:8]), "style": "clause", "group": None})
 
     llm = FakeLLM({"eval.draft_queries": [copy_article, draft()]})
-    prompts = PromptSet.load()
-    assert await dq._draft_one(llm, prompts, art2) is None
-    ok = await dq._draft_one(llm, prompts, art2)
+    prompt = PromptSet.load().render([dq.PROMPT_ID])
+    assert await dq._draft_one(llm, prompt, art2) is None
+    ok = await dq._draft_one(llm, prompt, art2)
     assert ok is not None and ok.style == "clause"
     assert dq.copied_run("a b c d", "x a b c y") == 3
 
@@ -302,7 +302,8 @@ async def test_eval_retrieval_main_and_warnings(tmp_path: Path, capsys) -> None:
     assert data["corpus_hash"] == "h1" and data["model"] == FakeEmbeddingClient().model
     assert "hybrid|syllable_bigram" in data["results"] and "prefer_bonus" in data
     out = capsys.readouterr().out
-    assert "| hybrid |" in out or "hybrid" in out
+    assert "| hybrid | syllable_bigram | 1 |" in out
+    assert "Khoản giả hai" not in json.dumps(data, ensure_ascii=False)
     assert "Cảnh báo" in out  # mỗi văn bản < 4 câu, < 10 câu must_not
 
 
@@ -311,3 +312,98 @@ def test_coverage_warnings() -> None:
     warns = er.coverage_warnings(qs, [LAW, "91/2015/QH13"])
     text = "\n".join(warns)
     assert LAW in text and "91/2015/QH13" in text and "must_not" in text
+
+
+def _store_factory(repo: object, emb: FakeEmbeddingClient):  # type: ignore[no-untyped-def]
+    def make_store(mode: str, tokenizer: str) -> HybridLawStore:
+        return HybridLawStore(
+            repo,  # type: ignore[arg-type]
+            emb,
+            MemoryTraceSink(),
+            clock=Clock(),
+            mode=mode,  # type: ignore[arg-type]
+            tokenizer=tokenizer,
+        )
+
+    return make_store
+
+
+async def test_degraded_embedding_marks_combo_invalid() -> None:
+    repo = await make_repo()
+    emb = FakeEmbeddingClient(fail=EmbeddingUnavailable("rate_limited"))
+    res = await run_eval(
+        [q("1", "Khoản giả hai", "2")], _store_factory(repo, emb), tokenizers=("syllable_bigram",)
+    )
+    assert res["dense|syllable_bigram"] == "invalid"
+    assert res["hybrid|syllable_bigram"] == "invalid"
+    assert res["bm25|syllable_bigram"]["degraded"] == 0
+
+
+async def test_healthy_combo_reports_zero_degraded() -> None:
+    repo = await make_repo()
+    res = await run_eval(
+        [q("1", "Khoản giả hai", "2")],
+        _store_factory(repo, FakeEmbeddingClient()),
+        tokenizers=("syllable_bigram",),
+    )
+    assert all(r["degraded"] == 0 for r in res.values())
+
+
+async def test_unknown_mode_raises() -> None:
+    import pytest
+
+    repo = await make_repo()
+    with pytest.raises(ValueError):
+        await run_eval(
+            [q("1", "x", "2")],
+            _store_factory(repo, FakeEmbeddingClient()),
+            modes=("bogus",),  # type: ignore[arg-type]
+        )
+
+
+def test_coverage_thresholds_distinguish_big_and_small() -> None:
+    def many(law: str, n: int) -> list[EvalQuery]:
+        return [
+            EvalQuery(
+                id=f"{law}{i}",
+                query="x",
+                style="clause",
+                on_date=date(2026, 9, 15),
+                expected=[LawRef(law=law, article="1")],
+                status="reviewed",
+            )
+            for i in range(n)
+        ]
+
+    qs = many("91/2015/QH13", 5) + many("99/2020/TEST", 5)
+    text = " ".join(er.coverage_warnings(qs, ["91/2015/QH13", "99/2020/TEST"]))
+    assert "91/2015/QH13: 5 câu" in text
+    assert "99/2020/TEST" not in text
+
+
+async def test_draft_all_saves_per_law_and_survives_provider_failure(tmp_path: Path) -> None:
+    saved: list[int] = []
+    versions = dq.load_versions(FIXTURE)
+    llm = FakeLLM(
+        {"eval.draft_queries": [draft(), RuntimeError("boom"), draft("Câu khác hẳn, ổn.")]}
+    )
+    new, skipped = await dq.draft_all(
+        llm, versions, {LAW: 3}, [], __import__("random").Random(1), lambda n: saved.append(len(n))
+    )
+    assert len(new) == 2 and skipped == 1
+    assert saved == [2]
+
+
+async def test_override_store_reloads_with_override_tokenizer() -> None:
+    repo = await make_repo()
+    clock = Clock()
+    store = HybridLawStore(
+        repo, FakeEmbeddingClient(), MemoryTraceSink(), clock=clock, tokenizer="syllable_bigram"
+    )
+    await store.start()
+    other = await make_repo(corpus_hash="h2", suffix=" MARKERXYZ")
+    repo._meta = other._meta  # type: ignore[attr-defined]
+    repo._chunks = other._chunks  # type: ignore[attr-defined]
+    clock.now += 120
+    hits = await store.search("MARKERXYZ", date(2026, 3, 15), k=3)
+    assert hits and store.bm25_available

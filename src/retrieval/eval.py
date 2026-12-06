@@ -16,7 +16,7 @@ import yaml
 from pydantic import BaseModel
 
 from src.guardrails.text import nfc
-from src.retrieval.hybrid import HybridLawStore
+from src.retrieval.hybrid import HybridLawStore, SearchMode
 from src.retrieval.store import normalize_article, normalize_law
 
 DEFAULT_ON_DATE = date(2026, 9, 15)
@@ -116,7 +116,29 @@ def _summary(rows: list[tuple[str, float | None, float | None, float | None]]) -
     }
 
 
-async def _run_combo(store: HybridLawStore, queries: list[EvalQuery]) -> dict[str, Any]:
+_EXPECTED_TRACE_MODE = {"bm25": "bm25_only", "dense": "dense_only", "hybrid": "hybrid"}
+VALID_MODES: tuple[SearchMode, ...] = ("bm25", "dense", "hybrid")
+INVALID = "invalid"
+
+
+def _degraded(records: list[dict[str, Any]], mode: SearchMode) -> int:
+    """Số lần tìm có `fallback_reason` hoặc chạy khác chế độ đã yêu cầu (lùi về nhánh khác)."""
+    want = _EXPECTED_TRACE_MODE[mode]
+    n = 0
+    for r in records:
+        if r.get("kind") != "retrieval_search":
+            continue
+        reason = r.get("fallback_reason")
+        if mode == "dense" and reason == "tokenizer_unavailable":
+            reason = None  # dense không dùng bộ tách từ
+        if reason is not None or r.get("mode") != want or not r.get("ok", True):
+            n += 1
+    return n
+
+
+async def _run_combo(
+    store: HybridLawStore, queries: list[EvalQuery], mode: SearchMode
+) -> dict[str, Any] | str:
     records: list[dict[str, Any]] = getattr(store.trace, "records", [])
     start = len(records)
     rows: list[tuple[str, float | None, float | None, float | None]] = []
@@ -133,9 +155,13 @@ async def _run_combo(store: HybridLawStore, queries: list[EvalQuery]) -> dict[st
             )
         )
         violations += must_not_violations(hits, q.must_not)
+    window = records[start:]
+    degraded = _degraded(window, mode)
+    if degraded:
+        return INVALID  # số liệu của lần chạy bị lùi nhánh không phản ánh chế độ đã yêu cầu
     latencies = [
         float(r["dense_latency_ms"])
-        for r in records[start:]
+        for r in window
         if r.get("kind") == "retrieval_search" and r.get("mode") in ("hybrid", "dense_only")
     ]
     by_law = {
@@ -144,6 +170,7 @@ async def _run_combo(store: HybridLawStore, queries: list[EvalQuery]) -> dict[st
     return {
         **_summary(rows),
         "must_not_violations": violations,
+        "degraded": degraded,
         "dense_latency_ms_mean": _mean(latencies),
         "dense_latency_ms_p95": _p95(latencies),
         "by_law": by_law,
@@ -152,15 +179,19 @@ async def _run_combo(store: HybridLawStore, queries: list[EvalQuery]) -> dict[st
 
 async def run_eval(
     queries: list[EvalQuery],
-    make_store: Callable[[str, str], HybridLawStore],
-    modes: tuple[str, ...] = ("bm25", "dense", "hybrid"),
+    make_store: Callable[[SearchMode, str], HybridLawStore],
+    modes: tuple[SearchMode, ...] = VALID_MODES,
     tokenizers: tuple[str, ...] = ("syllable_bigram", "pyvi", "underthesea"),
 ) -> dict[str, Any]:
     """Khóa `"<mode>|<tokenizer>"`. Chế độ `dense` không dùng bộ tách từ nên chạy một lần
-    (bộ đầu tiên) rồi dùng lại cho các bộ còn lại; bộ tách từ thiếu gói thì ghi `"unavailable"`."""
+    (bộ đầu tiên) rồi dùng lại cho các bộ còn lại; bộ tách từ thiếu gói thì ghi `"unavailable"`;
+    tổ hợp có lần tìm bị lùi nhánh (embedding lỗi, kho thiếu dense) thì ghi `"invalid"`."""
+    for m in modes:
+        if m not in VALID_MODES:
+            raise ValueError(f"Chế độ không hợp lệ: {m!r}")
     qs = scored(queries)
     results: dict[str, Any] = {}
-    dense_result: dict[str, Any] | None = None
+    dense_result: dict[str, Any] | str | None = None
     for mode in modes:
         for tok in tokenizers:
             if mode == "dense" and dense_result is not None:
@@ -171,7 +202,7 @@ async def run_eval(
             if mode != "dense" and not store.bm25_available:
                 results[f"{mode}|{tok}"] = UNAVAILABLE
                 continue
-            res = await _run_combo(store, qs)
+            res = await _run_combo(store, qs, mode)
             results[f"{mode}|{tok}"] = res
             if mode == "dense":
                 dense_result = res
