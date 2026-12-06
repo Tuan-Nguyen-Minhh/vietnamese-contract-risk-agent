@@ -29,7 +29,7 @@ from src.agent.context import AgentConfig, AgentDeps, ContractSource, RunInput
 from src.agent.events import AgentEvent, EventSink, JsonlSink
 from src.agent.runner import run_agent
 from src.agent.trace import JsonlTraceSink, MemoryTraceSink, TraceSink
-from src.domain.codes import load_codes
+from src.domain.codes import Codes, load_codes
 from src.domain.types import ContentOrigin, RoleCode
 from src.guardrails.text import nfc
 from src.llm.adapters.base import ChatAdapter
@@ -40,8 +40,8 @@ from src.llm.fake import FakeLLM
 from src.llm.types import LLMResponse, Message, ToolCallRequest
 from src.prompts.loader import PromptSet
 from src.retrieval.store import InMemoryLawStore
-from src.rules_engine.checklists import StubChecklists
-from src.rules_engine.engine import StubRulesEngine
+from src.rules_engine.checklists import Checklists, StubChecklists, YamlChecklists
+from src.rules_engine.engine import RulesEngine, StubRulesEngine, YamlRulesEngine
 
 #: `RoleCode` — một nguồn duy nhất (CLAUDE.md §6).
 ROLE_CODES: tuple[str, ...] = get_args(RoleCode)
@@ -247,13 +247,33 @@ def build_arg_parser() -> argparse.ArgumentParser:
     run.add_argument("--llm-config", default=DEFAULT_LLM_CONFIG, help="File cấu hình LLM YAML.")
     run.add_argument("--fake-llm", default=None, help="Kịch bản FakeLLM YAML.")
     run.add_argument("--laws", default=DEFAULT_LAWS, help="Kho luật YAML (InMemoryLawStore).")
-    run.add_argument("--rules", default=DEFAULT_RULES, help="Quy tắc YAML (StubRulesEngine).")
     run.add_argument(
-        "--checklists", default=DEFAULT_CHECKLISTS, help="Checklist YAML (StubChecklists)."
+        "--rules",
+        default=DEFAULT_RULES,
+        help="File quy tắc giả (StubRulesEngine) hoặc thư mục `rules/` (YamlRulesEngine).",
+    )
+    run.add_argument(
+        "--checklists",
+        default=DEFAULT_CHECKLISTS,
+        help="File checklist giả (StubChecklists) hoặc thư mục `checklists/` (YamlChecklists).",
     )
     run.add_argument("--trace", default=None, help="Ghi trace JSONL vào PATH.")
     run.add_argument("--out", default=None, help="Ghi sự kiện JSONL vào PATH (vẫn in stdout).")
     return parser
+
+
+def build_rules_engine(path: Path, codes: Codes) -> RulesEngine:
+    """Thư mục thì `YamlRulesEngine`, file thì `StubRulesEngine`."""
+    if path.is_dir():
+        return YamlRulesEngine.load(path, codes)
+    return StubRulesEngine.load(path)
+
+
+def build_checklists(path: Path, codes: Codes) -> Checklists:
+    """Thư mục thì `YamlChecklists`, file thì `StubChecklists`."""
+    if path.is_dir():
+        return YamlChecklists.load(path, codes)
+    return StubChecklists.load(path)
 
 
 async def _run(args: argparse.Namespace) -> int:
@@ -290,17 +310,18 @@ async def _run(args: argparse.Namespace) -> int:
     else:
         llm = _build_llm_client(Path(str(args.llm_config)), trace)
 
+    codes = load_codes()
     deps = AgentDeps(
         llm=llm,
         law_store=InMemoryLawStore.load(Path(str(args.laws))),
-        rules_engine=StubRulesEngine.load(Path(str(args.rules))),
-        checklists=StubChecklists.load(Path(str(args.checklists))),
+        rules_engine=build_rules_engine(Path(str(args.rules)), codes),
+        checklists=build_checklists(Path(str(args.checklists)), codes),
         trace=trace,
         clock=time.monotonic,
         cancel=CancelToken(),
         config=AgentConfig(),
         prompts=PromptSet.load(),
-        codes=load_codes(),
+        codes=codes,
     )
 
     sinks: list[EventSink] = [_StdoutSink()]

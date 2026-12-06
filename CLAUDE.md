@@ -24,7 +24,7 @@ Cập nhật mục này mỗi khi trạng thái thay đổi.
 | Agent (harness: H1–H4, H7, H10, H12) | **Xong**: Task 1–19 của plan, đã merge vào `main` (PR #3 ngày 2026-12-05), 420 test; luật, quy tắc, checklist còn bản giả; chưa chạy với provider thật | [spec](docs/superpowers/specs/2026-12-03-agent-design.md), [plan](docs/superpowers/plans/2026-12-03-agent.md) |
 | Backend (H8, H9, H13, H7 vận hành) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-backend-design.md), [plan](docs/superpowers/plans/2026-12-04-backend.md) |
 | Kho luật `laws/`, retrieval (H5) | Spec **đã duyệt** (2026-12-04, bản sửa: nạp đủ 18 văn bản README §4, không chia đợt), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-law-retrieval-design.md), [plan](docs/superpowers/plans/2026-12-04-law-retrieval.md) |
-| Quy tắc `rules/`, `checklists/` (H6) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-rules-design.md), [plan](docs/superpowers/plans/2026-12-04-rules.md) |
+| Quy tắc `rules/`, `checklists/` (H6) | Spec **đã duyệt** (2026-12-04). **Đã có code**: engine, checklist, validator, nối `b3.extract` vào agent (Task 1–9 của plan) và 3 quy tắc đợt 1; đợt 2 và checklist chờ phiếu duyệt pháp lý (Task 10–11) | [spec](docs/superpowers/specs/2026-12-04-rules-design.md), [plan](docs/superpowers/plans/2026-12-04-rules.md) |
 | Eval (H11, exporter Langfuse của H12, mẫu demo của H13) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-eval-design.md), [plan](docs/superpowers/plans/2026-12-04-eval.md) |
 | Harness của agent (tổng) | Bản đồ đã có, phần lớn chưa chốt | Mục 5 của file này |
 | Kiến trúc tổng thể, công nghệ | Tổng hợp từ spec, bản nháp chờ duyệt | [`docs/architecture.md`](docs/architecture.md), [`docs/tech-stack.md`](docs/tech-stack.md) |
@@ -314,7 +314,13 @@ uv run python -m src.prompts.lock        # ghi lại src/prompts/versions.lock s
 uv run python -m src.agent.cli run tests/fixtures/contracts/mua_ban_gia.txt --text-file --role ben_mua --origin sample --fake-llm tests/fixtures/fake_llm/mua_ban_gia.yaml
 ```
 
-Chạy với provider thật: bỏ `--fake-llm`, cần `.env` (khóa API) và `config/llm.yaml` (chép từ `config/llm.example.yaml`).
+Thêm `--rules rules --checklists checklists` để chạy engine YAML thay bản giả (cần provider thật cho `b3.extract`). Chạy với provider thật: bỏ `--fake-llm`, cần `.env` (khóa API) và `config/llm.yaml` (chép từ `config/llm.example.yaml`).
+
+Quy tắc (chạy ở gốc repo):
+
+```powershell
+uv run python scripts/rules/validate.py [--strict]   # kiểm rules/, checklists/ (in từng issue, mã 1 khi có error)
+```
 
 Backend: chưa chốt. Nạp luật: `scripts/laws/` theo spec kho luật mục 7 (lệnh cụ thể ghi khi có code).
 
