@@ -202,8 +202,10 @@ def _build_postgres_law_store(
     database_url: str, config_path: Path, trace: TraceSink
 ) -> tuple[HybridLawStore, AsyncEngine]:
     """Kho luật Postgres như backend (plan kho luật Task 10): cùng engine cho repo và
-    đếm quota embedding; thiếu khối `embeddings` hoặc biến môi trường của nó thì
-    embedder là `None` (chỉ BM25), không dừng CLI. Chưa gọi mạng ở đây."""
+    đếm quota embedding; thiếu khối `embeddings` hoặc biến `${...}` trong `base_url`
+    (phát hiện eager lúc dựng client) thì embedder là `None` (chỉ BM25), không dừng
+    CLI. Thiếu khóa API theo `api_key_env` là lỗi lazy lúc embed, không nằm ở đây.
+    Chưa gọi mạng ở đây."""
     cfg = load_llm_config(config_path if config_path.exists() else Path(FALLBACK_LLM_CONFIG))
     engine = make_engine(database_url)
     embedder: EmbeddingClient | None = None
@@ -361,16 +363,18 @@ async def _run(args: argparse.Namespace) -> int:
         sinks.append(JsonlSink(out_path))
 
     try:
-        start = getattr(law_store, "start", None)
-        if start is not None:
-            await start()
+        try:
+            start = getattr(law_store, "start", None)
+            if start is not None:
+                await start()
+        except AgentError:
+            # Chỉ lỗi nạp kho luật (`HybridLawStore.start()`, kho Postgres không đọc
+            # được) mới bị bắt ở đây; thông báo chung, không kèm nội dung hợp đồng.
+            # Lỗi `AgentError` từ `run_agent` bên dưới lan truyền nguyên trạng.
+            print("Không truy cập được kho luật", file=sys.stderr)
+            return 1
         result = await run_agent(inp, _MultiSink(sinks), deps)
         return 1 if result.status == "error" else 0
-    except AgentError:
-        # Chỉ `HybridLawStore.start()` ném lỗi này (kho Postgres không đọc được);
-        # thông báo chung, không kèm nội dung hợp đồng.
-        print("Không truy cập được kho luật", file=sys.stderr)
-        return 1
     finally:
         if engine is not None:
             await engine.dispose()

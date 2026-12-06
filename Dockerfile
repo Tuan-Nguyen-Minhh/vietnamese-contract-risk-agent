@@ -22,5 +22,7 @@ COPY migrations/ migrations/
 # Không có config/llm.yaml trong image; dùng bản mẫu (khóa lấy từ biến môi trường).
 ENV LLM_CONFIG_PATH=config/llm.example.yaml
 
-# Chạy migration khi có DATABASE_URL (image bắt buộc có biến này, xem ghi chú kho luật ở trên).
-CMD ["sh", "-c", "if [ -n \"$DATABASE_URL\" ]; then alembic upgrade head; fi && exec uvicorn src.api.app:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
+# Thiếu DATABASE_URL thì dừng ngay tại đây với thông báo rõ ràng thay vì crash lúc
+# import (image không có kho luật giả để chạy dự phòng, xem ghi chú ở trên); có
+# DATABASE_URL thì chạy migration rồi khởi động API như cũ.
+CMD ["sh", "-c", "if [ -z \"$DATABASE_URL\" ]; then echo \"ERROR: DATABASE_URL is required: the law store runs on Postgres and this image contains no fixture law store\" >&2; exit 1; fi; alembic upgrade head && exec uvicorn src.api.app:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]

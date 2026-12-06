@@ -33,7 +33,11 @@ def _has_forbidden_key(fields: Mapping[str, Any]) -> bool:
     return False
 
 
-def _check_fields(fields: Mapping[str, Any]) -> None:
+def check_trace_fields(fields: Mapping[str, Any]) -> None:
+    """Ném `ValueError` nếu `fields` chứa khóa có thể mang nội dung hợp đồng.
+
+    Dùng chung cho mọi `TraceSink` ngoài module này để cùng một bộ lọc khóa cấm.
+    """
     if _has_forbidden_key(fields):
         raise ValueError("Không ghi vào trace các khóa có thể chứa nội dung hợp đồng.")
 
@@ -45,7 +49,7 @@ class MemoryTraceSink:
         self.records: list[dict[str, Any]] = []
 
     def record(self, kind: str, **fields: Any) -> None:
-        _check_fields(fields)
+        check_trace_fields(fields)
         self.records.append({"kind": kind, **fields})
 
 
@@ -56,7 +60,7 @@ class JsonlTraceSink:
         self.path: Path = path
 
     def record(self, kind: str, **fields: Any) -> None:
-        _check_fields(fields)
+        check_trace_fields(fields)
         line = json.dumps({"kind": kind, **fields}, ensure_ascii=False)
         with open(self.path, "a", encoding="utf-8") as f:
             f.write(line + "\n")

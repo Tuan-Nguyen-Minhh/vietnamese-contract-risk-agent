@@ -3,20 +3,20 @@
 import logging
 from typing import Any
 
-from src.agent.trace import _check_fields
+from src.agent.trace import check_trace_fields
 from src.storage.store import Store
 
 logger = logging.getLogger("runs.trace")
 
 
 class BufferedTraceSink:
-    """Cùng bộ lọc khóa cấm với các sink của agent (`_check_fields`)."""
+    """Cùng bộ lọc khóa cấm với các sink của agent (`check_trace_fields`)."""
 
     def __init__(self) -> None:
         self.lines: list[dict[str, Any]] = []
 
     def record(self, kind: str, **fields: Any) -> None:
-        _check_fields(fields)
+        check_trace_fields(fields)
         self.lines.append({"kind": kind, **fields})
 
     async def flush(self, store: Store, run_id: str) -> None:

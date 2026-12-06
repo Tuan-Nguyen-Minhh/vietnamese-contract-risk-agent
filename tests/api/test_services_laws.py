@@ -14,9 +14,10 @@ from httpx import ASGITransport
 
 from src.agent.trace import MemoryTraceSink
 from src.api.app import create_app
-from src.api.services import build_services
+from src.api.services import Services, build_services, load_llm_config_with_fallback
 from src.api.settings import Settings
 from src.llm.embeddings import FakeEmbeddingClient, OpenAICompatEmbeddingClient
+from src.llm.ratelimit import InMemoryUsageStore
 from src.retrieval.hybrid import HybridLawStore
 from src.retrieval.repo import MemoryLawRepo
 from src.retrieval.store import InMemoryLawStore
@@ -133,8 +134,12 @@ async def test_build_services_missing_embedding_env_var_degrades_to_no_embedder(
 
 async def _health_laws(law_store: Any) -> str:
     settings = _settings()
-    services = build_services(settings)
-    services.law_store = law_store
+    services = Services(
+        store=InMemoryStore(),
+        usage=InMemoryUsageStore(),
+        law_store=law_store,
+        llm_cfg=load_llm_config_with_fallback(settings.llm_config_path),
+    )
     app = create_app(settings, services)
     transport = ASGITransport(app=app, raise_app_exceptions=False)
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:

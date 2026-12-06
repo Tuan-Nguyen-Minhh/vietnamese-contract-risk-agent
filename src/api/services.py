@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from src.agent.trace import TraceSink, _check_fields
+from src.agent.trace import TraceSink, check_trace_fields
 from src.api.samples import SampleCatalog
 from src.api.settings import Settings
 from src.domain.types import ContentOrigin
@@ -70,14 +70,18 @@ class LogTraceSink:
         self._log = logging.getLogger("api.law_trace")
 
     def record(self, kind: str, **fields: Any) -> None:
-        _check_fields(fields)
+        check_trace_fields(fields)
         self._log.info(json.dumps({"kind": kind, **fields}, ensure_ascii=False, default=str))
 
 
 def build_embedder(
     llm_cfg: LLMConfig, usage: UsageStore, trace: TraceSink
 ) -> EmbeddingClient | None:
-    """Thiếu cấu hình hoặc biến môi trường thì `None` (kho luật chạy `bm25_only`), không ném."""
+    """Thiếu khối `embeddings` hoặc biến `${...}` trong `base_url` thì `None` (kho
+    luật chạy `bm25_only`), không ném. Chỉ các biến dạng `${...}` này được phát hiện
+    eager khi dựng client; thiếu khóa API theo `api_key_env` là lỗi lazy theo thiết
+    kế (Task 6): client dựng được, lỗi chỉ lộ khi embed và kho luật hạ chế độ từng
+    search, nên `/api/health` vẫn có thể báo `ok`."""
     if llm_cfg.embeddings is None:
         return None
     try:
