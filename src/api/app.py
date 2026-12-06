@@ -3,6 +3,7 @@ import time
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from src.api.bodylimit import BodyLimitMiddleware
 from src.api.errors import install_error_handlers
 from src.api.logging import configure_logging, install_request_logging
 from src.api.routes_runs import router as runs_router
@@ -29,8 +30,11 @@ def create_app(settings: Settings, services: Services) -> FastAPI:
         settings.requests_per_client_per_minute, time.monotonic
     )
 
-    # Thứ tự: middleware thêm sau nằm ngoài; log nằm trong CORS để preflight vẫn có header.
-    install_request_logging(app, settings.upload_max_bytes + 65536)
+    # Thứ tự: middleware thêm sau nằm ngoài; giới hạn body trong cùng (log thấy 413),
+    # log nằm trong CORS để preflight và 413 vẫn có header.
+    max_body = settings.upload_max_bytes + 65536
+    app.add_middleware(BodyLimitMiddleware, max_body=max_body)
+    install_request_logging(app, max_body)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[settings.frontend_origin],
