@@ -9,12 +9,12 @@ Logic nằm trong `src/retrieval/`; file này chỉ đọc, ghi.
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 from typing import Any
 
 import yaml
 
+from scripts.laws._io import use_utf8_stdout
 from src.retrieval.amendments import (
     draft_overrides,
     merge_effective,
@@ -54,7 +54,7 @@ def run(slug: str, laws_dir: Path) -> None:
 
 
 def main() -> None:
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    use_utf8_stdout()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("slug")
     ap.add_argument("--laws-dir", default="laws", type=Path)

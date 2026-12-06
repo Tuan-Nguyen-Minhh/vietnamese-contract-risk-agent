@@ -9,13 +9,18 @@ import argparse
 import sys
 from pathlib import Path
 
+from scripts.laws._io import use_utf8_stdout
 from src.retrieval.validate import validate_corpus
 
 
 def main(argv: list[str] | None = None) -> int:
+    use_utf8_stdout()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--laws-dir", default="laws", type=Path)
     args = ap.parse_args(argv)
+    if not (args.laws_dir / "sources.yaml").exists():
+        print(f"Không tìm thấy {args.laws_dir / 'sources.yaml'}")
+        return 1
     issues = validate_corpus(args.laws_dir)
     for issue in issues:
         print(issue)

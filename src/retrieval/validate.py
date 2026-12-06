@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-import unicodedata
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from src.guardrails.text import nfc
 from src.retrieval.corpus import (
     CorpusError,
     build_versions,
@@ -47,7 +48,7 @@ def _check_parsed(source: LawSource, parsed: ParsedLaw) -> list[Issue]:
             out.append(Issue("empty_text", law, art, "nguyên văn rỗng"))
         if any("�" in t for t in texts):
             out.append(Issue("replacement_char", law, art, "có ký tự thay thế U+FFFD"))
-        if any(unicodedata.normalize("NFC", t) != t for t in texts):
+        if any(nfc(t) != t for t in texts):
             out.append(Issue("not_nfc", law, art, "văn bản không ở dạng NFC"))
     if numbers:
         for n in range(1, max(numbers) + 1):
@@ -88,6 +89,11 @@ def _missing_articles(spec: str, available: set[str]) -> list[str]:
     return missing
 
 
+def _mentions(text: str, number: str) -> bool:
+    """`number` xuất hiện trọn vẹn trong `text` (không dính vào số hiệu dài hơn)."""
+    return re.search(rf"(?<![\w/]){re.escape(number)}(?![\w/])", text) is not None
+
+
 def _check_overrides(source: LawSource, parsed: ParsedLaw, eff: EffectiveFile) -> list[Issue]:
     law = source.law
     out: list[Issue] = []
@@ -118,7 +124,7 @@ def _check_overrides(source: LawSource, parsed: ParsedLaw, eff: EffectiveFile) -
     if not has_floor:
         sources_text = " ".join(normalize_law(ov.source) for ov in eff.overrides)
         for amend in source.known_amendments:
-            if normalize_law(amend) not in sources_text:
+            if not _mentions(sources_text, normalize_law(amend)):
                 out.append(
                     Issue(
                         "amendment_unaccounted",

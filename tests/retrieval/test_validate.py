@@ -231,3 +231,38 @@ def test_script_exit_codes(laws_dir: Path, capsys: pytest.CaptureFixture[str]) -
     assert validate_script.main(["--laws-dir", str(laws_dir)]) == 1
     out = capsys.readouterr().out
     assert "numbering_gap" in out and "01/2026/TEST" in out
+
+
+def test_amendment_near_match_still_reported(laws_dir: Path) -> None:
+    _src(laws_dir, lambda s: s.update(known_amendments=["5/2019/QH14"]))
+    _eff(laws_dir, lambda d: d["overrides"][0].update(source="Luật 45/2019/QH14, Điều 1"))
+    assert "amendment_unaccounted" in _codes(laws_dir)
+
+
+def test_override_unknown_lists_each_missing(laws_dir: Path) -> None:
+    _eff(laws_dir, lambda d: d["overrides"][1].update(articles="1, 98, 99"))
+    arts = sorted(
+        i.article for i in validate_corpus(laws_dir) if i.code == "override_unknown_article"
+    )
+    assert arts == ["98", "99"]
+
+
+def test_script_missing_sources(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert validate_script.main(["--laws-dir", str(tmp_path)]) == 1
+    assert "sources.yaml" in capsys.readouterr().out
+
+
+def test_script_subprocess_piped_stdout(tmp_path: Path) -> None:
+    import os
+    import subprocess
+    import sys
+
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONIOENCODING", "PYTHONUTF8")}
+    root = Path(__file__).parent.parent.parent
+    r = subprocess.run(
+        [sys.executable, "-m", "scripts.laws.validate", "--laws-dir", str(FIXTURE)],
+        cwd=root,
+        env=env,
+        capture_output=True,
+    )
+    assert r.returncode == 0, r.stderr
