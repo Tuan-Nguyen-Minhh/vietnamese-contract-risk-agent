@@ -2,8 +2,20 @@
 
 from __future__ import annotations
 
-from src.retrieval.chunking import Chunk
+from collections.abc import Mapping
+from typing import Protocol
+
 from src.retrieval.store import normalize_law
+
+
+class ChunkKey(Protocol):
+    """Phần của đoạn mà `aggregate_articles` cần (`Chunk` và `ChunkRow` đều thỏa)."""
+
+    @property
+    def law(self) -> str: ...
+
+    @property
+    def article(self) -> str: ...
 
 
 def rrf(rankings: list[list[str]], k: int = 60) -> dict[str, float]:
@@ -17,7 +29,7 @@ def rrf(rankings: list[list[str]], k: int = 60) -> dict[str, float]:
 
 def aggregate_articles(
     chunk_scores: dict[str, float],
-    chunk_meta: dict[str, Chunk],
+    chunk_meta: Mapping[str, ChunkKey],
     prefer_laws: list[str] | None,
     prefer_bonus: float,
 ) -> list[tuple[tuple[str, str], float, str]]:
