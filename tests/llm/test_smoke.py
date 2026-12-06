@@ -57,11 +57,14 @@ class ScriptedAdapter:
         )
 
 
-def test_example_config_loads() -> None:
+def test_example_config_loads(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "test-account")
     cfg = load_llm_config(REPO / "config" / "llm.example.yaml")
     names = {p.name for p in cfg.providers}
     assert names == {"groq", "zai", "gemini", "openrouter", "cohere"}
     assert cfg.allow_training_providers_for_upload is False
+    assert cfg.embeddings is not None
+    assert cfg.embeddings.routes["retrieval.query"] == ["cloudflare"]
 
 
 async def test_probe_skips_missing_key(monkeypatch: pytest.MonkeyPatch) -> None:

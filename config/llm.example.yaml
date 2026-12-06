@@ -82,3 +82,18 @@ routes:
 # When true, providers with trains_on_data: true may receive upload content.
 # Default: false. Only backend may set this with user consent.
 allow_training_providers_for_upload: false
+
+# Embedding cho retrieval luật (spec kho luật §9.1). ${VAR} trong base_url lấy từ môi trường.
+# Chỉ provider trains_on_data: false được nằm trong routes["retrieval.query"].
+embeddings:
+  providers:
+    - name: cloudflare
+      base_url: "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1"
+      api_key_env: CLOUDFLARE_API_TOKEN
+      model: "@cf/baai/bge-m3"
+      trains_on_data: false
+      rpm: 3000
+      tokens_per_day: 8000000     # dưới mức 10.000 neuron/ngày
+  routes:
+    retrieval.index: [cloudflare]
+    retrieval.query: [cloudflare]
