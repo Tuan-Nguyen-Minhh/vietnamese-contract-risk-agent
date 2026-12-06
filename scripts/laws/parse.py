@@ -1,0 +1,57 @@
+"""Tách `laws/raw/<slug>.html` thành `laws/parsed/<slug>.yaml`.
+
+Có chú thích văn bản hợp nhất thì ghi thêm nháp `laws/effective/<slug>.yaml`.
+
+Chạy: `uv run python -m scripts.laws.parse <slug> [--laws-dir laws]`.
+Logic nằm trong `src/retrieval/`; file này chỉ đọc, ghi.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from src.retrieval.amendments import draft_overrides, merge_effective
+from src.retrieval.corpus import load_effective, load_sources
+from src.retrieval.parse_html import parse_law_html
+
+
+def _write_yaml(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        yaml.safe_dump(data, f, allow_unicode=True, sort_keys=False)
+
+
+def run(slug: str, laws_dir: Path) -> None:
+    source = next((s for s in load_sources(laws_dir) if s.slug == slug), None)
+    if source is None:
+        raise SystemExit(f"Không có '{slug}' trong sources.yaml")
+    html = (laws_dir / "raw" / f"{slug}.html").read_text(encoding="utf-8")
+    parsed = parse_law_html(html, source.law)
+    _write_yaml(laws_dir / "parsed" / f"{slug}.yaml", parsed.model_dump())
+    if parsed.notes:
+        existing = load_effective(laws_dir, slug)
+        if not existing.law:
+            existing = existing.model_copy(update={"law": source.law})
+        merged = merge_effective(existing, draft_overrides(parsed.notes))
+        _write_yaml(laws_dir / "effective" / f"{slug}.yaml", merged.model_dump())
+    detected = parsed.detected_law
+    note = "" if detected in (None, source.law) else f" (CHÚ Ý: văn bản ghi {detected})"
+    print(f"{slug}: {len(parsed.articles)} điều, {len(parsed.notes)} chú thích{note}")
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("slug")
+    ap.add_argument("--laws-dir", default="laws", type=Path)
+    args = ap.parse_args()
+    run(args.slug, args.laws_dir)
+
+
+if __name__ == "__main__":
+    main()
