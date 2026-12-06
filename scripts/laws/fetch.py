@@ -35,6 +35,11 @@ async def fetch_source(source: LawSource, out_dir: Path, client: httpx.AsyncClie
     return path
 
 
+async def _drop_cookie(request: httpx.Request) -> None:
+    """Không bao giờ gửi Cookie, kể cả cookie do server đặt hoặc khi theo redirect."""
+    request.headers.pop("Cookie", None)
+
+
 async def _run(
     sources: list[LawSource],
     out_dir: Path,
@@ -43,7 +48,10 @@ async def _run(
 ) -> int:
     status = 0
     async with httpx.AsyncClient(
-        transport=transport, follow_redirects=True, timeout=30, cookies=None
+        transport=transport,
+        follow_redirects=True,
+        timeout=30,
+        event_hooks={"request": [_drop_cookie]},
     ) as client:
         for i, source in enumerate(sources):
             if i:

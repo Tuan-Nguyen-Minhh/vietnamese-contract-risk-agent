@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 
+from src.retrieval.law_numbers import extract_law_number, mentions_law
 from src.retrieval.models import (
     ArticleVersion,
     EffectiveFile,
@@ -11,6 +12,7 @@ from src.retrieval.models import (
     Override,
     ParsedLaw,
 )
+from src.retrieval.store import normalize_law
 
 SAMPLE_SIZE = 10
 
@@ -25,12 +27,8 @@ def _row(*cells: object) -> str:
 
 
 def _matches(amendment: str, ov: Override) -> bool:
-    a = amendment.casefold()
-    for field in (ov.source, ov.reason):
-        f = field.casefold()
-        if f and (a in f or f in a):
-            return True
-    return False
+    number = extract_law_number(amendment)
+    return mentions_law(ov.source, number) or mentions_law(ov.reason, number)
 
 
 def _sample_ids(versions: list[ArticleVersion], seed: int) -> list[str]:
@@ -54,7 +52,7 @@ def render_review_sheet(
     )
     if detected is None:
         lines.append("- CẢNH BÁO: không nhận dạng được số hiệu trong văn bản; phải đối chiếu tay.")
-    elif detected != source.law:
+    elif normalize_law(detected) != normalize_law(source.law):
         lines.append(
             f"- CẢNH BÁO: số hiệu trong văn bản ({detected}) khác sources.yaml ({source.law})."
         )
@@ -123,7 +121,9 @@ def render_review_sheet(
     lines += [
         f"## {len(chosen)} điều chọn ngẫu nhiên (seed {seed})",
         "",
-        "So từng điều với trang nguồn; nguyên văn dưới đây lấy nguyên trạng từ `laws/parsed/`.",
+        "So từng điều với trang nguồn; nguyên văn dưới đây là bản hiệu lực "
+        "dựng từ `laws/parsed/` và `laws/effective/` "
+        "(điều có `versions` thì lấy văn bản của phiên bản mới nhất).",
         "",
     ]
     for art in chosen:

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -15,6 +14,7 @@ from src.retrieval.corpus import (
     load_parsed,
     load_sources,
 )
+from src.retrieval.law_numbers import mentions_law
 from src.retrieval.models import EffectiveFile, LawSource, ParsedLaw, slugify_law
 from src.retrieval.store import normalize_article, normalize_law
 
@@ -89,11 +89,6 @@ def _missing_articles(spec: str, available: set[str]) -> list[str]:
     return missing
 
 
-def _mentions(text: str, number: str) -> bool:
-    """`number` xuất hiện trọn vẹn trong `text` (không dính vào số hiệu dài hơn)."""
-    return re.search(rf"(?<![\w/]){re.escape(number)}(?![\w/])", text) is not None
-
-
 def _check_overrides(source: LawSource, parsed: ParsedLaw, eff: EffectiveFile) -> list[Issue]:
     law = source.law
     out: list[Issue] = []
@@ -124,7 +119,7 @@ def _check_overrides(source: LawSource, parsed: ParsedLaw, eff: EffectiveFile) -
     if not has_floor:
         sources_text = " ".join(normalize_law(ov.source) for ov in eff.overrides)
         for amend in source.known_amendments:
-            if not _mentions(sources_text, normalize_law(amend)):
+            if not mentions_law(sources_text, normalize_law(amend)):
                 out.append(
                     Issue(
                         "amendment_unaccounted",
