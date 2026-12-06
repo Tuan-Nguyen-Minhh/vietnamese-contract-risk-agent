@@ -596,6 +596,7 @@ Kết quả đã kiểm (tra ngày 2026-12-04): Neon free có 1 GB/project, 100 
 - Số chiều vector và số văn bản tối đa mỗi request của `bge-m3` qua `/v1/embeddings` (trang model không ghi).
 - Phiên bản pgvector thật trên database Neon của dự án (kiểm bằng `pg_extension` sau `CREATE EXTENSION`).
 - Độ trễ quét tuần tự nhánh dense trên kho đầy đủ (mục 8.2); dung lượng thật của bảng `law_*`.
+- Bộ nhớ chỉ mục BM25 trên kho thật: kho giả 15.000 đoạn phân bố Zipf qua `syllable_bigram` đo khoảng 150 MB (2026-12-06), vượt mục tiêu 64 MB ở mục 8.3; đo RSS thật ở plan Task 12 Step 5.
 - Điều 15 Luật Sở hữu trí tuệ về văn bản quy phạm pháp luật.
 - Số hiệu và nội dung luật sửa đổi Luật Thương mại (13/11/2026) và luật sửa đổi Bộ luật Lao động (21/11/2026); điều khoản chuyển tiếp về trần 8% (README §4). Khi có, thay override cắt cả văn bản bằng ngoại lệ theo từng điều.
 - Luật Đất đai (sửa đổi) trong chương trình Kỳ họp 2 khóa XVI: theo dõi; khi được thông qua thì thêm override cắt hiệu lực như mục 6.3.

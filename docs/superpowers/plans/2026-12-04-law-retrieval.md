@@ -242,16 +242,16 @@ Ghi chú (2026-12-06): phần `PostgresUsageStore.incr(amount)` và `tests/quota
   - `PgLawRepo(engine: AsyncEngine)`: `dense_search` chạy câu SQL đúng spec §8.2 (lọc ngày rồi `ORDER BY embedding <=> :q LIMIT :limit`). Tham số vector truyền bằng kiểu `pgvector`, không nội suy chuỗi.
   - `MemoryLawRepo(sources, versions, chunks: list[Chunk], tokens: dict[str, list[str]], vectors: dict[str, list[float]], meta: IndexMeta)`: cùng hành vi, dense bằng numpy quét toàn bộ. Dùng cho test của Task 9–11.
 
-- [ ] **Step 1: Viết test thất bại** `test_repo_contract.py`, tham số hóa `memory` và `postgres` (skipif; tạo bảng bằng `alembic upgrade head` trên `TEST_DATABASE_URL`, xóa sau mỗi test), dữ liệu là fixture Task 1 nạp bằng `load_corpus(..., gated_only=True)` (chỉ `01/2026/TEST`) + `FakeEmbeddingClient`:
+- [x] **Step 1: Viết test thất bại** `test_repo_contract.py`, tham số hóa `memory` và `postgres` (skipif; tạo bảng bằng `alembic upgrade head` trên `TEST_DATABASE_URL`, xóa sau mỗi test), dữ liệu là fixture Task 1 nạp bằng `load_corpus(..., gated_only=True)` (chỉ `01/2026/TEST`) + `FakeEmbeddingClient`:
   - `get_version("01/2026/TEST","3", date(2026,3,15))` là `None`; với `date(2025,12,31)` trả phiên bản; `get_version(...,"5", date(2024,6,30))` là `None`.
   - `dense_search` với vector của đúng `embed_text` một đoạn Điều 2 trả đoạn đó đầu tiên; không trả đoạn của Điều 3 khi `on_date=2026-03-15`.
   - `count_valid_chunks(date(2026,3,15))` bằng tổng đoạn trừ đoạn của Điều 3, 4.
   - (postgres) `alembic check` không báo khác biệt sau `upgrade head`.
   - Lọc ngày ở nhánh dense: thêm 60 đoạn giả của Điều 3 (hết hiệu lực) có vector gần truy vấn hơn mọi đoạn khác; `dense_search(q, date(2026,3,15), 50)` không trả đoạn nào của Điều 3 và trả đủ `min(50, count_valid_chunks)` dòng.
-- [ ] **Step 2:** `$env:TEST_DATABASE_URL = "postgresql+asyncpg://..."; uv run pytest tests/retrieval/test_repo_contract.py -v`. Kỳ vọng FAIL. Không có DB: chỉ bản `memory` chạy, ghi rõ SKIP.
-- [ ] **Step 3:** Viết `tables.py`, migration (viết tay khớp `tables.py`), `repo.py`.
-- [ ] **Step 4:** Chạy lại. Kỳ vọng PASS.
-- [ ] **Step 5:** Commit `feat(retrieval): law tables with pgvector and law repo`.
+- [x] **Step 2:** `$env:TEST_DATABASE_URL = "postgresql+asyncpg://..."; uv run pytest tests/retrieval/test_repo_contract.py -v`. Kỳ vọng FAIL. Không có DB: chỉ bản `memory` chạy, ghi rõ SKIP.
+- [x] **Step 3:** Viết `tables.py`, migration (viết tay khớp `tables.py`), `repo.py`.
+- [x] **Step 4:** Chạy lại. Kỳ vọng PASS.
+- [x] **Step 5:** Commit `feat(retrieval): law tables with pgvector and law repo`.
 
 ### Task 8: Đồng bộ YAML vào Postgres
 
@@ -272,7 +272,7 @@ Ghi chú (2026-12-06): phần `PostgresUsageStore.incr(amount)` và `tests/quota
     5. Một transaction: upsert `law_documents` theo `law` và `law_article_versions` theo `version_id`; xóa `law_documents` và phiên bản không còn trong tập văn bản đã qua cổng (văn bản bị bỏ cổng cũng bị xóa; đoạn của chúng xóa theo cascade); insert đoạn mới; xóa đoạn trong `to_delete`; ghi đè `law_index_meta` (`corpus_hash(laws_dir)`, `embedding_model`, `dim`, `tokenizer`, `chunk_count`, `synced_at`).
   - `scripts/laws/sync_db.py [--laws-dir laws] [--tokenizer syllable_bigram] [--dry-run]`: đọc `DATABASE_URL` và `config/llm.yaml`, in `SyncReport` một dòng.
 
-- [ ] **Step 1: Viết test thất bại:**
+- [x] **Step 1: Viết test thất bại:**
   - `plan_sync` thuần: hash có sẵn vào `keep`, hash mới vào `to_embed`, hash cũ không còn vào `to_delete`.
   - (postgres, skipif) Lần đầu `added == chunk_count`, `FakeEmbeddingClient.calls` khác rỗng; chạy lại không đổi gì: `added == 0`, không gọi embed; sửa một khoản trong `parsed/` ở `tmp_path`: `added == 1`, `deleted == 1`; xóa một điều: số đoạn của điều đó vào `deleted`; `dry_run=True`: DB không đổi, không gọi embed.
   - (Review Focus, postgres) `FakeEmbeddingClient` ném `bad_vector` ở lô thứ 2 khi `batch_size=2`: `sync_corpus` ném, số dòng và `law_index_meta` giữ như trước; chạy lại với embedder bình thường thành công.
@@ -282,8 +282,8 @@ Ghi chú (2026-12-06): phần `PostgresUsageStore.incr(amount)` và `tests/quota
   - (postgres) `02/2026/NĐ-TEST` (`number_confirmed: false`) không có dòng nào trong `law_documents`, `law_chunks`; `skipped_laws` có `("02/2026/NĐ-TEST", "number_unconfirmed")`.
   - (Review Focus, postgres) Đồng bộ khi `02/2026/NĐ-TEST` đã qua cổng, rồi đặt lại `reviewed_by: null` và đồng bộ lần nữa: đoạn của nó vào `deleted`, không còn dòng nào của nó trong `law_documents`, `law_article_versions`, `law_chunks`.
   - `dry_run=True` cho `tokens_estimated > 0` và `tokens_embedded == 0`.
-- [ ] **Step 2–4:** FAIL → viết → PASS.
-- [ ] **Step 5:** Commit `feat(laws): incremental sync of law corpus into postgres`.
+- [x] **Step 2–4:** FAIL → viết → PASS.
+- [x] **Step 5:** Commit `feat(laws): incremental sync of law corpus into postgres`.
 
 ### Task 9: `HybridLawStore`
 
@@ -305,7 +305,7 @@ Ghi chú (2026-12-06): phần `PostgresUsageStore.incr(amount)` và `tests/quota
     - `get` theo spec §9.5; `label = f"Điều {article} {short_label}"`; Postgres lỗi kết nối thì ném `AgentError(code="law_store_unavailable", message="Không truy cập được kho luật", retryable=True)`.
   - `test_law_store_contract.py`: hàm `law_store_contract(make_store)` chạy các test hiện có của `InMemoryLawStore` (plan agent Task 8, chuyển sang file này) trên `InMemoryLawStore`, `HybridLawStore(MemoryLawRepo)` và `HybridLawStore(PgLawRepo)` (skipif).
 
-- [ ] **Step 1: Viết test thất bại** (`MemoryLawRepo` + `FakeEmbeddingClient` trừ khi ghi khác):
+- [x] **Step 1: Viết test thất bại** (`MemoryLawRepo` + `FakeEmbeddingClient` trừ khi ghi khác):
   - Bộ hợp đồng chạy trên ba bản cài; mọi test cũ của `InMemoryLawStore` qua.
   - Lọc ngày: `search(..., on_date=2026-03-15, k=10)` không có Điều 3, 4; `on_date=2025-12-31` có thể có; `get("01/2026/TEST","3",2025-12-31)` khác `None`, `2026-01-01` là `None`.
   - `k=10` khi chỉ còn 4 điều hợp lệ: trả 4, không ném.
@@ -316,8 +316,8 @@ Ghi chú (2026-12-06): phần `PostgresUsageStore.incr(amount)` và `tests/quota
   - (Review Focus) `search("!!! 123 ...", ...)` không ném; với embedder lỗi trả `[]`.
   - (Review Focus) Đổi `meta.corpus_hash` và dữ liệu của repo, tăng `clock` thêm 61 giây, chạy 20 `search` đồng thời bằng `asyncio.gather` trong lúc nạp lại: mỗi kết quả chỉ chứa `chunk_id` của toàn bộ bản cũ hoặc toàn bộ bản mới.
   - `meta` rỗng: `status == "empty"`, `search` trả `[]`, `get` trả `None`.
-- [ ] **Step 2–4:** FAIL → viết → PASS.
-- [ ] **Step 5:** Commit `feat(retrieval): hybrid law store with fallback, safety net and hot reload`.
+- [x] **Step 2–4:** FAIL → viết → PASS.
+- [x] **Step 5:** Commit `feat(retrieval): hybrid law store with fallback, safety net and hot reload`.
 
 ### Task 10: Nối vào backend và CLI agent
 
@@ -388,7 +388,7 @@ Task này có bước **người dùng phải làm**. Dừng và hỏi ở các 
   - c. `validate` không còn lỗi nào ngoài `override_incomplete` (ngày chú thích chưa có) và `amendment_unaccounted`; liệt kê các lỗi đó trên phiếu.
   - d. `review_sheet <slug>`. **Dừng, người dùng đối chiếu**: xác nhận số hiệu (`number_confirmed: true`; phiếu hiện `detected_law` để đối chiếu), số điều (`expected_articles`), điền ngày còn thiếu từ nguồn chính thức, duyệt từng override (`reviewed_by`), rồi điền `reviewed_by` của văn bản. Chạy lại `validate` sạch lỗi.
   - e. Lần đầu: `uv run alembic upgrade head` trên Neon. Rồi `uv run python -m scripts.laws.sync_db --dry-run` (ghi `tokens_estimated`), rồi chạy thật. Ghi `SyncReport` vào báo cáo cho người dùng.
-- [ ] **Step 5: Đo kho đầy đủ** khi mọi văn bản đã qua cổng: `SELECT pg_size_pretty(sum(pg_total_relation_size(c.oid))) FROM pg_class c WHERE c.relname LIKE 'law_%'`; số đoạn; RSS và thời gian dựng chỉ mục BM25 khi backend khởi động. Ghi vào spec §16. Bảng `law_*` vượt 300 MB thì báo người dùng trước khi đổi `halfvec` (spec §8.2).
+- [ ] **Step 5: Đo kho đầy đủ** khi mọi văn bản đã qua cổng: `SELECT pg_size_pretty(sum(pg_total_relation_size(c.oid))) FROM pg_class c WHERE c.relname LIKE 'law_%'`; số đoạn; RSS và thời gian dựng chỉ mục BM25 khi backend khởi động. Ghi vào spec §16. Bảng `law_*` vượt 300 MB thì báo người dùng trước khi đổi `halfvec` (spec §8.2). Rủi ro đã thấy (2026-12-06): chỉ mục BM25 đo khoảng 150 MB trên kho giả 15.000 đoạn phân bố Zipf qua `syllable_bigram` (test Task 5 dùng token đều nên dưới 64 MB); nếu RSS thật vượt ngân sách 512 MB thì báo người dùng, phương án: bỏ bigram hiếm, cắt theo tần suất văn bản, intern từ.
 - [ ] **Step 6:** `uv run python -m scripts.laws.draft_queries --per-law 6 --per-law-override 91/2015/QH13=20 --per-law-override 36/2005/QH11=20 --per-law-override 45/2019/QH14=20` (dư để bù câu bị loại). **Dừng, người dùng duyệt từng câu** (`reviewed`/`rejected`, sửa `expected` nếu cần). Thêm tay ít nhất 10 câu `must_not` theo spec §11.1: Bộ luật Lao động với `on_date` từ `2027-03-01`; Luật Thương mại, Luật Bảo vệ quyền lợi người tiêu dùng từ `2027-07-01`; một điều đã bị sửa với `on_date` trước ngày sửa; một văn bản mới với `on_date` trước `effective_from` của nó. Thêm ít nhất 10 câu mà điều mong đợi ở văn bản khác văn bản "hiển nhiên" theo loại hợp đồng. Mục tiêu 120–150 câu `reviewed`; `coverage` không còn cảnh báo.
 - [ ] **Step 7:** `uv sync --group eval` rồi `uv run python -m scripts.eval_retrieval`. Chọn tokenizer theo spec §8.3 (ưu tiên `syllable_bigram` nếu chênh recall@10 dưới 0,02 so với cách tốt nhất); đổi `DEFAULT_TOKENIZER` nếu cần và đồng bộ lại. Chọn `pyvi` hoặc `underthesea` thì phải chuyển gói đó từ nhóm `eval` sang phụ thuộc chính và cập nhật Dockerfile, vì store từ chối chạy BM25 khi thiếu gói. `must_not_violations` khác 0 là lỗi phải sửa trước khi xong. Độ trễ dense p95 trên 50 ms thì báo người dùng (điều kiện thêm HNSW, spec §8.2).
 - [ ] **Step 8:** Thêm bảng recall@5, recall@10, MRR theo chế độ (`bm25`, `dense`, `hybrid`), bảng recall@10 theo văn bản và độ trễ dense vào README. Sửa `CLAUDE.md` mục 2 dòng Kho luật thành "Đã có code, đã nạp đủ 18 văn bản README §4"; mục 10 thêm:
