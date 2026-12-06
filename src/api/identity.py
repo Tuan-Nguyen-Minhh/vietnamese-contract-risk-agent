@@ -31,9 +31,10 @@ def _client_ip(request: Request, settings: Settings) -> str | None:
     if settings.trust_proxy:
         forwarded = request.headers.get("x-forwarded-for")
         if forwarded:
-            first = forwarded.split(",")[0].strip()
-            if first:
-                return first
+            # Một proxy tin cậy nối IP thật vào cuối; phần client tự chèn nằm bên trái.
+            parts = [p.strip() for p in forwarded.split(",") if p.strip()]
+            if parts:
+                return parts[-1]
     return request.client.host if request.client else None
 
 

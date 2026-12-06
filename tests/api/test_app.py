@@ -3,6 +3,7 @@ import logging
 
 import httpx
 import pytest
+from fastapi import Request
 
 from src.api.errors import ApiError
 
@@ -82,6 +83,97 @@ async def test_body_too_large(client: httpx.AsyncClient) -> None:
     r = await client.post("/api/health", headers={"Content-Length": "3000000"}, content=b"x")
     assert r.status_code == 413
     assert r.json()["error"]["code"] == "too_large"
+
+
+async def _chunks(total: int, size: int = 65536):  # type: ignore[no-untyped-def]
+    sent = 0
+    while sent < total:
+        n = min(size, total - sent)
+        sent += n
+        yield b"x" * n
+
+
+async def test_chunked_body_over_cap_rejected_before_handler(
+    app, client: httpx.AsyncClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    finished: list[int] = []
+
+    @app.post("/_t/slurp")
+    async def slurp(request: Request) -> dict[str, int]:
+        data = await request.body()
+        finished.append(len(data))
+        return {"n": len(data)}
+
+    cap = app.state.settings.upload_max_bytes + 65536
+    with caplog.at_level(logging.INFO, logger="api"):
+        r = await client.post("/_t/slurp", content=_chunks(cap + 200_000))
+    assert "content-length" not in r.request.headers
+    assert r.status_code == 413
+    assert r.json() == {"error": {"code": "too_large", "message": "Dữ liệu gửi lên quá lớn"}}
+    assert finished == []
+    lines = [json.loads(x.getMessage()) for x in caplog.records if x.name == "api"]
+    assert lines[-1]["status"] == 413 and lines[-1]["route"] == "/_t/slurp"
+    assert "x" * 50 not in caplog.text
+
+
+async def test_chunked_upload_over_cap_never_reaches_form(
+    app, client: httpx.AsyncClient, headers, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    reached: list[bool] = []
+    orig = Request.form
+
+    async def spy(self, *a, **k):  # type: ignore[no-untyped-def]
+        form = await orig(self, *a, **k)
+        reached.append(True)  # chỉ ghi khi form parse xong, tức handler nhận được body
+        return form
+
+    monkeypatch.setattr(Request, "form", spy)
+    cap = app.state.settings.upload_max_bytes + 65536
+    prefix = (
+        b"--zzz\r\n"
+        b'Content-Disposition: form-data; name="file"; filename="a.pdf"\r\n'
+        b"Content-Type: application/pdf\r\n\r\n"
+    )
+
+    async def body():  # type: ignore[no-untyped-def]
+        yield prefix
+        async for chunk in _chunks(cap + 100_000):
+            yield chunk
+
+    r = await client.post(
+        "/api/sessions",
+        headers={**headers, "Content-Type": "multipart/form-data; boundary=zzz"},
+        content=body(),
+    )
+    assert r.status_code == 413
+    assert r.json()["error"]["code"] == "too_large"
+    assert reached == []
+
+
+async def test_chunked_body_under_cap_ok(app, client: httpx.AsyncClient) -> None:
+    @app.post("/_t/slurp2")
+    async def slurp2(request: Request) -> dict[str, int]:
+        return {"n": len(await request.body())}
+
+    r = await client.post("/_t/slurp2", content=_chunks(300_000))
+    assert r.status_code == 200
+    assert r.json() == {"n": 300_000}
+
+
+async def test_413_keeps_cors_headers(app, client: httpx.AsyncClient) -> None:
+    cap = app.state.settings.upload_max_bytes + 65536
+
+    @app.post("/_t/slurp3")
+    async def slurp3(request: Request) -> dict[str, int]:
+        return {"n": len(await request.body())}
+
+    r = await client.post(
+        "/_t/slurp3",
+        headers={"Origin": "http://localhost:5173"},
+        content=_chunks(cap + 1000),
+    )
+    assert r.status_code == 413
+    assert r.headers["access-control-allow-origin"] == "http://localhost:5173"
 
 
 async def test_validation_error_shape_no_echo(

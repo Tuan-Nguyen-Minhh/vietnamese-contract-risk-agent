@@ -53,13 +53,33 @@ async def test_valid_client_hash_and_not_logged(
     assert cid not in caplog.text
 
 
-async def test_trust_proxy_uses_first_forwarded_ip(settings: Settings, cid: str) -> None:
+async def test_trust_proxy_uses_rightmost_forwarded_ip(settings: Settings, cid: str) -> None:
     s = settings.model_copy(update={"trust_proxy": True})
     expected = hmac.new(b"test-secret", b"1.2.3.4", hashlib.sha256).hexdigest()
     async with _http(_build(s)) as c:
         r = await c.get(
             "/api/_whoami",
-            headers={"X-Client-Id": cid, "X-Forwarded-For": "1.2.3.4, 10.0.0.1"},
+            headers={"X-Client-Id": cid, "X-Forwarded-For": "6.6.6.6, 1.2.3.4"},
+        )
+    assert r.json()["ip_hash"] == expected
+
+
+async def test_trust_proxy_single_forwarded_entry(settings: Settings, cid: str) -> None:
+    s = settings.model_copy(update={"trust_proxy": True})
+    expected = hmac.new(b"test-secret", b"1.2.3.4", hashlib.sha256).hexdigest()
+    async with _http(_build(s)) as c:
+        r = await c.get(
+            "/api/_whoami", headers={"X-Client-Id": cid, "X-Forwarded-For": "1.2.3.4"}
+        )
+    assert r.json()["ip_hash"] == expected
+
+
+async def test_trust_proxy_skips_empty_trailing_entry(settings: Settings, cid: str) -> None:
+    s = settings.model_copy(update={"trust_proxy": True})
+    expected = hmac.new(b"test-secret", b"1.2.3.4", hashlib.sha256).hexdigest()
+    async with _http(_build(s)) as c:
+        r = await c.get(
+            "/api/_whoami", headers={"X-Client-Id": cid, "X-Forwarded-For": "1.2.3.4, "}
         )
     assert r.json()["ip_hash"] == expected
 
