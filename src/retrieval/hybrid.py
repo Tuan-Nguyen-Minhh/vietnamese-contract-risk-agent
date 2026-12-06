@@ -227,8 +227,14 @@ class HybridLawStore:
                 if meta == self._snap.meta:
                     return
                 tokenize = self._tokenizer_for(meta)
-                if tokenize is None and meta is not None and meta.chunk_count > 0:
-                    return  # bộ tách từ của bản mới không dùng được: giữ bản cũ
+                if (
+                    tokenize is None
+                    and meta is not None
+                    and meta.chunk_count > 0
+                    and self._snap.bm25 is not None
+                ):
+                    return  # bản cũ có BM25 mà bản mới không tách từ được: giữ bản cũ
+                # Bản cũ rỗng hoặc chỉ dense: giữ cũng không hơn, nên dựng bản mới chỉ dense.
                 new = await self._build(meta, tokenize)
             except _DB_ERRORS as exc:
                 logger.error("law index reload failed: %s", type(exc).__name__)

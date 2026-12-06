@@ -399,6 +399,32 @@ async def test_tokenizer_failure_on_reload_keeps_old_snapshot() -> None:
     assert store._snap.bm25 is not None  # noqa: SLF001
 
 
+async def test_tokenizer_failure_on_reload_from_empty_installs_dense_only() -> None:
+    repo = SwapRepo(await make_repo(empty=True))
+    clock = Clock()
+    store, _, _ = await make_store(repo, clock=clock)
+    assert store.status == "empty"
+    repo.inner = await _repo_with_tokenizer("khong_co@1")
+    clock.now += 61
+    hits = await store.search("điều giả", ON, k=10)
+    assert hits
+    assert store.status == "ok" and store._snap.bm25 is None  # noqa: SLF001
+    assert await store.get(LAW, "2", ON) is not None
+
+
+async def test_tokenizer_failure_on_reload_replaces_dense_only_snapshot() -> None:
+    repo = SwapRepo(await _repo_with_tokenizer("khong_co@1"))
+    clock = Clock()
+    store, _, _ = await make_store(repo, clock=clock)
+    assert store._snap.bm25 is None  # noqa: SLF001
+    repo.inner = await _repo_with_tokenizer(
+        "khong_co@1", suffix=" MỚI", id_prefix="n-", corpus_hash="h2"
+    )
+    clock.now += 61
+    hits = await store.search("điều giả", ON, k=10)
+    assert hits and all("MỚI" in h.snippet for h in hits)
+
+
 async def test_non_agent_error_is_traced_as_error() -> None:
     repo = SwapRepo(await make_repo())
     store, _, trace = await make_store(repo)
