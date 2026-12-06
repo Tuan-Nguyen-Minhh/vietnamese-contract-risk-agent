@@ -1,0 +1,44 @@
+id: TM-301-PENALTY-CAP
+category: illegal
+group: L1
+title: "Mức phạt vượt trần luật định"
+contract_types: [mua_ban_hang_hoa, dich_vu, thuong_mai]
+topics: [phat_vi_pham]
+severity: critical
+confidence: high
+legal_basis:
+  - {law: "36/2005/QH11", article: "301"}
+basis_kind: mandatory
+effective_from: 2006-01-01
+effective_to: 2027-12-31     # Chương VII bị bãi bỏ từ 01/01/2028 (README §4)
+params:
+  cap: 8
+facts:
+  penalty_rate:
+    kind: percent
+    near: ["phạt"]
+    hint: "mức phạt vi phạm hợp đồng"
+    llm_fallback: true
+condition: "penalty_rate.per == 'total' and penalty_rate.value > params.cap"
+explanation: "Mức phạt {penalty_rate.value}% vượt trần {params.cap}% giá trị phần nghĩa vụ bị vi phạm."
+suggestion: "Giảm mức phạt xuống tối đa {params.cap}% giá trị phần nghĩa vụ bị vi phạm."
+tests:
+  - text: "Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 15% giá trị hợp đồng."
+    topics: [phat_vi_pham]
+    expect: {hit: true, measured: {penalty_rate: "15%"}}
+  - text: "Bên vi phạm chịu phạt mười lăm phần trăm giá trị phần hàng giao chậm."
+    topics: [phat_vi_pham]
+    expect: {hit: true}
+  - text: "Mức phạt là 7,5% giá trị phần nghĩa vụ bị vi phạm."
+    topics: [phat_vi_pham]
+    expect: {hit: false}
+  - text: "Giá đã bao gồm thuế giá trị gia tăng 10%."
+    topics: [thanh_toan]
+    expect: {hit: false}
+  - text: "Bên vi phạm chịu phạt 0,05% mỗi ngày chậm giao."
+    topics: [phat_vi_pham]
+    expect: {hit: false}
+  - text: "Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 15% giá trị hợp đồng."
+    topics: [phat_vi_pham]
+    on_date: 2028-01-01
+    expect: {hit: false}

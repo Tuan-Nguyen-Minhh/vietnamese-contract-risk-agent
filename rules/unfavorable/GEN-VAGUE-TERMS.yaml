@@ -1,0 +1,41 @@
+id: GEN-VAGUE-TERMS
+category: unfavorable
+group: B3
+title: "Ngôn ngữ mơ hồ, không giới hạn"
+contract_types: [all]
+topics: [any]
+severity: low
+confidence: medium
+basis_kind: none
+effective_from: 2000-01-01   # không có căn cứ luật, áp dụng mọi ngày
+facts:
+  term:
+    kind: phrase
+    phrases:
+      - "trong thời gian hợp lý"
+      - "theo quyết định của Bên A"
+      - "các chi phí phát sinh khác"
+condition: "term.matched != None"
+explanation: "Cụm \"{term.matched}\" không có giới hạn cụ thể nên dễ gây tranh chấp khi áp dụng."
+suggestion: "Thay cụm \"{term.matched}\" bằng mốc thời gian, tiêu chí hoặc mức giới hạn cụ thể."
+review:
+  reviewed_by: null   # danh sách cụm từ nháp từ README §2.2; bản chính thức ở Task 11, chờ người dùng duyệt
+tests:
+  - text: "Bên B thanh toán trong thời gian hợp lý kể từ ngày nhận hàng."
+    topics: [thanh_toan]
+    expect: {hit: true}
+  - text: "Bên B thanh toán trong 15 ngày kể từ ngày nhận hàng."
+    topics: [thanh_toan]
+    expect: {hit: false}
+  - text: "Bên A có quyền điều chỉnh giá theo quyết định của Bên A."
+    topics: [thanh_toan]
+    expect: {hit: true}
+  - text: "Bên B chịu các chi phí phát sinh khác liên quan đến việc giao hàng."
+    topics: [giao_hang]
+    expect: {hit: true}
+  - text: "Bên B không phải giao trong thời gian hợp lý mà phải đúng hạn."
+    topics: [giao_hang]
+    expect: {hit: false}
+  - text: "Bên B thanh toán TRONG THỜI GIAN HỢP LÝ kể từ ngày nhận hàng."
+    topics: [thanh_toan]
+    expect: {hit: true}
