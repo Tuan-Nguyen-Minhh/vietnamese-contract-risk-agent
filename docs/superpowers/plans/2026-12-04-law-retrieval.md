@@ -228,7 +228,7 @@ Ghi chú: cấu trúc HTML thật của vbpl.vn (luật, nghị định, văn b�
 **Interfaces:**
 - Consumes: `metadata`, `make_engine` (plan backend Task 4); `Chunk`, `ArticleVersion`, `LawSource` (Task 1, 5).
 - Produces:
-  - Bảng đúng spec §8.4 trên `metadata` chung: `law_documents` (có `doc_type`), `law_article_versions` (duy nhất `(law, article, version_id)`, index `(law, article, effective_from)`), `law_chunks` (`version_id` khóa ngoại `ON DELETE CASCADE`, `content_hash` duy nhất, `tokens ARRAY(Text)`, `embedding Vector(EMBED_DIM)`, `embedding_model`, index `(version_id)`), `law_index_meta` (một dòng, khóa `id = 1`). `EMBED_DIM = 1024` ở `src/retrieval/tables.py`.
+  - Bảng đúng spec §8.4 trên `metadata` chung: `law_documents` (có `doc_type`), `law_article_versions` (`version_id` duy nhất, chuỗi `law:article:effective_from`; duy nhất `(law, article, effective_from)`, index `(law, article, effective_from)`), `law_chunks` (`version_id` khóa ngoại tới `law_article_versions.version_id` `ON DELETE CASCADE`, `content_hash` duy nhất, `tokens ARRAY(Text)`, `embedding Vector(EMBED_DIM)`, `embedding_model`, index `(version_id)`), `law_index_meta` (một dòng, khóa `id = 1`). `EMBED_DIM = 1024` ở `src/retrieval/tables.py`.
   - Migration `0002_law_tables`: `CREATE EXTENSION IF NOT EXISTS vector`, các bảng và index B-tree. Không tạo index trên `embedding` (spec §8.2).
   - `IndexMeta(corpus_hash, embedding_model, dim, tokenizer, chunk_count, synced_at: datetime)`; `DenseHit(chunk_id, version_id, law, article)`; `ChunkRow(chunk_id, version_id, law, article, clause, embed_text, tokens: list[str], effective_from: date, effective_to: date | None)`.
   - `LawRepo` Protocol:
@@ -261,20 +261,22 @@ Ghi chú: cấu trúc HTML thật của vbpl.vn (luật, nghị định, văn b�
 - Consumes: Task 1, 3, 5, 6, 7.
 - Produces:
   - `SyncPlan(to_embed: list[Chunk], keep: list[str], to_delete: list[str])`; `plan_sync(chunks: list[Chunk], existing_hashes: set[str]) -> SyncPlan` (thuần).
-  - `SyncReport(added: int, kept: int, deleted: int, tokens_embedded: int, tokens_estimated: int, synced_laws: list[str], skipped_laws: list[tuple[str, Literal["number_unconfirmed", "not_reviewed"]]], dry_run: bool)`. `tokens_estimated` dùng cùng công thức ước lượng của `OpenAICompatEmbeddingClient`.
+  - `SyncReport(added: int, kept: int, deleted: int, tokens_embedded: int, tokens_estimated: int, synced_laws: list[str], skipped_laws: list[tuple[str, Literal["number_unconfirmed", "not_reviewed"]]], ungated_issues: int, dry_run: bool)`. `tokens_estimated` dùng cùng công thức ước lượng của `OpenAICompatEmbeddingClient`.
   - `async def sync_corpus(engine: AsyncEngine, laws_dir: Path, embedder: EmbeddingClient, tokenizer: str, *, dry_run: bool = False, batch_size: int = 64) -> SyncReport`, theo spec §8.5:
-    1. `validate_corpus`; có lỗi thì ném `SyncAborted(issues)` trước mọi thao tác DB.
+    1. `validate_corpus`; chỉ lỗi có `law` thuộc văn bản đã qua cổng thì ném `SyncAborted(issues)` trước mọi thao tác DB; lỗi của văn bản chưa qua cổng chỉ đếm vào `SyncReport.ungated_issues`, không chặn.
     2. `load_corpus(laws_dir, gated_only=True)` (cổng, spec §6.1), `build_chunks(..., model=embedder.model)`, tách từ bằng `TOKENIZERS[tokenizer]`. Ghi lại văn bản bị bỏ qua và lý do.
     3. Đọc `content_hash` hiện có; `plan_sync` (đoạn của văn bản chưa qua cổng rơi vào `to_delete`). `dry_run` thì trả báo cáo kèm `tokens_estimated`, không embed, không ghi.
     4. Embed `to_embed` theo lô (`purpose="retrieval.index"`), ngoài transaction. Bất kỳ lô nào lỗi thì ném, không ghi gì.
-    5. Một transaction: xóa rồi ghi lại `law_documents`, `law_article_versions`; insert đoạn mới; xóa đoạn trong `to_delete`; ghi đè `law_index_meta` (`corpus_hash(laws_dir)`, `embedding_model`, `dim`, `tokenizer`, `chunk_count`, `synced_at`).
+    5. Một transaction: upsert `law_documents` theo `law` và `law_article_versions` theo `version_id`; xóa chỉ phiên bản không còn trong YAML (đoạn của chúng xóa theo cascade); insert đoạn mới; xóa đoạn trong `to_delete`; ghi đè `law_index_meta` (`corpus_hash(laws_dir)`, `embedding_model`, `dim`, `tokenizer`, `chunk_count`, `synced_at`).
   - `scripts/laws/sync_db.py [--laws-dir laws] [--tokenizer syllable_bigram] [--dry-run]`: đọc `DATABASE_URL` và `config/llm.yaml`, in `SyncReport` một dòng.
 
 - [ ] **Step 1: Viết test thất bại:**
   - `plan_sync` thuần: hash có sẵn vào `keep`, hash mới vào `to_embed`, hash cũ không còn vào `to_delete`.
   - (postgres, skipif) Lần đầu `added == chunk_count`, `FakeEmbeddingClient.calls` khác rỗng; chạy lại không đổi gì: `added == 0`, không gọi embed; sửa một khoản trong `parsed/` ở `tmp_path`: `added == 1`, `deleted == 1`; xóa một điều: số đoạn của điều đó vào `deleted`; `dry_run=True`: DB không đổi, không gọi embed.
   - (Review Focus, postgres) `FakeEmbeddingClient` ném `bad_vector` ở lô thứ 2 khi `batch_size=2`: `sync_corpus` ném, số dòng và `law_index_meta` giữ như trước; chạy lại với embedder bình thường thành công.
-  - Kho có lỗi validate: ném `SyncAborted`, không mở kết nối ghi (dùng engine giả đếm `begin()`).
+  - Kho có lỗi validate của văn bản đã qua cổng: ném `SyncAborted`, không mở kết nối ghi (dùng engine giả đếm `begin()`).
+  - (postgres) Lỗi validate chỉ ở `02/2026/NĐ-TEST` (chưa qua cổng): không ném, `ungated_issues > 0`, văn bản qua cổng vẫn đồng bộ.
+  - (postgres) Sửa một khoản rồi đồng bộ lại: các đoạn giữ nguyên của cùng điều vẫn còn trong `law_chunks` (không bị cascade), chỉ đoạn đổi bị xóa và thêm.
   - (postgres) `02/2026/NĐ-TEST` (`number_confirmed: false`) không có dòng nào trong `law_documents`, `law_chunks`; `skipped_laws` có `("02/2026/NĐ-TEST", "number_unconfirmed")`.
   - (Review Focus, postgres) Đồng bộ khi `02/2026/NĐ-TEST` đã qua cổng, rồi đặt lại `reviewed_by: null` và đồng bộ lần nữa: đoạn của nó vào `deleted`, không còn trong DB.
   - `dry_run=True` cho `tokens_estimated > 0` và `tokens_embedded == 0`.

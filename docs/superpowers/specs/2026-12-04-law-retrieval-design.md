@@ -341,7 +341,7 @@ Bản quyền: văn bản quy phạm pháp luật không thuộc đối tượng
 
 ```sql
 SELECT c.id, c.law, c.article, c.version_id
-FROM law_chunks c JOIN law_article_versions v ON v.id = c.version_id
+FROM law_chunks c JOIN law_article_versions v ON v.version_id = c.version_id
 WHERE v.effective_from <= :on_date
   AND (v.effective_to IS NULL OR :on_date <= v.effective_to)
   AND c.embedding_model = :model
@@ -369,8 +369,8 @@ Thêm bằng một migration Alembic trong `migrations/` của backend (`CREATE 
 | Bảng | Cột chính |
 |---|---|
 | `law_documents` | `law` (khóa), `doc_type`, `name`, `short_label`, `effective_from`, `source_url`, `consolidated` |
-| `law_article_versions` | `id`, `law`, `article`, `version_id`, `title`, `text`, `effective_from`, `effective_to` (null được); duy nhất `(law, article, version_id)` |
-| `law_chunks` | `id`, `version_id` (khóa ngoại, xóa theo), `law`, `article`, `clause`, `embed_text`, `content_hash` (duy nhất), `tokens text[]`, `embedding vector(1024)`, `embedding_model` |
+| `law_article_versions` | `id`, `law`, `article`, `version_id` (chuỗi `law:article:effective_from`, **duy nhất**), `title`, `text`, `effective_from`, `effective_to` (null được); duy nhất `(law, article, effective_from)` |
+| `law_chunks` | `id`, `version_id` (khóa ngoại tới `law_article_versions.version_id`, `ON DELETE CASCADE`), `law`, `article`, `clause`, `embed_text`, `content_hash` (duy nhất), `tokens text[]`, `embedding vector(1024)`, `embedding_model` |
 | `law_index_meta` | Một dòng: `corpus_hash` (SHA-256 của `parsed/` + `effective/`), `embedding_model`, `dim`, `tokenizer`, `chunk_count`, `synced_at` |
 
 - Index B-tree: `law_article_versions (law, article, effective_from)` cho `get`; `law_chunks (version_id)` cho phép nối; `law_chunks (content_hash)` duy nhất cho đồng bộ. Cột `embedding` không có index ANN (mục 8.2).
@@ -379,10 +379,10 @@ Thêm bằng một migration Alembic trong `migrations/` của backend (`CREATE 
 
 ### 8.5. Đồng bộ (`sync_db.py`)
 
-1. Chạy `validate.py`; lỗi thì dừng.
+1. Chạy `validate.py`. Chỉ lỗi có `law` thuộc văn bản đã qua cổng (mục 6.1) làm dừng đồng bộ (`SyncAborted`, trước mọi thao tác DB). Lỗi của văn bản chưa qua cổng chỉ được đếm vào báo cáo (`ungated_issues`), không chặn: văn bản đó vốn không được ghi.
 2. Dựng phiên bản điều luật và đoạn từ YAML **của các văn bản đã qua cổng** (mục 6.1), tính `content_hash` từng đoạn. Văn bản chưa qua cổng coi như không có: đoạn cũ của nó (nếu có) bị xóa ở bước 4.
 3. Đọc các `content_hash` đã có trong DB. Chỉ embed đoạn có hash chưa có (`purpose="retrieval.index"`), theo lô, ngoài transaction.
-4. Một transaction: ghi đè `law_documents` và `law_article_versions`; upsert `law_chunks` theo `content_hash`; xóa đoạn không còn trong YAML; cập nhật `law_index_meta`.
+4. Một transaction: upsert `law_documents` theo `law` và `law_article_versions` theo `version_id`; xóa chỉ những phiên bản không còn trong YAML (đoạn của chúng xóa theo `ON DELETE CASCADE`); insert đoạn mới; xóa đoạn trong `to_delete`; cập nhật `law_index_meta`. Không xóa rồi ghi lại hai bảng đầu: `ON DELETE CASCADE` sẽ xóa luôn các đoạn được giữ (kèm vector đã embed), làm mất tính đồng bộ tăng dần.
 5. In số văn bản đồng bộ và bỏ qua (kèm lý do: chưa xác nhận số hiệu, chưa duyệt), số đoạn thêm, giữ, xóa, số token đã embed. Cờ `--dry-run` chỉ in, kèm số token ước lượng sẽ embed; không gọi embedding, không ghi.
 
 - Người dùng chạy từ máy dev với `DATABASE_URL` trỏ tới Neon. Không chạy khi container khởi động, để đánh thức máy không bao giờ kéo theo việc embed.
