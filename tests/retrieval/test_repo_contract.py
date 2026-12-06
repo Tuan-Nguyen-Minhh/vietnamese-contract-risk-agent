@@ -398,3 +398,16 @@ def test_migration_0002_matches_law_tables() -> None:
     assert any("CREATE EXTENSION IF NOT EXISTS vector" in s for s in rec.executed)
     assert not any("hnsw" in s.lower() or "ivfflat" in s.lower() for s in rec.executed)
     assert t.law_chunks.c.embedding.type.dim == t.EMBED_DIM == 1024  # type: ignore[attr-defined]
+
+
+async def test_get_versions_batch(repo: LawRepo, corpus: Corpus) -> None:
+    keys = [(" 01/2026/test ", "Điều 2."), (LAW, "3"), (LAW, "5a"), (LAW, "nope")]
+    got = await repo.get_versions(keys, ON)
+    assert set(got) == {(LAW, "2"), (LAW, "5a")}  # Điều 3 hết hiệu lực, "nope" không có
+    version, source = got[(LAW, "2")]
+    assert version.article == "2" and source.short_label == "Luật Thử nghiệm"
+    single = await repo.get_version(LAW, "2", ON)
+    assert single is not None and single[0] == version
+    old = await repo.get_versions([(LAW, "3")], date(2025, 12, 31))
+    assert set(old) == {(LAW, "3")}
+    assert await repo.get_versions([], ON) == {}

@@ -26,7 +26,7 @@ from src.retrieval.bm25 import BM25Index
 from src.retrieval.fusion import aggregate_articles, rrf
 from src.retrieval.repo import ChunkRow, IndexMeta, LawRepo
 from src.retrieval.store import PREFER_BONUS, Article, ArticleHit
-from src.retrieval.tokenize import TOKENIZERS, Tokenizer
+from src.retrieval.tokenize import TOKENIZERS, Tokenizer, TokenizerUnavailable
 
 logger = logging.getLogger(__name__)
 
@@ -47,11 +47,12 @@ class _Snapshot(NamedTuple):
     chunk_meta: dict[str, ChunkRow]
     chunk_dates: list[tuple[str, date, date | None]]
     tokenize: Tokenizer
-    corpus_hash: str | None
+    meta: IndexMeta | None
     status: LawStoreStatus
 
 
 _EMPTY = _Snapshot(None, {}, [], TOKENIZERS["syllable_bigram"], None, "empty")
+_Mode = Literal["hybrid", "bm25_only", "empty"]
 
 
 def _unavailable() -> AgentError:
@@ -83,32 +84,47 @@ class HybridLawStore:
         self._snap: _Snapshot = _EMPTY
         self._last_check = clock()
         self._cache: OrderedDict[str, list[float]] = OrderedDict()
+        self._reload_lock = asyncio.Lock()
 
     @property
     def status(self) -> LawStoreStatus:
         return self._snap.status
 
+    def _install(self, snap: _Snapshot) -> None:
+        """Gán bản mới một lần; xóa cache vector cùng lúc (model có thể đã đổi)."""
+        self._snap = snap
+        self._cache.clear()
+
     async def start(self) -> None:
-        try:
-            meta = await self._repo.meta()
-            self._snap = await self._build(meta)
-        except _DB_ERRORS as exc:
-            logger.error("law store start failed: %s", type(exc).__name__)
-            raise _unavailable() from exc
-        self._last_check = self._clock()
-        if self._snap.status == "empty":
+        async with self._reload_lock:
+            try:
+                meta = await self._repo.meta()
+                snap = await self._build(meta)
+            except _DB_ERRORS as exc:
+                logger.error("law store start failed: %s", type(exc).__name__)
+                raise _unavailable() from exc
+            self._install(snap)
+            self._last_check = self._clock()
+        if snap.status == "empty":
             logger.error("law store empty")
 
     async def _build(self, meta: IndexMeta | None) -> _Snapshot:
         """Dựng bản mới ngoài `self._snap`; caller gán một lần."""
         if meta is None or meta.chunk_count == 0:
-            return _EMPTY._replace(corpus_hash=meta.corpus_hash if meta else None)
+            return _EMPTY._replace(meta=meta)
+        tokenize = TOKENIZERS.get(meta.tokenizer)
+        try:
+            if tokenize is None:
+                raise TokenizerUnavailable(meta.tokenizer)
+            tokenize("thử")
+        except TokenizerUnavailable:
+            logger.error("law index tokenizer unavailable: tokenizer=%s", meta.tokenizer)
+            return _EMPTY._replace(meta=meta)
         status: LawStoreStatus = "ok"
-        if (
-            self._embedder is None
-            or meta.embedding_model != self._embedder.model
-            or meta.dim != self._embedder.dim
-        ):
+        if self._embedder is None:
+            status = "bm25_only"
+            logger.error("law store has no embedder: bm25 only")
+        elif meta.embedding_model != self._embedder.model or meta.dim != self._embedder.dim:
             status = "bm25_only"
             logger.error(
                 "law index embedding mismatch: index_model=%s index_dim=%d",
@@ -116,15 +132,13 @@ class HybridLawStore:
                 meta.dim,
             )
         rows = await self._repo.chunk_rows()
-        tokenize = TOKENIZERS[meta.tokenizer]
-        bm25 = BM25Index.build([(r.chunk_id, r.tokens) for r in rows])
-        self._cache.clear()
+        bm25 = await asyncio.to_thread(BM25Index.build, [(r.chunk_id, r.tokens) for r in rows])
         return _Snapshot(
             bm25=bm25,
             chunk_meta={r.chunk_id: r for r in rows},
             chunk_dates=[(r.chunk_id, r.effective_from, r.effective_to) for r in rows],
             tokenize=tokenize,
-            corpus_hash=meta.corpus_hash,
+            meta=meta,
             status=status,
         )
 
@@ -133,15 +147,16 @@ class HybridLawStore:
         if now - self._last_check < RELOAD_CHECK_S:
             return
         self._last_check = now
-        try:
-            meta = await self._repo.meta()
-            if (meta.corpus_hash if meta else None) == self._snap.corpus_hash:
-                return
-            new = await self._build(meta)
-        except _DB_ERRORS as exc:
-            logger.error("law index reload failed: %s", type(exc).__name__)
-            return  # giữ bản cũ; lời gọi DB kế tiếp sẽ báo lỗi nếu DB thật sự hỏng
-        self._snap = new
+        async with self._reload_lock:
+            try:
+                meta = await self._repo.meta()
+                if meta == self._snap.meta:
+                    return
+                new = await self._build(meta)
+            except _DB_ERRORS as exc:
+                logger.error("law index reload failed: %s", type(exc).__name__)
+                return  # giữ bản cũ; lời gọi DB kế tiếp sẽ báo lỗi nếu DB thật sự hỏng
+            self._install(new)
         logger.info("law index reloaded: status=%s", new.status)
 
     async def _query_vector(self, query: str) -> list[float]:
@@ -164,7 +179,8 @@ class HybridLawStore:
         await self._maybe_reload()
         snap = self._snap  # một lần: cả lần tìm kiếm dùng đúng bản này
         q = nfc(query).strip()
-        mode: Literal["hybrid", "bm25_only"] = "bm25_only"
+        mode: _Mode = "empty" if snap.status == "empty" else "bm25_only"
+        error_code: str | None = None
         reason: str | None = None
         dense_ms = 0
         hits: list[ArticleHit] = []
@@ -200,6 +216,9 @@ class HybridLawStore:
             ranked = aggregate_articles(scores, snap.chunk_meta, prefer_laws, self._prefer_bonus)
             hits = await self._to_hits(ranked[:k], snap, on_date)
             return hits
+        except AgentError as exc:
+            error_code = exc.code
+            raise
         finally:
             self._trace.record(
                 "retrieval_search",
@@ -209,6 +228,8 @@ class HybridLawStore:
                 latency_ms=int((time.perf_counter() - started) * 1000),
                 fallback_reason=reason,
                 dense_latency_ms=dense_ms,
+                ok=error_code is None,
+                error_code=error_code,
             )
 
     async def _to_hits(
@@ -218,13 +239,14 @@ class HybridLawStore:
         on_date: date,
     ) -> list[ArticleHit]:
         try:
-            found = await asyncio.gather(
-                *[self._repo.get_version(law, article, on_date) for (law, article), _, _ in ranked]
+            found = await self._repo.get_versions(
+                [key for key, _, _ in ranked], on_date
             )
         except _DB_ERRORS as exc:
             raise _unavailable() from exc
         out: list[ArticleHit] = []
-        for ((law, article), score, cid), got in zip(ranked, found, strict=True):
+        for (law, article), score, cid in ranked:
+            got = found.get((law, article))
             if got is None:
                 continue  # điều vừa bị đổi hoặc xóa giữa lúc nạp lại
             version, source = got

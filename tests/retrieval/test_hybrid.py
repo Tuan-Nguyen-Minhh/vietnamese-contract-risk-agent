@@ -220,6 +220,11 @@ class SwapRepo:
     ) -> tuple[ArticleVersion, LawSource] | None:
         return await self.inner.get_version(law, article, on_date)
 
+    async def get_versions(
+        self, keys: list[tuple[str, str]], on_date: date
+    ) -> dict[tuple[str, str], tuple[ArticleVersion, LawSource]]:
+        return await self.inner.get_versions(keys, on_date)
+
 
 async def test_hot_reload_is_atomic_per_search() -> None:
     repo = SwapRepo(await make_repo())
@@ -281,6 +286,11 @@ class DownRepo:
     ) -> tuple[ArticleVersion, LawSource] | None:
         raise ConnectionError("db down")
 
+    async def get_versions(
+        self, keys: list[tuple[str, str]], on_date: date
+    ) -> dict[tuple[str, str], tuple[ArticleVersion, LawSource]]:
+        raise ConnectionError("db down")
+
 
 async def test_postgres_down_raises_agent_error() -> None:
     store = HybridLawStore(DownRepo(), FakeEmbeddingClient(), MemoryTraceSink(), clock=Clock())
@@ -299,3 +309,77 @@ async def test_postgres_down_raises_agent_error() -> None:
         await store2.search("điều giả", ON, k=5)
 
 
+class SpyRepo(SwapRepo):
+    def __init__(self, inner: MemoryLawRepo) -> None:
+        super().__init__(inner)
+        self.batch_calls = 0
+        self.single_calls = 0
+
+    async def get_versions(
+        self, keys: list[tuple[str, str]], on_date: date
+    ) -> dict[tuple[str, str], tuple[ArticleVersion, LawSource]]:
+        self.batch_calls += 1
+        return await self.inner.get_versions(keys, on_date)
+
+    async def get_version(
+        self, law: str, article: str, on_date: date
+    ) -> tuple[ArticleVersion, LawSource] | None:
+        self.single_calls += 1
+        return await self.inner.get_version(law, article, on_date)
+
+
+async def test_search_uses_one_batched_version_lookup() -> None:
+    repo = SpyRepo(await make_repo())
+    store, _, _ = await make_store(repo)
+    hits = await store.search("điều giả", ON, k=10)
+    assert len(hits) == 4
+    assert repo.batch_calls == 1 and repo.single_calls == 0
+
+
+async def test_reload_on_meta_identity_change_clears_mismatch() -> None:
+    repo = SwapRepo(await make_repo(model="khac"))
+    clock = Clock()
+    store, emb, _ = await make_store(repo, clock=clock)
+    assert store.status == "bm25_only"
+    await store.search("Khoản giả hai", ON, k=5)
+    assert emb.calls == []
+    repo.inner = await make_repo()  # cùng corpus_hash "h1", model khớp
+    clock.now += 61
+    hits = await store.search("Khoản giả hai", ON, k=5)
+    assert store.status == "ok" and hits
+    assert ("retrieval.query", 1) in emb.calls
+
+
+async def test_unknown_tokenizer_is_not_a_crash() -> None:
+    repo = await make_repo()
+    meta = await repo.meta()
+    assert meta is not None
+    repo._meta = meta.model_copy(update={"tokenizer": "khong_co"})  # noqa: SLF001
+    store, _, trace = await make_store(repo)
+    assert store.status == "empty"
+    assert await store.search("điều giả", ON, k=5) == []
+    assert trace.records[-1]["mode"] == "empty"
+
+
+async def test_trace_marks_errors_and_empty_mode() -> None:
+    repo = SwapRepo(await make_repo())
+    store, _, trace = await make_store(repo)
+    await store.search("điều giả", ON, k=5)
+    assert trace.records[-1]["ok"] is True and trace.records[-1]["error_code"] is None
+    repo.inner = DownRepo()  # type: ignore[assignment]
+    with pytest.raises(AgentError):
+        await store.search("điều giả", ON, k=5)
+    rec = trace.records[-1]
+    assert rec["ok"] is False and rec["error_code"] == "law_store_unavailable"
+    assert "query" not in rec
+
+
+async def test_cache_cleared_with_snapshot_swap() -> None:
+    repo = SwapRepo(await make_repo())
+    clock = Clock()
+    store, emb, _ = await make_store(repo, clock=clock)
+    await store.search("Khoản giả hai", ON, k=5)
+    repo.inner = await make_repo(corpus_hash="h2")
+    clock.now += 61
+    await store.search("Khoản giả hai", ON, k=5)
+    assert emb.calls.count(("retrieval.query", 1)) == 2

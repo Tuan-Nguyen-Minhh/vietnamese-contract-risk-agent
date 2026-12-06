@@ -8,7 +8,7 @@ Phiên bản điều trả về từ repo không mang `clauses` (bảng chỉ l�
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Protocol
+from typing import Any, Protocol
 
 import numpy as np
 import sqlalchemy as sa
@@ -60,6 +60,12 @@ class LawRepo(Protocol):
     async def get_version(
         self, law: str, article: str, on_date: date
     ) -> tuple[ArticleVersion, LawSource] | None: ...
+
+    async def get_versions(
+        self, keys: list[tuple[str, str]], on_date: date
+    ) -> dict[tuple[str, str], tuple[ArticleVersion, LawSource]]:
+        """Một lần truy vấn cho nhiều `(law, article)`; khóa trả về đã chuẩn hóa."""
+        ...
 
 
 def _valid_on(on_date: date) -> sa.ColumnElement[bool]:
@@ -168,39 +174,26 @@ class PgLawRepo:
         async with self._engine.connect() as conn:
             return int((await conn.execute(stmt)).scalar_one())
 
-    async def get_version(
-        self, law: str, article: str, on_date: date
-    ) -> tuple[ArticleVersion, LawSource] | None:
+    def _version_cols(self) -> list[sa.ColumnElement[object]]:
         v, d = t.law_article_versions.c, t.law_documents.c
-        stmt = (
-            sa.select(
-                v.law,
-                v.article,
-                v.version_id,
-                v.title,
-                v.text,
-                v.effective_from,
-                v.effective_to,
-                d.doc_type,
-                d.name,
-                d.short_label,
-                d.source_url,
-                d.consolidated,
-                d.effective_from.label("doc_effective_from"),
-            )
-            .select_from(t.law_article_versions.join(t.law_documents, d.law == v.law))
-            .where(
-                v.law == normalize_law(law),
-                v.article == normalize_article(article),
-                _valid_on(on_date),
-            )
-            .order_by(v.effective_from.desc())
-            .limit(1)
-        )
-        async with self._engine.connect() as conn:
-            r = (await conn.execute(stmt)).one_or_none()
-        if r is None:
-            return None
+        return [
+            v.law,
+            v.article,
+            v.version_id,
+            v.title,
+            v.text,
+            v.effective_from,
+            v.effective_to,
+            d.doc_type,
+            d.name,
+            d.short_label,
+            d.source_url,
+            d.consolidated,
+            d.effective_from.label("doc_effective_from"),
+        ]
+
+    @staticmethod
+    def _row_to_pair(r: Any) -> tuple[ArticleVersion, LawSource]:
         version = ArticleVersion(
             law=r.law,
             article=r.article,
@@ -221,6 +214,32 @@ class PgLawRepo:
             effective_from=r.doc_effective_from,
         )
         return version, source
+
+    async def get_version(
+        self, law: str, article: str, on_date: date
+    ) -> tuple[ArticleVersion, LawSource] | None:
+        got = await self.get_versions([(law, article)], on_date)
+        return next(iter(got.values()), None)
+
+    async def get_versions(
+        self, keys: list[tuple[str, str]], on_date: date
+    ) -> dict[tuple[str, str], tuple[ArticleVersion, LawSource]]:
+        pairs = list({(normalize_law(law), normalize_article(art)) for law, art in keys})
+        if not pairs:
+            return {}
+        v, d = t.law_article_versions.c, t.law_documents.c
+        stmt = (
+            sa.select(*self._version_cols())
+            .select_from(t.law_article_versions.join(t.law_documents, d.law == v.law))
+            .where(sa.tuple_(v.law, v.article).in_(pairs), _valid_on(on_date))
+            .order_by(v.law, v.article, v.effective_from.desc())
+        )
+        async with self._engine.connect() as conn:
+            rows = (await conn.execute(stmt)).all()
+        out: dict[tuple[str, str], tuple[ArticleVersion, LawSource]] = {}
+        for r in rows:
+            out.setdefault((r.law, r.article), self._row_to_pair(r))  # hàng đầu = mới nhất
+        return out
 
 
 class MemoryLawRepo:
@@ -323,3 +342,13 @@ class MemoryLawRepo:
             return None
         best = max(cands, key=lambda v: v.effective_from)
         return best.model_copy(update={"clauses": []}), source
+
+    async def get_versions(
+        self, keys: list[tuple[str, str]], on_date: date
+    ) -> dict[tuple[str, str], tuple[ArticleVersion, LawSource]]:
+        out: dict[tuple[str, str], tuple[ArticleVersion, LawSource]] = {}
+        for law, article in {(normalize_law(a), normalize_article(b)) for a, b in keys}:
+            got = await self.get_version(law, article, on_date)
+            if got is not None:
+                out[(law, article)] = got
+        return out
