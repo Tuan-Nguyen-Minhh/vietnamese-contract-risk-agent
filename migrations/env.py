@@ -7,6 +7,7 @@ from alembic import context
 from dotenv import load_dotenv
 from sqlalchemy.engine import Connection
 
+import src.retrieval.tables  # noqa: F401  (đăng ký bảng law_* trên metadata)
 from src.storage.postgres import make_engine, normalize_url
 from src.storage.tables import metadata
 

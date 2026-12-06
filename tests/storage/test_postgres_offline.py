@@ -54,9 +54,10 @@ def test_migration_matches_metadata() -> None:
         recorder = _Recorder(ops, created, indexes)
         mod.op = recorder
         mod.upgrade()
-    expected = {t.name: {c.name for c in t.columns} for t in metadata.tables.values()}
-    assert created == expected
-    assert indexes == {i.name for t in metadata.tables.values() for i in t.indexes}
+    # Bảng `law_*` thuộc migration 0002 (kho luật), không nằm trong 0001.
+    base = [t for t in metadata.tables.values() if not t.name.startswith("law_")]
+    assert created == {t.name: {c.name for c in t.columns} for t in base}
+    assert indexes == {i.name for t in base for i in t.indexes}
 
 
 class _Sink:
