@@ -39,7 +39,7 @@ Số sau tên tài liệu là số mục, ví dụ "Spec Agent §10" là mục 1
 | Frontend | Vite, React 19, TypeScript strict, Tailwind v4, shadcn/ui, TanStack Query, Zustand | Đã chốt |
 | API | FastAPI, uvicorn 1 worker, SSE qua `fetch` stream | Đã chốt |
 | Agent | Python 3.12 asyncio, vòng lặp tự viết, tool khai báo bằng Pydantic | Đã chốt |
-| LLM | Adapter API tương thích OpenAI, định tuyến nhiều provider free | Đã chốt; provider cụ thể chưa |
+| LLM | Adapter API tương thích OpenAI, định tuyến nhiều provider free (Groq, Z.ai, Gemini, OpenRouter, Cohere) | Đã chốt |
 | Retrieval | Cloudflare Workers AI `bge-m3` + pgvector (quét tuần tự chính xác) trên Neon, BM25 trong Python, gộp RRF, lọc theo ngày hiệu lực | Đã chốt |
 | Quy tắc | YAML trong `rules/`, `checklists/`; engine Python thuần, code trích dữ kiện, LLM chỉ ra đoạn khi code không tìm thấy | Đã chốt |
 | Eval | Bộ chạy Python tự viết `src/evals/`, chấm code + LLM giám khảo; Langfuse Cloud xem trace và kết quả | Đã chốt |
@@ -117,7 +117,7 @@ Số sau tên tài liệu là số mục, ví dụ "Spec Agent §10" là mục 1
 | Chuyển provider | 429, 5xx, quá thời gian: thử lại 2 lần có backoff rồi chuyển provider kế tiếp | Đã chốt | Spec Agent §10 |
 | Giới hạn tốc độ | RPM/RPD phía client qua `UsageStore`; backend cài bản Postgres (`llm_usage`) | Đã chốt | Spec Agent §10; Spec BE §9 |
 | Chặn dữ liệu upload | Cờ `trains_on_data` từng provider; `allow_training_providers_for_upload` mặc định `false` | Đã chốt | Spec Agent §10; Spec BE §13 |
-| Danh sách provider và cờ của từng provider | — | Chưa chốt | Spec Agent §19; Spec BE §18 |
+| Danh sách provider và cờ của từng provider | Groq, Z.ai, Gemini, OpenRouter, Cohere trial; chỉ Groq `trains_on_data: false`; `config/llm.example.yaml` | Đã chốt (2026-12-06) | `CLAUDE.md` H1 |
 | Model nội bộ | Để ngỏ qua interface adapter, chưa làm | Chưa chốt | Spec Agent §2, §10 |
 | Test | `FakeLLM` theo kịch bản `purpose`; `httpx.MockTransport` cho adapter | Đã chốt; MockTransport theo plan | Spec Agent §16; Plan Agent |
 

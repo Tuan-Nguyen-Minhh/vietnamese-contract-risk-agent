@@ -1,12 +1,29 @@
-# Example LLM provider configuration.
-# Copy to config/llm.yaml and fill in real values.
-# API keys are read from environment variables (see .env.example).
+# LLM provider configuration (provider list chốt 2026-12-06).
+# Copy to config/llm.yaml. API keys are read from environment variables (see .env.example).
+# Limits below are conservative guesses from third-party listings (tra cứu 2026-12-06);
+# check each provider's console and adjust. Verify with:
+#   uv run python -m scripts.llm.smoke
+#
+# trains_on_data: true whenever the provider's free-tier data policy is unknown or allows
+# training. Such providers never receive content_origin = upload (spec agent §10).
 
 providers:
-  - name: provider_a
-    base_url: "https://api.example-a.com/v1"
-    model: "model-a-free"
-    api_key_env: "PROVIDER_A_API_KEY"
+  - name: groq
+    base_url: "https://api.groq.com/openai/v1"
+    model: "openai/gpt-oss-120b"
+    api_key_env: "GROQ_API_KEY"
+    supports_tools: true
+    supports_json: true
+    rpm: 30
+    rpd: 1000
+    trains_on_data: false
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+
+  - name: zai
+    base_url: "https://api.z.ai/api/paas/v4"
+    model: "glm-4.5-flash"
+    api_key_env: "ZAI_API_KEY"
     supports_tools: true
     supports_json: true
     rpm: 30
@@ -15,40 +32,52 @@ providers:
     price_in_per_mtok: 0.0
     price_out_per_mtok: 0.0
 
-  - name: provider_b
-    base_url: "https://api.example-b.com/v1"
-    model: "model-b-free"
-    api_key_env: "PROVIDER_B_API_KEY"
+  - name: gemini
+    base_url: "https://generativelanguage.googleapis.com/v1beta/openai/"
+    model: "gemini-3-flash-preview"
+    api_key_env: "GEMINI_API_KEY"
     supports_tools: true
     supports_json: true
-    rpm: 20
-    rpd: 500
-    trains_on_data: false
+    rpm: 10
+    rpd: 20
+    trains_on_data: true
     price_in_per_mtok: 0.0
     price_out_per_mtok: 0.0
 
-  - name: provider_c
-    base_url: "https://api.example-c.com/v1"
-    model: "model-c-free"
-    api_key_env: "PROVIDER_C_API_KEY"
-    supports_tools: false
+  - name: openrouter
+    base_url: "https://openrouter.ai/api/v1"
+    model: "nvidia/nemotron-3-ultra-550b-a55b:free"
+    api_key_env: "OPENROUTER_API_KEY"
+    supports_tools: true
     supports_json: true
-    rpm: 10
-    rpd: 100
-    trains_on_data: false
+    rpm: 20
+    rpd: 50
+    trains_on_data: true
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+
+  - name: cohere
+    base_url: "https://api.cohere.ai/compatibility/v1"
+    model: "command-a-03-2025"
+    api_key_env: "COHERE_API_KEY"
+    supports_tools: true
+    supports_json: true
+    rpm: 20
+    rpd: 30   # trial key: 1,000 calls/month total
+    trains_on_data: true
     price_in_per_mtok: 0.0
     price_out_per_mtok: 0.0
 
 # Routing: purpose -> ordered list of provider names.
 # The first available provider (by capability and rate limit) is used.
 routes:
-  b1.metadata: ["provider_a", "provider_b"]
-  b2.plan: ["provider_b", "provider_a"]
-  b3.extract: ["provider_b", "provider_a"]
-  b3.loop: ["provider_b", "provider_a"]
-  b4.loop: ["provider_a", "provider_b"]
-  b5.critique: ["provider_a"]
-  qa.loop: ["provider_b"]
+  b1.metadata: ["gemini", "groq", "zai"]
+  b2.plan: ["groq", "gemini", "zai"]
+  b3.extract: ["groq", "gemini", "zai"]
+  b3.loop: ["groq", "openrouter", "gemini", "zai", "cohere"]
+  b4.loop: ["groq", "openrouter", "gemini", "zai", "cohere"]
+  b5.critique: ["gemini", "cohere", "openrouter", "zai"]
+  qa.loop: ["groq", "openrouter", "zai", "cohere"]
 
 # When true, providers with trains_on_data: true may receive upload content.
 # Default: false. Only backend may set this with user consent.

@@ -108,7 +108,7 @@ Frontend phát triển độc lập với backend nhờ MSW phát lại `fronten
 
 | # | Thành phần | Vị trí | Spec quyết định | Trạng thái |
 |---|---|---|---|---|
-| H1 | LLM client, cấu hình model | `src/llm/` | Agent | Đã chốt; danh sách provider cụ thể chưa |
+| H1 | LLM client, cấu hình model | `src/llm/` | Agent | Đã chốt (provider chốt 2026-12-06) |
 | H2 | Vòng lặp agent | `src/agent/` | Agent | Đã chốt (cách lai) |
 | H3 | Prompt | `src/prompts/` | Agent | Đã chốt |
 | H4 | Tools | `src/tools/` | Agent | Đã chốt; OCR chưa |
@@ -144,7 +144,8 @@ mọi lời gọi LLM/tool ─► tracing, chi phí (H12)          eval (H11) ch
 **H1. LLM client, cấu hình model** (`src/llm/`)
 - Đã chốt: mọi lời gọi LLM đi qua một lớp client duy nhất, để đổi model, đếm token, ghi trace và đặt trần chi phí ở một chỗ.
 - Đã chốt ([spec agent](docs/superpowers/specs/2026-12-03-agent-design.md) mục 10): adapter API tương thích OpenAI; định tuyến provider theo `purpose` từng lời gọi; tự chuyển provider khi 429/5xx; giới hạn RPM/RPD phía client; cờ `trains_on_data` chặn nội dung upload.
-- Chưa chốt: danh sách provider cụ thể và cờ của từng provider; model nội bộ (để ngỏ qua interface adapter).
+- Đã chốt (2026-12-06): 5 provider free trong [`config/llm.example.yaml`](config/llm.example.yaml): Groq (`gpt-oss-120b`, `trains_on_data: false`), Z.ai (`glm-4.5-flash`; `glm-4.7-flash` hay báo quá tải, `glm-5.x` cần nạp tiền), Gemini (`gemini-3-flash-preview`), OpenRouter (`nvidia/nemotron-3-ultra-550b-a55b:free`), Cohere (`command-a-03-2025`, khóa trial, 1.000 lời gọi/tháng); cả 5 qua `scripts.llm.smoke` (chat, tool, JSON) ngày 2026-12-06; bốn bên sau đặt `trains_on_data: true` vì chính sách dữ liệu chưa rõ hoặc cho train. Bỏ NVIDIA (lỗi OTP khi đăng ký), Cerebras, Mistral, GitHub Models (hết hoặc chỉ dùng thử). Giới hạn RPM/RPD trong file là ước lượng thận trọng, kiểm lại trong console từng provider.
+- Chưa chốt: model nội bộ (để ngỏ qua interface adapter); trường `tpm` (Groq free khoảng 8K token/phút, có thể chặn lời gọi gửi cả hợp đồng dài).
 
 **H2. Vòng lặp agent** (`src/agent/`)
 - Đã chốt: tự chạy B1→B5 đến hết, không dừng hỏi người dùng; thiếu thông tin thì đặt giả định. Hỏi tiếp trả lời trong chat; sửa giả định hoặc vai trò tạo phiên bản báo cáo mới.
@@ -315,6 +316,11 @@ uv run python -m src.agent.cli run tests/fixtures/contracts/mua_ban_gia.txt --te
 ```
 
 Chạy với provider thật: bỏ `--fake-llm`, cần `.env` (khóa API) và `config/llm.yaml` (chép từ `config/llm.example.yaml`).
+
+```powershell
+uv run python -m scripts.llm.smoke                    # gọi thử chat, tool, JSON từng provider có khóa
+uv run python -m scripts.llm.smoke --list-models zai  # liệt kê model ID provider trả về
+```
 
 Backend: chưa chốt. Nạp luật: `scripts/laws/` theo spec kho luật mục 7 (lệnh cụ thể ghi khi có code).
 
