@@ -29,6 +29,7 @@ FIXTURE = Path(__file__).parent.parent / "fixtures" / "laws_pipeline"
 GATED = "01/2026/TEST"
 UNGATED = "02/2026/NĐ-TEST"
 TOKENIZER = "syllable_bigram"
+TOKENIZER_ID = "syllable_bigram@1"
 
 
 def _chunk(h: str) -> Chunk:
@@ -96,6 +97,14 @@ async def test_gated_validate_error_aborts_before_any_db_access(laws_dir: Path) 
     assert engine.opened == 0
 
 
+async def test_wrong_embedding_dim_aborts_before_embedding(laws_dir: Path) -> None:
+    engine = CountingEngine()
+    emb = FakeEmbeddingClient(dim=8)
+    with pytest.raises(ValueError, match="1024"):
+        await sync_corpus(engine, laws_dir, emb, TOKENIZER)  # type: ignore[arg-type]
+    assert emb.calls == [] and engine.opened == 0
+
+
 # ---------------------------------------------------------------------------
 # Postgres
 # ---------------------------------------------------------------------------
@@ -161,7 +170,7 @@ async def test_first_sync_then_idempotent(engine: AsyncEngine, laws_dir: Path) -
     assert report.synced_laws == [GATED]
     meta = await _meta_row(engine)
     assert meta.chunk_count == n and meta.embedding_model == emb.model
-    assert meta.tokenizer == TOKENIZER and meta.dim == emb.dim and meta.id == 1
+    assert meta.tokenizer == TOKENIZER_ID and meta.dim == emb.dim and meta.id == 1
 
     report2, emb2 = await _sync(engine, laws_dir)
     assert report2.added == 0 and report2.deleted == 0 and report2.kept == n
@@ -299,19 +308,20 @@ async def test_un_gating_removes_document_versions_and_chunks(
     assert await _count(engine, t.law_chunks) > 0
 
 
-async def test_changing_tokenizer_retokenizes_kept_chunks(
-    engine: AsyncEngine, laws_dir: Path
+@pytest.mark.parametrize("stored", ["pyvi@1", "syllable_bigram@0", "syllable_bigram"])
+async def test_changing_tokenizer_or_version_retokenizes_kept_chunks(
+    engine: AsyncEngine, laws_dir: Path, stored: str
 ) -> None:
     await _sync(engine, laws_dir)
     async with engine.begin() as conn:
         await conn.execute(sa.update(t.law_chunks).values(tokens=["cu"]))
-        await conn.execute(sa.update(t.law_index_meta).values(tokenizer="pyvi"))
+        await conn.execute(sa.update(t.law_index_meta).values(tokenizer=stored))
     report, emb = await _sync(engine, laws_dir)
     assert report.added == 0 and emb.calls == []
     async with engine.connect() as conn:
         rows = (await conn.execute(sa.select(t.law_chunks.c.tokens))).all()
     assert rows and all(r[0] != ["cu"] for r in rows)
-    assert (await _meta_row(engine)).tokenizer == TOKENIZER
+    assert (await _meta_row(engine)).tokenizer == TOKENIZER_ID
 
 
 # ---------------------------------------------------------------------------

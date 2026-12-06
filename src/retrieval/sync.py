@@ -22,7 +22,8 @@ from src.retrieval.chunking import Chunk, build_chunks
 from src.retrieval.corpus import corpus_hash, load_corpus, load_sources
 from src.retrieval.models import ArticleVersion, LawSource
 from src.retrieval.store import normalize_law
-from src.retrieval.tokenize import TOKENIZERS
+from src.retrieval.tables import EMBED_DIM
+from src.retrieval.tokenize import TOKENIZERS, tokenizer_id
 from src.retrieval.validate import Issue, validate_corpus
 
 SkipReason = Literal["number_unconfirmed", "not_reviewed"]
@@ -155,7 +156,9 @@ async def _write(
             ],
         )
 
-    # Xóa văn bản và phiên bản ngoài tập đã qua cổng (kể cả văn bản vừa bị bỏ cổng); cascade.
+    # Xóa văn bản ngoài tập đã qua cổng (kể cả văn bản vừa bị bỏ cổng), rồi xóa tường minh các
+    # phiên bản không còn (không có FK từ phiên bản tới văn bản); đoạn của chúng xóa theo cascade
+    # từ `law_article_versions`.
     gated_laws = [normalize_law(s.law) for s in sources]
     await conn.execute(sa.delete(t.law_documents).where(t.law_documents.c.law.not_in(gated_laws)))
     keep_ids = {v.version_id for v in versions}
@@ -220,6 +223,10 @@ async def sync_corpus(
     dry_run: bool = False,
     batch_size: int = 64,
 ) -> SyncReport:
+    if embedder.dim != EMBED_DIM:
+        raise ValueError(
+            f"embedder.dim={embedder.dim} khác EMBED_DIM={EMBED_DIM} của cột vector; chưa embed gì"
+        )
     all_sources = load_sources(laws_dir)
     blocking, ungated_issues = _split_issues(validate_corpus(laws_dir), all_sources)
     if blocking:
@@ -227,8 +234,10 @@ async def sync_corpus(
 
     skipped = [(s.law, _skip_reason(s)) for s in all_sources if not s.gated]
     sources, versions = load_corpus(laws_dir, gated_only=True)
+    digest = corpus_hash(laws_dir)  # tính cùng lúc đọc kho, trước khi embed (có thể kéo dài)
     chunks = build_chunks(versions, sources, embedder.model)
     tokenize = TOKENIZERS[tokenizer]
+    stored_tokenizer = tokenizer_id(tokenizer)
 
     existing, meta_tokenizer = await _read_hashes(engine)
     plan = plan_sync(chunks, existing)
@@ -258,7 +267,7 @@ async def sync_corpus(
     kept = set(plan.keep)
     retokenize = (
         [c for c in chunks if c.content_hash in kept]
-        if meta_tokenizer is not None and meta_tokenizer != tokenizer
+        if meta_tokenizer is not None and meta_tokenizer != stored_tokenizer
         else []
     )
     tokens = {c.chunk_id: tokenize(c.embed_text) for c in [*plan.to_embed, *retokenize]}
@@ -273,8 +282,8 @@ async def sync_corpus(
             retokenize,
             embedder.model,
             embedder.dim,
-            tokenizer,
-            corpus_hash(laws_dir),
+            stored_tokenizer,
+            digest,
             len(chunks),
         )
     return SyncReport(tokens_embedded=estimated, **base)
