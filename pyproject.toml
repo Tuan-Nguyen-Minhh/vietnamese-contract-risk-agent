@@ -24,6 +24,7 @@ dev = [
     "mypy",
     "types-PyYAML",
 ]
+eval = ["pyvi", "underthesea"]
 
 [tool.uv]
 # Gói gốc là `src` (import `src.agent...`), chạy từ gốc repo; không build wheel.
@@ -34,6 +35,7 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = ["slow: kiểm tra đo thời gian/bộ nhớ trên kho giả lớn"]
 
 [tool.ruff]
 line-length = 100
