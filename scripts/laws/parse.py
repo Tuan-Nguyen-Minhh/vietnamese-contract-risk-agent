@@ -22,6 +22,7 @@ from src.retrieval.amendments import (
 )
 from src.retrieval.corpus import load_effective, load_sources
 from src.retrieval.parse_html import parse_law_html
+from src.retrieval.store import normalize_law
 
 
 def _write_yaml(path: Path, data: Any) -> None:
@@ -44,7 +45,8 @@ def run(slug: str, laws_dir: Path) -> None:
         merged = merge_effective(existing, draft_overrides(parsed.notes))
         _write_yaml(laws_dir / "effective" / f"{slug}.yaml", merged.model_dump())
     detected = parsed.detected_law
-    note = "" if detected in (None, source.law) else f" (CHÚ Ý: văn bản ghi {detected})"
+    same = detected is None or normalize_law(detected) == normalize_law(source.law)
+    note = "" if same else f" (CHÚ Ý: văn bản ghi {detected})"
     print(f"{slug}: {len(parsed.articles)} điều, {len(parsed.notes)} chú thích{note}")
     unmatched = unmatched_footnotes(html)
     if unmatched:

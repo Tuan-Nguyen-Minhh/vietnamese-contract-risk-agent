@@ -83,3 +83,26 @@ def test_run_reports_unmatched_footnotes(
     out = capsys.readouterr().out
     assert "1 chú thích không nhận dạng được" in out
     assert "[4] Khoản 2 Điều 7" in out
+
+
+def _set_source_law(laws_dir: Path, slug: str, law: str) -> None:
+    p = laws_dir / "sources.yaml"
+    items = yaml.safe_load(p.read_text(encoding="utf-8"))
+    next(i for i in items if i["slug"] == slug)["law"] = law
+    p.write_text(yaml.safe_dump(items, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+
+def test_run_warns_when_detected_law_differs(
+    laws_dir: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _set_source_law(laws_dir, "01-2026-test", "99/2026/TEST")
+    run("01-2026-test", laws_dir)
+    assert "CHÚ Ý: văn bản ghi 01/2026/TEST" in capsys.readouterr().out
+
+
+def test_run_no_warning_when_detected_law_differs_only_by_case(
+    laws_dir: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _set_source_law(laws_dir, "01-2026-test", "01/2026/test")
+    run("01-2026-test", laws_dir)
+    assert "CHÚ Ý" not in capsys.readouterr().out
