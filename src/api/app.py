@@ -1,4 +1,8 @@
+import asyncio
+import contextlib
 import time
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -6,10 +10,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from src.api.bodylimit import BodyLimitMiddleware
 from src.api.errors import install_error_handlers
 from src.api.logging import configure_logging, install_request_logging
+from src.api.routes_laws import router as laws_router
 from src.api.routes_runs import router as runs_router
 from src.api.routes_sessions import router as sessions_router
 from src.api.services import Services, build_services
 from src.api.settings import Settings
+from src.jobs.cleanup import cleanup, cleanup_loop
+from src.jobs.orphans import mark_orphans
 from src.quota.minute import MinuteLimiter
 from src.runs.deps import build_deps, make_capacity_fn
 from src.runs.manager import RunManager
@@ -23,7 +30,28 @@ def create_app(settings: Settings, services: Services) -> FastAPI:
         )
     if services.capacity_fn is None:
         services.capacity_fn = make_capacity_fn(services, settings)
-    app = FastAPI(title="Vietnamese contract risk agent")
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        # mark_orphans chạy trước khi nhận request (spec backend mục 8).
+        now = services.clock()
+        await mark_orphans(services.store, now)
+        await cleanup(services.store, now)
+        task = asyncio.get_running_loop().create_task(
+            cleanup_loop(services.store, services.clock)
+        )
+        try:
+            yield
+        finally:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+            if services.run_manager is not None:
+                await services.run_manager.shutdown()
+            if services.engine is not None:
+                await services.engine.dispose()
+
+    app = FastAPI(title="Vietnamese contract risk agent", lifespan=lifespan)
     app.state.settings = settings
     app.state.services = services
     app.state.minute_limiter = MinuteLimiter(
@@ -50,6 +78,7 @@ def create_app(settings: Settings, services: Services) -> FastAPI:
 
     app.include_router(sessions_router)
     app.include_router(runs_router)
+    app.include_router(laws_router)
     return app
 
 

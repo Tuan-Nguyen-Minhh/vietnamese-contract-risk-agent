@@ -9,6 +9,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from sqlalchemy.ext.asyncio import AsyncEngine
+
 from src.api.samples import SampleCatalog
 from src.api.settings import Settings
 from src.domain.types import ContentOrigin
@@ -45,6 +47,7 @@ class Services:
     # Số lời gọi LLM còn lại hôm nay cho các `purpose`; `None` = dùng `LLMClient.capacity` thật.
     capacity_fn: CapacityFn | None = None
     clock: Callable[[], datetime] = field(default=_utcnow)
+    engine: AsyncEngine | None = None  # đóng khi tắt app
 
 
 def load_llm_config_with_fallback(path: Path) -> LLMConfig:
@@ -59,6 +62,7 @@ def build_services(settings: Settings) -> Services:
     """Có `database_url` thì Postgres; không thì bộ nhớ (chạy local không cần DB)."""
     store: Store
     usage: UsageStore
+    engine: AsyncEngine | None = None
     if settings.database_url:
         engine = make_engine(settings.database_url)  # không kết nối cho tới lần dùng đầu
         store = PostgresStore(engine)
@@ -72,4 +76,5 @@ def build_services(settings: Settings) -> Services:
         law_store=InMemoryLawStore.load(settings.laws_path),
         llm_cfg=load_llm_config_with_fallback(settings.llm_config_path),
         samples=SampleCatalog.load(settings.samples_path),
+        engine=engine,
     )
