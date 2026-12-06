@@ -58,6 +58,19 @@ class EmbeddingConfig(BaseModel):
                         f"Provider '{name}' has trains_on_data: true and cannot be in "
                         "embeddings.routes['retrieval.query']"
                     )
+        for purpose in ("retrieval.index", "retrieval.query"):
+            if not self.routes.get(purpose):
+                raise ValueError(f"embeddings.routes must contain '{purpose}'")
+        # Vector index và vector truy vấn phải cùng một model, kể cả khi chuyển provider.
+        head_model = by_name[self.routes["retrieval.index"][0]].model
+        for purpose in ("retrieval.index", "retrieval.query"):
+            for name in self.routes[purpose]:
+                if by_name[name].model != head_model:
+                    raise ValueError(
+                        f"Embedding route '{purpose}' provider '{name}' uses model "
+                        f"'{by_name[name].model}', expected '{head_model}' "
+                        "(head of retrieval.index)"
+                    )
         return self
 
 
@@ -85,12 +98,14 @@ class LLMConfig(BaseModel):
 _ENV_REF = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
-def _substitute_env(value: str) -> str:
+def substitute_env(value: str) -> str:
+    """Thay `${VAR}` bằng biến môi trường; thiếu thì ném ValueError nêu tên biến."""
+
     def repl(m: re.Match[str]) -> str:
         name = m.group(1)
         found = os.environ.get(name)
         if not found:
-            raise ValueError(f"Environment variable {name} is required by embeddings.base_url")
+            raise ValueError(f"Environment variable {name} is required by embeddings base_url")
         return found
 
     return _ENV_REF.sub(repl, value)
@@ -99,14 +114,9 @@ def _substitute_env(value: str) -> str:
 def load_llm_config(path: Path) -> LLMConfig:
     """Load LLM configuration from a YAML file.
 
-    `${VAR}` trong `embeddings.providers[].base_url` được thay bằng biến môi trường;
-    thiếu biến thì ném ValueError nêu tên biến (chỉ khi có khối `embeddings`).
+    `${VAR}` trong `embeddings.providers[].base_url` giữ nguyên; client embedding thay
+    khi khởi tạo (`substitute_env`), nên cấu hình chỉ dùng LLM không cần các biến đó.
     """
     with path.open(encoding="utf-8") as f:
         data: Any = yaml.safe_load(f)
-    emb = data.get("embeddings") if isinstance(data, dict) else None
-    if isinstance(emb, dict):
-        for prov in emb.get("providers", []):
-            if isinstance(prov, dict) and isinstance(prov.get("base_url"), str):
-                prov["base_url"] = _substitute_env(prov["base_url"])
     return LLMConfig.model_validate(data)

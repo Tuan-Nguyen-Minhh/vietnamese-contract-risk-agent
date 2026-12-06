@@ -57,8 +57,7 @@ class ScriptedAdapter:
         )
 
 
-def test_example_config_loads(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "test-account")
+def test_example_config_loads() -> None:
     cfg = load_llm_config(REPO / "config" / "llm.example.yaml")
     names = {p.name for p in cfg.providers}
     assert names == {"groq", "zai", "gemini", "openrouter", "cohere"}

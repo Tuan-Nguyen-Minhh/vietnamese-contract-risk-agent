@@ -15,7 +15,7 @@ import openai
 from openai import AsyncOpenAI
 
 from src.agent.trace import TraceSink
-from src.llm.config import EmbeddingConfig, EmbeddingProviderConfig
+from src.llm.config import EmbeddingConfig, EmbeddingProviderConfig, substitute_env
 from src.llm.ratelimit import UsageStore
 
 EmbeddingFailure = Literal["error", "timeout", "rate_limited", "quota", "bad_vector"]
@@ -45,7 +45,7 @@ def _normalize(vec: list[float]) -> list[float]:
     return [x / norm for x in vec]
 
 
-def _estimate_tokens(texts: list[str]) -> int:
+def estimate_tokens(texts: list[str]) -> int:
     return sum(len(t) for t in texts) // 3 + 1
 
 
@@ -68,39 +68,47 @@ class OpenAICompatEmbeddingClient:
         timeout_s: float = TIMEOUT_S,
     ) -> None:
         self._cfg = cfg
+        # Thay ${VAR} khi khởi tạo: thiếu biến thì ném ValueError nêu tên biến.
+        self._by_name = {
+            p.name: p.model_copy(update={"base_url": substitute_env(p.base_url)})
+            for p in cfg.providers
+        }
         self._usage = usage
         self._trace = trace
         self.dim = dim
         self._http = http_client
         self._clock = clock
         self._timeout_s = timeout_s
-        first = cfg.providers[0]
-        self.model = first.model
+        # Model theo đầu route index (config đã bảo đảm mọi provider trong route cùng model).
+        self.model = self._by_name[cfg.routes["retrieval.index"][0]].model
 
     def _provider_for(self, purpose: str) -> EmbeddingProviderConfig:
-        by_name = {p.name: p for p in self._cfg.providers}
         route = self._cfg.routes.get(purpose)
         if not route:
             raise EmbeddingUnavailable("error")
-        return by_name[route[0]]
+        return self._by_name[route[0]]
 
     async def embed(self, purpose: str, texts: list[str]) -> list[list[float]]:
-        provider = self._provider_for(purpose)
         texts = [unicodedata.normalize("NFC", t) for t in texts]
-        tokens = _estimate_tokens(texts)
+        tokens = estimate_tokens(texts)
         started = time.perf_counter()
         error: EmbeddingFailure | None = None
+        provider: EmbeddingProviderConfig | None = None
         try:
+            provider = self._provider_for(purpose)
             return await self._embed(provider, texts, tokens)
         except EmbeddingUnavailable as exc:
             error = exc.reason
             raise
+        except Exception as exc:
+            error = "error"
+            raise EmbeddingUnavailable("error") from exc
         finally:
             self._trace.record(
                 "embedding_call",
                 purpose=purpose,
-                provider=provider.name,
-                model=provider.model,
+                provider=provider.name if provider else None,
+                model=provider.model if provider else self.model,
                 n_texts=len(texts),
                 tokens_in=tokens,
                 latency_ms=int((time.perf_counter() - started) * 1000),

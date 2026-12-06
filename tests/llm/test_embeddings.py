@@ -61,8 +61,8 @@ def test_trains_on_data_in_query_route_rejected(tmp_path: Path) -> None:
 
 def test_trains_on_data_in_index_route_allowed(tmp_path: Path) -> None:
     emb = {
-        "providers": [_provider(trains_on_data=True)],
-        "routes": {"retrieval.index": ["cf"]},
+        "providers": [_provider(trains_on_data=True), _provider(name="safe")],
+        "routes": {"retrieval.index": ["cf"], "retrieval.query": ["safe"]},
     }
     cfg = load_llm_config(_write_cfg(tmp_path, emb))
     assert cfg.embeddings is not None
@@ -74,25 +74,85 @@ def test_unknown_provider_in_embedding_route(tmp_path: Path) -> None:
         load_llm_config(_write_cfg(tmp_path, emb))
 
 
-def test_env_substitution_in_base_url(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("CF_ACC", "abc123")
-    emb = {
-        "providers": [_provider(base_url="https://x/accounts/${CF_ACC}/ai/v1")],
-        "routes": {"retrieval.query": ["cf"]},
-    }
-    cfg = load_llm_config(_write_cfg(tmp_path, emb))
-    assert cfg.embeddings is not None
-    assert cfg.embeddings.providers[0].base_url == "https://x/accounts/abc123/ai/v1"
-
-
-def test_missing_env_var_names_variable(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_config_with_env_ref_loads_without_var_and_keeps_raw(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.delenv("CF_ACC_MISSING", raising=False)
     emb = {
         "providers": [_provider(base_url="https://x/${CF_ACC_MISSING}/v1")],
-        "routes": {"retrieval.query": ["cf"]},
+        "routes": {"retrieval.index": ["cf"], "retrieval.query": ["cf"]},
     }
+    cfg = load_llm_config(_write_cfg(tmp_path, emb))
+    assert cfg.embeddings is not None
+    assert cfg.embeddings.providers[0].base_url == "https://x/${CF_ACC_MISSING}/v1"
+
+
+def test_client_construction_without_env_var_names_variable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("CF_ACC_MISSING", raising=False)
+    cfg = _cfg(base_url="https://x/${CF_ACC_MISSING}/v1")
     with pytest.raises(ValueError, match="CF_ACC_MISSING"):
-        load_llm_config(_write_cfg(tmp_path, emb))
+        OpenAICompatEmbeddingClient(cfg, InMemoryUsageStore(), MemoryTraceSink())
+
+
+async def test_client_substitutes_env_var_in_base_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CF_ACC", "abc123")
+    urls: list[str] = []
+
+    def handler(r: httpx.Request) -> httpx.Response:
+        urls.append(str(r.url))
+        return _resp([[1.0] + [0.0] * 1023])
+
+    c = _client(
+        httpx.MockTransport(handler), monkeypatch, cfg=_cfg(base_url="https://x/a/${CF_ACC}/v1")
+    )
+    await c.embed("retrieval.query", ["a"])
+    assert urls == ["https://x/a/abc123/v1/embeddings"]
+
+
+def test_routes_must_contain_index_and_query() -> None:
+    with pytest.raises(ValueError, match="retrieval.query"):
+        EmbeddingConfig(
+            providers=[EmbeddingProviderConfig(**_provider())],  # type: ignore[arg-type]
+            routes={"retrieval.index": ["cf"]},
+        )
+    with pytest.raises(ValueError, match="retrieval.index"):
+        EmbeddingConfig(
+            providers=[EmbeddingProviderConfig(**_provider())],  # type: ignore[arg-type]
+            routes={"retrieval.query": ["cf"]},
+        )
+
+
+def test_routes_providers_must_share_index_head_model() -> None:
+    providers = [
+        EmbeddingProviderConfig(**_provider()),  # type: ignore[arg-type]
+        EmbeddingProviderConfig(**_provider(name="other", model="other-model")),  # type: ignore[arg-type]
+    ]
+    with pytest.raises(ValueError, match="other-model"):
+        EmbeddingConfig(
+            providers=providers,
+            routes={"retrieval.index": ["cf"], "retrieval.query": ["cf", "other"]},
+        )
+    with pytest.raises(ValueError, match="other-model"):
+        EmbeddingConfig(
+            providers=providers,
+            routes={"retrieval.index": ["cf", "other"], "retrieval.query": ["cf"]},
+        )
+
+
+async def test_client_model_comes_from_index_route_head(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cfg = EmbeddingConfig(
+        providers=[
+            EmbeddingProviderConfig(**_provider(name="first", model="m1")),  # type: ignore[arg-type]
+            EmbeddingProviderConfig(**_provider(name="second", model="m2")),  # type: ignore[arg-type]
+        ],
+        routes={"retrieval.index": ["second"], "retrieval.query": ["second"]},
+    )
+    c = _client(None, monkeypatch, cfg=cfg)
+    assert c.model == "m2"
 
 
 def test_no_embeddings_block_no_env_needed(tmp_path: Path) -> None:
@@ -294,6 +354,40 @@ async def test_trace_on_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     rec = trace.records[-1]
     assert rec["ok"] is False
     assert rec["error_code"] == "bad_vector"
+
+
+async def test_usage_store_error_is_wrapped_and_traced(monkeypatch: pytest.MonkeyPatch) -> None:
+    class BoomUsage(InMemoryUsageStore):
+        async def get(self, *a: object, **k: object) -> int:  # type: ignore[override]
+            raise RuntimeError("db down")
+
+    trace = MemoryTraceSink()
+    c = _client(None, monkeypatch, trace=trace, usage=BoomUsage())
+    with pytest.raises(EmbeddingUnavailable) as ei:
+        await c.embed("retrieval.query", ["a"])
+    assert ei.value.reason == "error"
+    assert isinstance(ei.value.__cause__, RuntimeError)
+    rec = trace.records[-1]
+    assert rec["kind"] == "embedding_call"
+    assert rec["ok"] is False
+    assert rec["error_code"] == "error"
+
+
+async def test_missing_route_is_error_with_trace(monkeypatch: pytest.MonkeyPatch) -> None:
+    trace = MemoryTraceSink()
+    c = _client(None, monkeypatch, trace=trace)
+    with pytest.raises(EmbeddingUnavailable) as ei:
+        await c.embed("no.such.purpose", ["a"])
+    assert ei.value.reason == "error"
+    rec = trace.records[-1]
+    assert rec["ok"] is False
+    assert rec["error_code"] == "error"
+
+
+def test_estimate_tokens_is_public() -> None:
+    from src.llm.embeddings import estimate_tokens
+
+    assert estimate_tokens(["bí mật"]) == len("bí mật") // 3 + 1
 
 
 # ------------------------------------------------------------------ fake
