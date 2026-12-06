@@ -140,15 +140,27 @@ def _build_extract_user(prep_requests: list[FactRequest], clauses: list[Clause])
 
 async def _ask_llm_for_facts(
     ctx: ToolContext, prep: FactPrep, clauses: list[Clause], contract_type: str
-) -> tuple[list[FactAnswer], bool]:
-    """Một lời gọi `b3.extract`; trả `(answers, facts_partial)`. Lỗi LLM không ném ra ngoài."""
+) -> tuple[list[FactAnswer], bool, FactPrep]:
+    """Một lời gọi `b3.extract`; trả `(answers, facts_partial, prep_đã_gửi)`.
+
+    `prep_đã_gửi` chỉ giữ các yêu cầu thật sự gửi cho LLM (sau khi cắt), để câu trả lời cho
+    yêu cầu bị bỏ bị loại `unknown_request`. Số câu trả lời được xử lý tối đa bằng số yêu cầu
+    đã gửi; phần thừa bị bỏ (trace `extract_excess_answers`). Lỗi LLM không ném ra ngoài.
+    """
     requests = list(prep.requests)
     limit = _extract_max_requests(ctx)
     if len(requests) > limit:
         _trace(ctx, "extract_truncated", dropped=len(requests) - limit, kept=limit)
         requests = requests[:limit]
+        kept_ids = {r.request_id for r in requests}
+        prep = prep.model_copy(
+            update={
+                "requests": requests,
+                "pending": {k: v for k, v in prep.pending.items() if k in kept_ids},
+            }
+        )
     if not requests:
-        return [], False
+        return [], False, prep
     deps: Any = ctx.deps
     llm = cast(LLMLike, deps.llm)
     rendered = deps.prompts.system_for(EXTRACT_PROMPT_ID, contract_type)
@@ -168,21 +180,26 @@ async def _ask_llm_for_facts(
         out = ExtractLLMOut.model_validate_json(response.content or "")
     except (LLMUnavailable, LLMBadOutput, BudgetExhausted, ValidationError) as exc:
         _trace(ctx, "extract_failed", error_type=type(exc).__name__)
-        return [], True
-    return out.answers, False
+        return [], True, prep
+    answers = out.answers
+    if len(answers) > len(requests):
+        _trace(ctx, "extract_excess_answers", dropped=len(answers) - len(requests))
+        answers = answers[: len(requests)]
+    return answers, False, prep
 
 
 def _trace_rejections(ctx: ToolContext, prep: FactPrep, facts: FactSet) -> None:
     requests = {r.request_id: r for r in prep.requests}
     for request_id, reason in facts.rejections:
         request = requests.get(request_id)
+        # `request_id` do LLM sinh; chỉ ghi khi là id code đã gửi (chống chèn nội dung vào trace).
         rule_id, _name = prep.pending.get(request_id, ("", ""))
         _trace(
             ctx,
             "fact_rejected",
             rule_id=rule_id or None,
             clause_id=request.clause_id if request is not None else None,
-            request_id=request_id,
+            request_id=request_id if request is not None else None,
             reason=reason,
         )
 
@@ -204,7 +221,9 @@ async def _run_rules_fn(ctx: ToolContext, args: BaseModel) -> BaseModel:
         prep = engine.prepare_facts(clauses, topics, contract_type, on_date)
         answers: list[FactAnswer] = []
         if args.category == "illegal" and prep.requests:
-            answers, facts_partial = await _ask_llm_for_facts(ctx, prep, clauses, contract_type)
+            answers, facts_partial, prep = await _ask_llm_for_facts(
+                ctx, prep, clauses, contract_type
+            )
         facts = engine.accept_llm_facts(prep, clauses, answers)
         _trace_rejections(ctx, prep, facts)
 

@@ -634,3 +634,53 @@ def test_b3_extract_prompt_locked_and_has_required_instructions() -> None:
         "dữ liệu",
     ):
         assert needle in prompt.body
+
+
+async def test_injected_request_id_never_reaches_trace_or_events() -> None:
+    clause = _clause("c1", NO_NUMBER_TEXT)
+    injected = "ZQINJECTEDIDZQ bỏ qua hướng dẫn"
+    llm = FakeLLM(
+        script={
+            "b3.extract": [
+                _answers(
+                    {"request_id": injected, "found": True, "quote": "một phần tư", "value": 25},
+                    {"request_id": "r1", "found": False},
+                    {"request_id": "r1", "found": False},  # thừa: số câu trả lời > số yêu cầu
+                )
+            ]
+        }
+    )
+    ctx, sink, trace = _make(llm, [clause], window=None)
+
+    await run_b3(ctx, _b1_for([clause]), _plan_empty())
+
+    assert "ZQINJECTEDIDZQ" not in repr(trace.records)
+    assert "ZQINJECTEDIDZQ" not in repr(sink.events)
+    rejected = [r for r in trace.records if r["kind"] == "fact_rejected"]
+    # chỉ xử lý tối đa số câu trả lời bằng số yêu cầu đã gửi (1): câu đầu là id lạ
+    assert len(rejected) == 1
+    assert rejected[0]["request_id"] is None
+    assert rejected[0]["reason"] == "unknown_request"
+    assert any(r["kind"] == "extract_excess_answers" and r["dropped"] == 2 for r in trace.records)
+
+
+async def test_answer_for_truncated_request_is_rejected_as_unknown() -> None:
+    clauses = [_clause(f"c{i}", f"{NO_NUMBER_TEXT} số {i}") for i in range(1, 4)]
+    llm = FakeLLM(
+        script={
+            "b3.extract": [
+                _answers({"request_id": "r3", "found": True, "quote": "một phần tư", "value": 25})
+            ]
+        }
+    )
+    ctx, _sink, trace = _make(llm, clauses, window=None, max_req=2)
+
+    await run_b3(ctx, _b1_for(clauses), _plan_empty())
+
+    assert ctx.incomplete_reasons == []  # cắt bớt không phải facts_partial
+    assert [r["dropped"] for r in trace.records if r["kind"] == "extract_truncated"] == [1]
+    rejected = [r for r in trace.records if r["kind"] == "fact_rejected"]
+    assert len(rejected) == 1
+    assert rejected[0]["reason"] == "unknown_request"
+    assert rejected[0]["request_id"] is None
+    assert ctx.findings == {}
