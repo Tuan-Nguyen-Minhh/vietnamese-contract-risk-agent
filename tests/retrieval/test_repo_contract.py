@@ -51,6 +51,7 @@ class Corpus:
         self.vectors = vectors
         self.meta = meta
         self.tokens = {c.chunk_id: syllable_bigram(c.embed_text) for c in chunks}
+        self.models: dict[str, str] = {}  # chunk_id -> model khác meta (mặc định = meta)
 
     def chunk_of(self, article: str) -> Chunk:
         return next(c for c in self.chunks if c.article == article)
@@ -112,7 +113,7 @@ async def _drop_all(engine: AsyncEngine) -> None:
         await conn.execute(sa.text("DROP TABLE IF EXISTS alembic_version"))
 
 
-async def _load_postgres(engine: AsyncEngine, c: Corpus) -> None:
+async def _load_postgres(engine: AsyncEngine, c: Corpus, with_meta: bool = True) -> None:
     async with engine.begin() as conn:
         for s in c.sources:
             await conn.execute(
@@ -154,11 +155,13 @@ async def _load_postgres(engine: AsyncEngine, c: Corpus) -> None:
                     "content_hash": ch.content_hash,
                     "tokens": c.tokens[ch.chunk_id],
                     "embedding": c.vectors[ch.chunk_id],
-                    "embedding_model": c.meta.embedding_model,
+                    "embedding_model": c.models.get(ch.chunk_id, c.meta.embedding_model),
                 }
                 for ch in c.chunks
             ],
         )
+        if not with_meta:
+            return
         await conn.execute(
             sa.insert(t.law_index_meta).values(
                 id=1,
@@ -172,18 +175,19 @@ async def _load_postgres(engine: AsyncEngine, c: Corpus) -> None:
         )
 
 
-@pytest.fixture(params=["memory", "postgres"])
-async def repo(request: pytest.FixtureRequest, corpus: Corpus) -> AsyncIterator[LawRepo]:
-    if request.param == "memory":
-        yield MemoryLawRepo(
-            corpus.sources,
-            corpus.versions,
-            corpus.chunks,
-            corpus.tokens,
-            corpus.vectors,
-            corpus.meta,
-        )
-        return
+def _memory(c: Corpus, with_meta: bool = True) -> MemoryLawRepo:
+    return MemoryLawRepo(
+        c.sources,
+        c.versions,
+        c.chunks,
+        c.tokens,
+        c.vectors,
+        c.meta if with_meta else None,
+        models=c.models,
+    )
+
+
+async def _pg_repo(c: Corpus, with_meta: bool = True) -> AsyncIterator[LawRepo]:
     url = os.environ.get("TEST_DATABASE_URL")
     if not url:
         pytest.skip("TEST_DATABASE_URL chưa đặt")
@@ -192,11 +196,28 @@ async def repo(request: pytest.FixtureRequest, corpus: Corpus) -> AsyncIterator[
     up = _alembic("upgrade", "head", url=url)
     assert up.returncode == 0, up.stderr
     try:
-        await _load_postgres(engine, corpus)
+        await _load_postgres(engine, c, with_meta)
         yield PgLawRepo(engine)
     finally:
         await _drop_all(engine)
         await engine.dispose()
+
+
+async def _repos(c: Corpus, with_meta: bool = True) -> AsyncIterator[LawRepo]:
+    """Mọi repo của hợp đồng: memory, và postgres nếu có `TEST_DATABASE_URL`."""
+    yield _memory(c, with_meta)
+    if os.environ.get("TEST_DATABASE_URL"):
+        async for r in _pg_repo(c, with_meta):
+            yield r
+
+
+@pytest.fixture(params=["memory", "postgres"])
+async def repo(request: pytest.FixtureRequest, corpus: Corpus) -> AsyncIterator[LawRepo]:
+    if request.param == "memory":
+        yield _memory(corpus)
+        return
+    async for r in _pg_repo(corpus):
+        yield r
 
 
 async def test_get_version_respects_dates(repo: LawRepo) -> None:
@@ -220,6 +241,7 @@ async def test_dense_search_ranks_exact_and_filters_dates(repo: LawRepo, corpus:
     q = corpus.vectors[corpus.chunk_of("2").chunk_id]
     hits = await repo.dense_search(q, ON, 5)
     assert hits and hits[0].article == "2" and hits[0].law == LAW
+    assert hits[0].chunk_id == corpus.chunk_of("2").chunk_id
     assert all(h.article not in {"3", "4"} for h in hits)
     assert all(not h.chunk_id.startswith("fake") for h in hits)
 
@@ -237,6 +259,36 @@ async def test_dense_filter_runs_before_limit(repo: LawRepo, corpus: Corpus) -> 
     assert len(hits) == min(50, valid)
     assert all(h.article != "3" for h in hits)
     assert len({h.chunk_id for h in hits}) == len(hits)
+
+
+async def test_get_version_source_has_slug(repo: LawRepo) -> None:
+    got = await repo.get_version(LAW, "2", ON)
+    assert got is not None and got[1].slug == "01-2026-test"
+
+
+async def test_dense_excludes_other_embedding_model(corpus: Corpus) -> None:
+    other = corpus.chunk_of("2")
+    stale = other.model_copy(update={"chunk_id": "stale0", "content_hash": "hash-stale"})
+    c2 = Corpus(
+        corpus.sources,
+        corpus.versions,
+        [*corpus.chunks, stale],
+        {**corpus.vectors, "stale0": corpus.vectors[other.chunk_id]},
+        corpus.meta,
+    )
+    c2.tokens["stale0"] = ["x"]
+    c2.models = {"stale0": "old-model"}
+    q = corpus.vectors[other.chunk_id]
+    async for r in _repos(c2):
+        hits = await r.dense_search(q, ON, 50)
+        assert "stale0" not in {h.chunk_id for h in hits}
+        assert other.chunk_id in {h.chunk_id for h in hits}
+
+
+async def test_dense_empty_without_meta(corpus: Corpus) -> None:
+    async for r in _repos(corpus, with_meta=False):
+        assert await r.meta() is None
+        assert await r.dense_search(corpus.vectors[corpus.chunk_of("2").chunk_id], ON, 5) == []
 
 
 async def test_meta_and_chunk_rows(repo: LawRepo, corpus: Corpus) -> None:

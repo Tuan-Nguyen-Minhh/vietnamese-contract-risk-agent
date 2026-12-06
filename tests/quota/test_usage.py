@@ -10,6 +10,7 @@ from src.llm.ratelimit import InMemoryUsageStore, UsageStore
 from src.quota.usage import PostgresUsageStore, incr_stmt
 from src.storage.postgres import make_engine
 from src.storage.tables import metadata
+from tests.pg_helpers import create_all
 
 
 @pytest.fixture(params=["memory", "postgres"])
@@ -23,7 +24,7 @@ async def usage(request: pytest.FixtureRequest) -> AsyncIterator[UsageStore]:
     engine = make_engine(url)
     async with engine.begin() as conn:
         await conn.run_sync(metadata.drop_all)
-        await conn.run_sync(metadata.create_all)
+        await create_all(conn)
     try:
         yield PostgresUsageStore(engine)
     finally:
@@ -48,7 +49,7 @@ async def test_postgres_survives_restart() -> None:
     engine = make_engine(url)
     async with engine.begin() as conn:
         await conn.run_sync(metadata.drop_all)
-        await conn.run_sync(metadata.create_all)
+        await create_all(conn)
     try:
         assert await PostgresUsageStore(engine).incr("p", "minute", 60) == 1
         assert await PostgresUsageStore(engine).incr("p", "minute", 60) == 2
@@ -66,7 +67,7 @@ async def test_postgres_incr_amount() -> None:
     engine = make_engine(url)
     async with engine.begin() as conn:
         await conn.run_sync(metadata.drop_all)
-        await conn.run_sync(metadata.create_all)
+        await create_all(conn)
     try:
         store = PostgresUsageStore(engine)
         assert await store.incr("p", "day", 0, amount=5) == 5

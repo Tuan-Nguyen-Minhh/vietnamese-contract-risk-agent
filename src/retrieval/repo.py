@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from src.retrieval import tables as t
 from src.retrieval.chunking import Chunk
-from src.retrieval.models import ArticleVersion, LawSource, _Frozen
+from src.retrieval.models import ArticleVersion, LawSource, _Frozen, slugify_law
 from src.retrieval.store import normalize_article, normalize_law
 
 
@@ -212,7 +212,7 @@ class PgLawRepo:
         )
         source = LawSource(
             law=r.law,
-            slug="",
+            slug=slugify_law(r.law),
             doc_type=r.doc_type,
             name=r.name,
             short_label=r.short_label,
@@ -233,20 +233,29 @@ class MemoryLawRepo:
         chunks: list[Chunk],
         tokens: dict[str, list[str]],
         vectors: dict[str, list[float]],
-        meta: IndexMeta,
+        meta: IndexMeta | None,
+        models: dict[str, str] | None = None,
     ) -> None:
         self._sources = {normalize_law(s.law): s for s in sources}
         self._versions = {v.version_id: v for v in versions}
         self._chunks = list(chunks)
         self._tokens = tokens
         self._meta = meta
+        # Model embed của từng đoạn (mặc định = model của meta); dense chỉ nhận đoạn khớp meta.
+        self._models = models or {}
         mat = np.array([vectors[c.chunk_id] for c in self._chunks], dtype=np.float64)
         norms = np.linalg.norm(mat, axis=1, keepdims=True) if len(mat) else mat
         self._matrix = mat / np.where(norms == 0, 1.0, norms) if len(mat) else mat
 
-    def _valid(self, on_date: date) -> list[int]:
+    def _valid(self, on_date: date, model: str | None = None) -> list[int]:
         out: list[int] = []
         for i, c in enumerate(self._chunks):
+            if (
+                model is not None
+                and self._models.get(c.chunk_id, self._meta.embedding_model if self._meta else "")
+                != model
+            ):
+                continue
             v = self._versions[c.version_id]
             if v.effective_from <= on_date and (
                 v.effective_to is None or on_date <= v.effective_to
@@ -277,7 +286,9 @@ class MemoryLawRepo:
         return rows
 
     async def dense_search(self, q: list[float], on_date: date, limit: int) -> list[DenseHit]:
-        idx = self._valid(on_date)
+        if self._meta is None:
+            return []
+        idx = self._valid(on_date, self._meta.embedding_model)
         if not idx:
             return []
         qv = np.asarray(q, dtype=np.float64)
@@ -302,7 +313,7 @@ class MemoryLawRepo:
         cands = [
             v
             for v in self._versions.values()
-            if v.law == law_n
+            if normalize_law(v.law) == law_n
             and v.article == art_n
             and v.effective_from <= on_date
             and (v.effective_to is None or on_date <= v.effective_to)

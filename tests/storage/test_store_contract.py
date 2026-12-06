@@ -12,6 +12,7 @@ from src.storage.models import EventRow, RunRow, SessionRow, SourceRow
 from src.storage.postgres import PostgresStore, make_engine
 from src.storage.store import Store
 from src.storage.tables import metadata
+from tests.pg_helpers import create_all
 
 NOW = datetime(2026, 12, 6, 12, 0, tzinfo=UTC)
 
@@ -27,7 +28,7 @@ async def store(request: pytest.FixtureRequest) -> AsyncIterator[Store]:
     engine = make_engine(url)
     async with engine.begin() as conn:
         await conn.run_sync(metadata.drop_all)
-        await conn.run_sync(metadata.create_all)
+        await create_all(conn)
     try:
         yield PostgresStore(engine)
     finally:
