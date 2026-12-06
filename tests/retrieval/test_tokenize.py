@@ -7,8 +7,11 @@ import pytest
 
 from src.retrieval.tokenize import (
     DEFAULT_TOKENIZER,
+    TOKENIZER_VERSIONS,
     TOKENIZERS,
     TokenizerUnavailable,
+    resolve_tokenizer,
+    tokenizer_id,
 )
 
 
@@ -46,3 +49,15 @@ def test_missing_package_raises_unavailable(name: str, monkeypatch: pytest.Monke
     monkeypatch.setattr(builtins, "__import__", fake_import)
     with pytest.raises(TokenizerUnavailable):
         TOKENIZERS[name]("Mức phạt")
+
+
+def test_tokenizer_id_and_resolve() -> None:
+    assert set(TOKENIZER_VERSIONS) == set(TOKENIZERS)
+    assert tokenizer_id("syllable_bigram") == "syllable_bigram@1"
+    assert resolve_tokenizer("syllable_bigram@1") is TOKENIZERS["syllable_bigram"]
+
+
+@pytest.mark.parametrize("stored", ["syllable_bigram", "syllable_bigram@0", "khong_co@1", "x@"])
+def test_resolve_rejects_unknown_or_mismatched_version(stored: str) -> None:
+    with pytest.raises(TokenizerUnavailable):
+        resolve_tokenizer(stored)

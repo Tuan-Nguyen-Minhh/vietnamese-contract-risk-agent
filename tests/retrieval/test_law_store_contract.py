@@ -61,7 +61,7 @@ async def _fake_corpus() -> Corpus:
         corpus_hash="contract",
         embedding_model=emb.model,
         dim=emb.dim,
-        tokenizer="syllable_bigram",
+        tokenizer="syllable_bigram@1",
         chunk_count=len(chunks),
         synced_at=datetime(2026, 12, 6, tzinfo=UTC),
     )

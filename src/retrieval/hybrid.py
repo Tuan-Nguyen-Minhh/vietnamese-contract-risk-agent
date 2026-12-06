@@ -24,9 +24,14 @@ from src.guardrails.text import nfc
 from src.llm.embeddings import EmbeddingClient, EmbeddingUnavailable
 from src.retrieval.bm25 import BM25Index
 from src.retrieval.fusion import aggregate_articles, rrf
-from src.retrieval.repo import ChunkRow, IndexMeta, LawRepo
+from src.retrieval.repo import IndexMeta, LawRepo
 from src.retrieval.store import PREFER_BONUS, Article, ArticleHit
-from src.retrieval.tokenize import TOKENIZERS, Tokenizer, TokenizerUnavailable
+from src.retrieval.tokenize import (
+    Tokenizer,
+    TokenizerUnavailable,
+    resolve_tokenizer,
+    syllable_bigram,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -42,17 +47,26 @@ RETRIEVAL_PURPOSE = "retrieval.query"
 _DB_ERRORS = (SQLAlchemyError, OSError)
 
 
+class _ChunkInfo(NamedTuple):
+    """Phần tối thiểu của một đoạn mà tìm kiếm cần; không giữ `tokens` hay `embed_text`."""
+
+    law: str
+    article: str
+    snippet: str
+
+
 class _Snapshot(NamedTuple):
-    bm25: BM25Index | None
-    chunk_meta: dict[str, ChunkRow]
+    bm25: BM25Index | None  # None khi bộ tách từ không dùng được: chỉ chạy dense
+    chunk_meta: dict[str, _ChunkInfo]
     chunk_dates: list[tuple[str, date, date | None]]
     tokenize: Tokenizer
     meta: IndexMeta | None
     status: LawStoreStatus
+    has_data: bool  # có phiên bản điều trong kho: `get` chạy được bất kể BM25 hay dense
 
 
-_EMPTY = _Snapshot(None, {}, [], TOKENIZERS["syllable_bigram"], None, "empty")
-_Mode = Literal["hybrid", "bm25_only", "empty"]
+_EMPTY = _Snapshot(None, {}, [], syllable_bigram, None, "empty", False)
+_Mode = Literal["hybrid", "bm25_only", "dense_only", "empty"]
 
 
 def _unavailable() -> AgentError:
@@ -95,11 +109,19 @@ class HybridLawStore:
         self._snap = snap
         self._cache.clear()
 
+    def _resolve_tokenizer(self, meta: IndexMeta) -> Tokenizer | None:
+        """Bộ tách từ khớp đúng bản đã ghi trong meta; không có thì log (chỉ metadata)."""
+        try:
+            return resolve_tokenizer(meta.tokenizer)
+        except TokenizerUnavailable:
+            logger.error("law index tokenizer unavailable: tokenizer=%s", meta.tokenizer)
+            return None
+
     async def start(self) -> None:
         async with self._reload_lock:
             try:
                 meta = await self._repo.meta()
-                snap = await self._build(meta)
+                snap = await self._build(meta, self._tokenizer_for(meta))
             except _DB_ERRORS as exc:
                 logger.error("law store start failed: %s", type(exc).__name__)
                 raise _unavailable() from exc
@@ -108,38 +130,55 @@ class HybridLawStore:
         if snap.status == "empty":
             logger.error("law store empty")
 
-    async def _build(self, meta: IndexMeta | None) -> _Snapshot:
-        """Dựng bản mới ngoài `self._snap`; caller gán một lần."""
+    def _tokenizer_for(self, meta: IndexMeta | None) -> Tokenizer | None:
         if meta is None or meta.chunk_count == 0:
-            return _EMPTY._replace(meta=meta)
-        tokenize = TOKENIZERS.get(meta.tokenizer)
-        try:
-            if tokenize is None:
-                raise TokenizerUnavailable(meta.tokenizer)
-            tokenize("thử")
-        except TokenizerUnavailable:
-            logger.error("law index tokenizer unavailable: tokenizer=%s", meta.tokenizer)
-            return _EMPTY._replace(meta=meta)
-        status: LawStoreStatus = "ok"
+            return None
+        return self._resolve_tokenizer(meta)
+
+    def _dense_usable(self, meta: IndexMeta) -> bool:
         if self._embedder is None:
-            status = "bm25_only"
-            logger.error("law store has no embedder: bm25 only")
-        elif meta.embedding_model != self._embedder.model or meta.dim != self._embedder.dim:
-            status = "bm25_only"
+            logger.error("law store has no embedder")
+            return False
+        if meta.embedding_model != self._embedder.model or meta.dim != self._embedder.dim:
             logger.error(
                 "law index embedding mismatch: index_model=%s index_dim=%d",
                 meta.embedding_model,
                 meta.dim,
             )
+            return False
+        return True
+
+    async def _build(self, meta: IndexMeta | None, tokenize: Tokenizer | None) -> _Snapshot:
+        """Dựng bản mới ngoài `self._snap`; caller gán một lần.
+
+        `tokenize is None` (với kho có dữ liệu) nghĩa là bộ tách từ không dùng được: không dựng
+        BM25, tìm kiếm chạy dense; `get` vẫn chạy vì kho có dữ liệu.
+        """
+        if meta is None or meta.chunk_count == 0:
+            return _EMPTY._replace(meta=meta)
+        dense_ok = self._dense_usable(meta)
+        status: LawStoreStatus
+        if tokenize is None:
+            status = "ok" if dense_ok else "empty"
+        else:
+            status = "ok" if dense_ok else "bm25_only"
         rows = await self._repo.chunk_rows()
-        bm25 = await asyncio.to_thread(BM25Index.build, [(r.chunk_id, r.tokens) for r in rows])
+        bm25: BM25Index | None = None
+        if tokenize is not None:
+            bm25 = await asyncio.to_thread(BM25Index.build, [(r.chunk_id, r.tokens) for r in rows])
+        chunk_meta = {
+            r.chunk_id: _ChunkInfo(r.law, r.article, _snippet(r.embed_text)) for r in rows
+        }
+        chunk_dates = [(r.chunk_id, r.effective_from, r.effective_to) for r in rows]
+        del rows  # `tokens` của mọi đoạn nặng gấp chục lần phần còn lại; không giữ
         return _Snapshot(
             bm25=bm25,
-            chunk_meta={r.chunk_id: r for r in rows},
-            chunk_dates=[(r.chunk_id, r.effective_from, r.effective_to) for r in rows],
-            tokenize=tokenize,
+            chunk_meta=chunk_meta,
+            chunk_dates=chunk_dates,
+            tokenize=tokenize or syllable_bigram,
             meta=meta,
             status=status,
+            has_data=True,
         )
 
     async def _maybe_reload(self) -> None:
@@ -152,7 +191,10 @@ class HybridLawStore:
                 meta = await self._repo.meta()
                 if meta == self._snap.meta:
                     return
-                new = await self._build(meta)
+                tokenize = self._tokenizer_for(meta)
+                if tokenize is None and meta is not None and meta.chunk_count > 0:
+                    return  # bộ tách từ của bản mới không dùng được: giữ bản cũ
+                new = await self._build(meta, tokenize)
             except _DB_ERRORS as exc:
                 logger.error("law index reload failed: %s", type(exc).__name__)
                 return  # giữ bản cũ; lời gọi DB kế tiếp sẽ báo lỗi nếu DB thật sự hỏng
@@ -182,20 +224,26 @@ class HybridLawStore:
         mode: _Mode = "empty" if snap.status == "empty" else "bm25_only"
         error_code: str | None = None
         reason: str | None = None
+        no_bm25 = snap.has_data and snap.bm25 is None
         dense_ms = 0
         hits: list[ArticleHit] = []
         try:
-            if snap.status == "empty" or snap.bm25 is None or not q or k <= 0:
+            if no_bm25:
+                reason = "tokenizer_unavailable"
+                if snap.status == "ok":
+                    mode = "dense_only"
+            if snap.status == "empty" or not q or k <= 0:
                 return hits
             allowed = {
                 cid
                 for cid, start, end in snap.chunk_dates
                 if start <= on_date and (end is None or on_date <= end)
             }
-            bm25_ids = [
-                cid
-                for cid, _ in snap.bm25.search(snap.tokenize(q), allowed, BRANCH_LIMIT)
-            ]
+            bm25_ids = (
+                [cid for cid, _ in snap.bm25.search(snap.tokenize(q), allowed, BRANCH_LIMIT)]
+                if snap.bm25 is not None
+                else []
+            )
             dense_ids: list[str] = []
             if snap.status == "bm25_only":
                 reason = "model_mismatch" if self._embedder else "no_embedder"
@@ -206,7 +254,7 @@ class HybridLawStore:
                     dense = await self._repo.dense_search(vec, on_date, BRANCH_LIMIT)
                     # Lưới an toàn: bỏ đoạn không thuộc bản chỉ mục này hoặc không hiệu lực.
                     dense_ids = [h.chunk_id for h in dense if h.chunk_id in allowed]
-                    mode = "hybrid"
+                    mode = "dense_only" if no_bm25 else "hybrid"
                 except EmbeddingUnavailable as exc:
                     reason = exc.reason
                 except _DB_ERRORS as exc:
@@ -218,6 +266,9 @@ class HybridLawStore:
             return hits
         except AgentError as exc:
             error_code = exc.code
+            raise
+        except Exception:
+            error_code = "error"
             raise
         finally:
             self._trace.record(
@@ -239,9 +290,7 @@ class HybridLawStore:
         on_date: date,
     ) -> list[ArticleHit]:
         try:
-            found = await self._repo.get_versions(
-                [key for key, _, _ in ranked], on_date
-            )
+            found = await self._repo.get_versions([key for key, _, _ in ranked], on_date)
         except _DB_ERRORS as exc:
             raise _unavailable() from exc
         out: list[ArticleHit] = []
@@ -256,7 +305,7 @@ class HybridLawStore:
                     article=article,
                     label=f"Điều {article} {source.short_label}",
                     title=version.title,
-                    snippet=_snippet(snap.chunk_meta[cid].embed_text),
+                    snippet=snap.chunk_meta[cid].snippet,
                     score=score,
                 )
             )
@@ -264,7 +313,7 @@ class HybridLawStore:
 
     async def get(self, law: str, article: str, on_date: date) -> Article | None:
         await self._maybe_reload()
-        if self._snap.status == "empty":
+        if not self._snap.has_data:
             return None
         try:
             got = await self._repo.get_version(law, article, on_date)

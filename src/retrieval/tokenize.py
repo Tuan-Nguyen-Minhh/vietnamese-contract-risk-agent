@@ -58,3 +58,26 @@ TOKENIZERS: dict[str, Tokenizer] = {
     "pyvi": pyvi_tokenize,
     "underthesea": underthesea_tokenize,
 }
+
+# Tăng số phiên bản khi đổi hành vi của một bộ tách từ: `meta.tokenizer` lưu "tên@phiên bản",
+# nên sync tách lại token của đoạn được giữ và store không dùng token lệch phiên bản.
+TOKENIZER_VERSIONS: dict[str, int] = {
+    "syllable_bigram": 1,
+    "pyvi": 1,
+    "underthesea": 1,
+}
+
+
+def tokenizer_id(name: str) -> str:
+    """Chuỗi ghi vào `law_index_meta.tokenizer`, ví dụ `syllable_bigram@1`."""
+    return f"{name}@{TOKENIZER_VERSIONS[name]}"
+
+
+def resolve_tokenizer(stored: str) -> Tokenizer:
+    """Bộ tách từ khớp đúng `stored` ("tên@phiên bản"); không khớp hoặc thiếu gói thì ném."""
+    name, _, _version = stored.partition("@")
+    tokenize = TOKENIZERS.get(name)
+    if tokenize is None or name not in TOKENIZER_VERSIONS or stored != tokenizer_id(name):
+        raise TokenizerUnavailable(f"không có bộ tách từ {stored}")
+    tokenize("thử")  # thiếu gói thì ném TokenizerUnavailable ngay
+    return tokenize

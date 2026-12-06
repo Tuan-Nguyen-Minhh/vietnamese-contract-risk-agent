@@ -17,7 +17,7 @@ from src.retrieval.corpus import load_corpus
 from src.retrieval.hybrid import HybridLawStore
 from src.retrieval.models import ArticleVersion, LawSource
 from src.retrieval.repo import ChunkRow, DenseHit, IndexMeta, LawRepo, MemoryLawRepo
-from src.retrieval.tokenize import syllable_bigram
+from src.retrieval.tokenize import syllable_bigram, tokenizer_id
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "fixtures" / "laws_pipeline"
@@ -53,7 +53,7 @@ async def make_repo(
             corpus_hash=corpus_hash,
             embedding_model=model or emb.model,
             dim=emb.dim,
-            tokenizer="syllable_bigram",
+            tokenizer=tokenizer_id("syllable_bigram"),
             chunk_count=len(chunks),
             synced_at=datetime(2026, 12, 6, tzinfo=UTC),
         )
@@ -350,15 +350,131 @@ async def test_reload_on_meta_identity_change_clears_mismatch() -> None:
     assert ("retrieval.query", 1) in emb.calls
 
 
-async def test_unknown_tokenizer_is_not_a_crash() -> None:
-    repo = await make_repo()
+async def _repo_with_tokenizer(stored: str, **kw: object) -> MemoryLawRepo:
+    repo = await make_repo(**kw)  # type: ignore[arg-type]
     meta = await repo.meta()
     assert meta is not None
-    repo._meta = meta.model_copy(update={"tokenizer": "khong_co"})  # noqa: SLF001
-    store, _, trace = await make_store(repo)
+    repo._meta = meta.model_copy(update={"tokenizer": stored})  # noqa: SLF001
+    return repo
+
+
+@pytest.mark.parametrize("stored", ["khong_co@1", "syllable_bigram@0", "syllable_bigram"])
+async def test_tokenizer_unavailable_at_start_is_dense_only_and_get_works(
+    stored: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.DEBUG)
+    store, emb, trace = await make_store(await _repo_with_tokenizer(stored))
+    assert store.status == "ok"
+    hits = await store.search(f"{MARKER} điều giả", ON, k=5)
+    assert hits and ("retrieval.query", 1) in emb.calls
+    rec = trace.records[-1]
+    assert rec["mode"] == "dense_only" and rec["fallback_reason"] == "tokenizer_unavailable"
+    assert MARKER not in caplog.text and "tokenizer" in caplog.text
+    art = await store.get(LAW, "2", ON)
+    assert art is not None and art.article == "2"
+
+
+async def test_tokenizer_and_dense_both_unavailable_search_empty_get_works() -> None:
+    store, emb, trace = await make_store(await _repo_with_tokenizer("khong_co@1", model="khac"))
     assert store.status == "empty"
     assert await store.search("điều giả", ON, k=5) == []
+    assert emb.calls == []
     assert trace.records[-1]["mode"] == "empty"
+    assert trace.records[-1]["fallback_reason"] == "tokenizer_unavailable"
+    art = await store.get(LAW, "2", ON)
+    assert art is not None and art.article == "2"
+
+
+async def test_tokenizer_failure_on_reload_keeps_old_snapshot() -> None:
+    repo = SwapRepo(await make_repo())
+    clock = Clock()
+    store, _, _ = await make_store(repo, clock=clock)
+    repo.inner = await _repo_with_tokenizer(
+        "khong_co@1", suffix=" MỚI", id_prefix="n-", corpus_hash="h2"
+    )
+    clock.now += 61
+    hits = await store.search("điều giả", ON, k=10)
+    assert hits and not any("MỚI" in h.snippet for h in hits)
+    assert store.status == "ok"
+    assert store._snap.bm25 is not None  # noqa: SLF001
+
+
+async def test_non_agent_error_is_traced_as_error() -> None:
+    repo = SwapRepo(await make_repo())
+    store, _, trace = await make_store(repo)
+
+    async def boom(*a: object, **k: object) -> None:
+        raise ValueError("boom")
+
+    repo.get_versions = boom  # type: ignore[method-assign,assignment]
+    with pytest.raises(ValueError):
+        await store.search("điều giả", ON, k=5)
+    rec = trace.records[-1]
+    assert rec["ok"] is False and rec["error_code"] == "error"
+
+
+@pytest.mark.slow
+async def test_snapshot_memory_is_slim(monkeypatch: pytest.MonkeyPatch) -> None:
+    import gc
+    import random
+    import tracemalloc
+
+    rng = random.Random(1)
+    vocab = [f"từ{i}" for i in range(2000)]
+    texts = [
+        "Luật Giả Điều 1. Tiêu đề\n" + " ".join(rng.choices(vocab, k=110)) for _ in range(15000)
+    ]
+    meta = IndexMeta(
+        corpus_hash="h",
+        embedding_model="fake-embedding",
+        dim=1024,
+        tokenizer=tokenizer_id("syllable_bigram"),
+        chunk_count=len(texts),
+        synced_at=datetime(2026, 12, 6, tzinfo=UTC),
+    )
+
+    class BigRepo(SwapRepo):
+        async def meta(self) -> IndexMeta | None:
+            return meta
+
+        async def chunk_rows(self) -> list[ChunkRow]:
+            return [
+                ChunkRow(
+                    chunk_id=f"{i:016x}",
+                    version_id=f"L:{i}:2025-01-01",
+                    law="L",
+                    article=str(i),
+                    clause="1",
+                    embed_text=t,
+                    tokens=syllable_bigram(t),
+                    effective_from=date(2025, 1, 1),
+                    effective_to=None,
+                )
+                for i, t in enumerate(texts)
+            ]
+
+    class _NoIndex:
+        """Bỏ chỉ mục BM25 (đã có test bộ nhớ riêng) để đo phần còn lại của snapshot."""
+
+        @staticmethod
+        def build(docs: list[tuple[str, list[str]]]) -> None:
+            return None
+
+    monkeypatch.setattr("src.retrieval.hybrid.BM25Index", _NoIndex)
+    store = HybridLawStore(BigRepo(None), FakeEmbeddingClient(), MemoryTraceSink())  # type: ignore[arg-type]
+    gc.collect()
+    tracemalloc.start()
+    try:
+        base, _ = tracemalloc.get_traced_memory()
+        await store.start()
+        gc.collect()
+        cur, _ = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    used_mb = (cur - base) / 2**20
+    # Giữ cả `ChunkRow.tokens` thì ~266 MB cho 15k đoạn; bản gọn (khóa + snippet + ngày) chỉ
+    # cỡ chục MB. Trần 40 MB: dư cho dao động của allocator, vẫn bắt được việc giữ `tokens`.
+    assert used_mb < 40, f"snapshot {used_mb:.0f} MB"
 
 
 async def test_trace_marks_errors_and_empty_mode() -> None:

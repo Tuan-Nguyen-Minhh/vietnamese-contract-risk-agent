@@ -87,7 +87,7 @@ async def corpus() -> Corpus:
         corpus_hash="h",
         embedding_model=emb.model,
         dim=emb.dim,
-        tokenizer="syllable_bigram",
+        tokenizer="syllable_bigram@1",
         chunk_count=len(chunks),
         synced_at=datetime(2026, 12, 6, tzinfo=UTC),
     )
