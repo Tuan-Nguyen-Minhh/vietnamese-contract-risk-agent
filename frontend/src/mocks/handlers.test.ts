@@ -190,9 +190,9 @@ describe('mock API', () => {
     expect(events[0]?.seq).toBe(afterSeq + 1)
   })
 
-  it('GET /api/health trả { status: "ok" }; GET /api/config trả AppConfig mặc định mock', async () => {
+  it('GET /api/health trả { status: "ok", laws: "fixture" }; GET /api/config trả AppConfig mặc định mock', async () => {
     const health = await fetch(`${BASE}/api/health`)
-    expect(await health.json()).toEqual({ status: 'ok' })
+    expect(await health.json()).toEqual({ status: 'ok', laws: 'fixture' })
 
     const configRes = await fetch(`${BASE}/api/config`, { headers: CLIENT_HEADERS })
     expect(configRes.ok).toBe(true)

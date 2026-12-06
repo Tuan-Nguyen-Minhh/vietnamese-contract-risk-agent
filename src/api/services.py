@@ -2,21 +2,26 @@
 
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from src.agent.trace import TraceSink, _check_fields
 from src.api.samples import SampleCatalog
 from src.api.settings import Settings
 from src.domain.types import ContentOrigin
 from src.llm.config import LLMConfig, load_llm_config
+from src.llm.embeddings import EmbeddingClient, OpenAICompatEmbeddingClient
 from src.llm.ratelimit import InMemoryUsageStore, UsageStore
 from src.quota.usage import PostgresUsageStore
+from src.retrieval.hybrid import HybridLawStore
+from src.retrieval.repo import PgLawRepo
 from src.retrieval.store import InMemoryLawStore, LawStore
 from src.storage.memory import InMemoryStore
 from src.storage.postgres import PostgresStore, make_engine
@@ -58,23 +63,54 @@ def load_llm_config_with_fallback(path: Path) -> LLMConfig:
     return load_llm_config(LLM_EXAMPLE_PATH)
 
 
+class LogTraceSink:
+    """Trace của kho luật dùng chung nhiều lượt chạy: chỉ log metadata, không giữ trong RAM."""
+
+    def __init__(self) -> None:
+        self._log = logging.getLogger("api.law_trace")
+
+    def record(self, kind: str, **fields: Any) -> None:
+        _check_fields(fields)
+        self._log.info(json.dumps({"kind": kind, **fields}, ensure_ascii=False, default=str))
+
+
+def build_embedder(
+    llm_cfg: LLMConfig, usage: UsageStore, trace: TraceSink
+) -> EmbeddingClient | None:
+    """Thiếu cấu hình hoặc biến môi trường thì `None` (kho luật chạy `bm25_only`), không ném."""
+    if llm_cfg.embeddings is None:
+        return None
+    try:
+        return OpenAICompatEmbeddingClient(llm_cfg.embeddings, usage, trace)
+    except (KeyError, ValueError) as exc:
+        logger.error("embedding client unavailable, law store bm25_only: %s", exc)
+        return None
+
+
 def build_services(settings: Settings) -> Services:
     """Có `database_url` thì Postgres; không thì bộ nhớ (chạy local không cần DB)."""
     store: Store
     usage: UsageStore
+    law_store: LawStore
     engine: AsyncEngine | None = None
+    llm_cfg = load_llm_config_with_fallback(settings.llm_config_path)
     if settings.database_url:
         engine = make_engine(settings.database_url)  # không kết nối cho tới lần dùng đầu
         store = PostgresStore(engine)
         usage = PostgresUsageStore(engine)
+        trace = LogTraceSink()
+        law_store = HybridLawStore(
+            PgLawRepo(engine), build_embedder(llm_cfg, usage, trace), trace
+        )
     else:
         store = InMemoryStore()
         usage = InMemoryUsageStore()
+        law_store = InMemoryLawStore.load(settings.laws_path)
     return Services(
         store=store,
         usage=usage,
-        law_store=InMemoryLawStore.load(settings.laws_path),
-        llm_cfg=load_llm_config_with_fallback(settings.llm_config_path),
+        law_store=law_store,
+        llm_cfg=llm_cfg,
         samples=SampleCatalog.load(settings.samples_path),
         engine=engine,
     )

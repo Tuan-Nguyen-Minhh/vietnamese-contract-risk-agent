@@ -3,7 +3,9 @@
 Chạy một lượt `initial` bằng `run_agent`. Mặc định in mọi sự kiện ra **stdout** theo
 định dạng JSONL `{"event", "run_id", "seq", "data"}` (`ensure_ascii=False`), không in
 gì khác. Đọc `.env` bằng python-dotenv. `--fake-llm` nạp kịch bản YAML thành `FakeLLM`;
-`--origin` mặc định `upload` (an toàn hơn). Không bao giờ ghi nội dung hợp đồng vào
+`--origin` mặc định `upload` (an toàn hơn). Kho luật mặc định là bản giả (`--laws`);
+`--law-store postgres` dùng kho luật Postgres qua `DATABASE_URL` như backend.
+Không bao giờ ghi nội dung hợp đồng vào
 `args_summary`/`summary`/`reason`/trace/log (CLAUDE.md §7).
 """
 
@@ -12,6 +14,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import sys
 import time
 import uuid
@@ -22,10 +25,11 @@ from typing import cast, get_args
 
 import yaml
 from dotenv import load_dotenv
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from src.agent.budget import Budget, BudgetConfig
 from src.agent.cancel import CancelToken
-from src.agent.context import AgentConfig, AgentDeps, ContractSource, RunInput
+from src.agent.context import AgentConfig, AgentDeps, AgentError, ContractSource, RunInput
 from src.agent.events import AgentEvent, EventSink, JsonlSink
 from src.agent.runner import run_agent
 from src.agent.trace import JsonlTraceSink, MemoryTraceSink, TraceSink
@@ -36,12 +40,17 @@ from src.llm.adapters.base import ChatAdapter
 from src.llm.adapters.openai_compat import OpenAICompatAdapter
 from src.llm.client import LLMClient, LLMLike
 from src.llm.config import load_llm_config
+from src.llm.embeddings import EmbeddingClient, OpenAICompatEmbeddingClient
 from src.llm.fake import FakeLLM
 from src.llm.types import LLMResponse, Message, ToolCallRequest
 from src.prompts.loader import PromptSet
-from src.retrieval.store import InMemoryLawStore
+from src.quota.usage import PostgresUsageStore
+from src.retrieval.hybrid import HybridLawStore
+from src.retrieval.repo import PgLawRepo
+from src.retrieval.store import InMemoryLawStore, LawStore
 from src.rules_engine.checklists import StubChecklists
 from src.rules_engine.engine import StubRulesEngine
+from src.storage.postgres import make_engine
 
 #: `RoleCode` — một nguồn duy nhất (CLAUDE.md §6).
 ROLE_CODES: tuple[str, ...] = get_args(RoleCode)
@@ -53,6 +62,7 @@ DEFAULT_LAWS = "tests/fixtures/laws/fake_laws.yaml"
 DEFAULT_RULES = "tests/fixtures/rules/fake_rules.yaml"
 DEFAULT_CHECKLISTS = "tests/fixtures/checklists/fake_checklists.yaml"
 DEFAULT_LLM_CONFIG = "config/llm.yaml"
+FALLBACK_LLM_CONFIG = "config/llm.example.yaml"
 
 # ---------------------------------------------------------------------------
 # Event sinks
@@ -188,6 +198,25 @@ def _build_llm_client(config_path: Path, trace: TraceSink) -> LLMClient:
     return LLMClient(cfg=cfg, adapters=adapters, budget=budget, trace=trace)
 
 
+def _build_postgres_law_store(
+    database_url: str, config_path: Path, trace: TraceSink
+) -> tuple[HybridLawStore, AsyncEngine]:
+    """Kho luật Postgres như backend (plan kho luật Task 10): cùng engine cho repo và
+    đếm quota embedding; thiếu khối `embeddings` hoặc biến môi trường của nó thì
+    embedder là `None` (chỉ BM25), không dừng CLI. Chưa gọi mạng ở đây."""
+    cfg = load_llm_config(config_path if config_path.exists() else Path(FALLBACK_LLM_CONFIG))
+    engine = make_engine(database_url)
+    embedder: EmbeddingClient | None = None
+    if cfg.embeddings is not None:
+        try:
+            embedder = OpenAICompatEmbeddingClient(
+                cfg.embeddings, PostgresUsageStore(engine), trace
+            )
+        except (KeyError, ValueError):
+            embedder = None
+    return HybridLawStore(PgLawRepo(engine), embedder, trace), engine
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -247,6 +276,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
     run.add_argument("--llm-config", default=DEFAULT_LLM_CONFIG, help="File cấu hình LLM YAML.")
     run.add_argument("--fake-llm", default=None, help="Kịch bản FakeLLM YAML.")
     run.add_argument("--laws", default=DEFAULT_LAWS, help="Kho luật YAML (InMemoryLawStore).")
+    run.add_argument(
+        "--law-store",
+        default="fixture",
+        choices=["fixture", "postgres"],
+        help="Kho luật: `fixture` dùng `--laws`; `postgres` dùng DATABASE_URL như backend.",
+    )
     run.add_argument("--rules", default=DEFAULT_RULES, help="Quy tắc YAML (StubRulesEngine).")
     run.add_argument(
         "--checklists", default=DEFAULT_CHECKLISTS, help="Checklist YAML (StubChecklists)."
@@ -257,6 +292,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 
 async def _run(args: argparse.Namespace) -> int:
+    # Kiểm kho luật trước khi đọc hợp đồng: thiếu `DATABASE_URL` thì dừng ngay, không
+    # in sự kiện nào ra stdout (stdout là JSONL của lượt chạy).
+    database_url = os.environ.get("DATABASE_URL", "")
+    if args.law_store == "postgres" and not database_url:
+        print("Thiếu DATABASE_URL (đặt trong .env)", file=sys.stderr)
+        return 2
+
     contract_path = str(args.path)
     if bool(args.text_file):
         contract = ContractSource(text=nfc(_read_text_file(Path(contract_path))))
@@ -290,9 +332,18 @@ async def _run(args: argparse.Namespace) -> int:
     else:
         llm = _build_llm_client(Path(str(args.llm_config)), trace)
 
+    law_store: LawStore
+    engine: AsyncEngine | None = None
+    if args.law_store == "postgres":
+        law_store, engine = _build_postgres_law_store(
+            database_url, Path(str(args.llm_config)), trace
+        )
+    else:
+        law_store = InMemoryLawStore.load(Path(str(args.laws)))
+
     deps = AgentDeps(
         llm=llm,
-        law_store=InMemoryLawStore.load(Path(str(args.laws))),
+        law_store=law_store,
         rules_engine=StubRulesEngine.load(Path(str(args.rules))),
         checklists=StubChecklists.load(Path(str(args.checklists))),
         trace=trace,
@@ -309,8 +360,20 @@ async def _run(args: argparse.Namespace) -> int:
         _clear_file(out_path)
         sinks.append(JsonlSink(out_path))
 
-    result = await run_agent(inp, _MultiSink(sinks), deps)
-    return 1 if result.status == "error" else 0
+    try:
+        start = getattr(law_store, "start", None)
+        if start is not None:
+            await start()
+        result = await run_agent(inp, _MultiSink(sinks), deps)
+        return 1 if result.status == "error" else 0
+    except AgentError:
+        # Chỉ `HybridLawStore.start()` ném lỗi này (kho Postgres không đọc được);
+        # thông báo chung, không kèm nội dung hợp đồng.
+        print("Không truy cập được kho luật", file=sys.stderr)
+        return 1
+    finally:
+        if engine is not None:
+            await engine.dispose()
 
 
 def main(argv: list[str] | None = None) -> int:

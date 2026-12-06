@@ -334,12 +334,12 @@ Ghi chú (2026-12-06): phần `PostgresUsageStore.incr(amount)` và `tests/quota
   - `python -m src.agent.cli run ... --law-store postgres` dùng `DATABASE_URL` và cấu hình embedding như backend; mặc định giữ `--laws <fixture>`.
   - `Dockerfile`: bỏ copy `tests/fixtures/laws/`; không copy `laws/`.
 
-- [ ] **Step 1: Viết test thất bại:**
+- [x] **Step 1: Viết test thất bại:**
   - `build_services` với `database_url=None` dựng `InMemoryLawStore`; với `database_url` giả và engine giả dựng `HybridLawStore`.
   - `/api/health` với `InMemoryLawStore` trả `laws == "fixture"`; với `HybridLawStore` trên `MemoryLawRepo` rỗng trả `"empty"`.
   - (postgres, skipif) Sau `sync_corpus` fixture rồi `cleanup(store, now + 30 ngày)`: số dòng mọi bảng `law_*` không đổi.
-- [ ] **Step 2–4:** FAIL → viết → PASS.
-- [ ] **Step 5:** Commit `feat(api): wire hybrid law store into services and health`.
+- [x] **Step 2–4:** FAIL → viết → PASS.
+- [x] **Step 5:** Commit `feat(api): wire hybrid law store into services and health`.
 
 ### Task 11: Bộ đo retrieval
 
@@ -359,15 +359,15 @@ Ghi chú (2026-12-06): phần `PostgresUsageStore.incr(amount)` và `tests/quota
   - `scripts/eval_retrieval.py [--queries evals/retrieval/queries.yaml]`: dựng store từ `DATABASE_URL`, ghi `evals/results/retrieval-YYYY-MM-DD.json` kèm `corpus_hash`, `model`, `prefer_bonus`; in bảng Markdown.
   - `scripts/laws/draft_queries.py --per-law N [--law <số hiệu>]... [--per-law-override <số hiệu>=M]...`: chọn điều ngẫu nhiên từ phiên bản điều luật của văn bản đã qua cổng, gửi **nguyên văn điều đó** (không phải hợp đồng) cho `LLMLike.call(purpose="eval.draft_queries", content_origin="sample")`, nhận JSON `{query, style, group}`, nối vào `queries.yaml` với `status: draft`, `reviewed_by: null`, `expected` là điều đã chọn, `on_date` = `2026-09-15` nếu phiên bản có hiệu lực ngày đó, không thì `effective_from` của phiên bản (`pick_on_date(version, default=date(2026,9,15))`). Prompt `draft_queries.md` yêu cầu: điều khoản hợp đồng giả (`style: clause`) hoặc câu hỏi bằng ngôn ngữ luật (`style: legal`); không chép quá 6 từ liên tiếp từ điều luật; dùng tên bên giả.
 
-- [ ] **Step 1: Viết test thất bại:**
+- [x] **Step 1: Viết test thất bại:**
   - `recall_at([A,B,C], [C], 2) == 0.0`, `k=3` cho `1.0`; `mrr([A,C],[C]) == 0.5`; `expected=[]` cho `None`; `must_not_violations([A,B],[B]) == 1`.
   - `scored` bỏ câu `draft` và `rejected`.
   - `run_eval` trên `MemoryLawRepo` fixture với 3 câu `reviewed`: kết quả có khóa `"hybrid|syllable_bigram"` và `"dense|syllable_bigram"`; câu `must_not` Điều 3 với `on_date=2026-03-15` có `must_not_violations == 0`.
   - `draft_queries` với `FakeLLM` ghi đúng 2 mục `status: draft` và không ghi đè mục cũ.
   - `pick_on_date`: phiên bản hiệu lực từ `2027-01-01` cho `date(2027,1,1)`; phiên bản `2020-01-01`–`2030-06-30` cho `date(2026,9,15)`.
   - `run_eval` có `by_law["01/2026/TEST"]["n"] == 3`; `coverage` đếm đúng và bỏ câu `draft`.
-- [ ] **Step 2–4:** FAIL → viết → PASS.
-- [ ] **Step 5:** Commit `feat(evals): retrieval eval harness and query drafting`.
+- [x] **Step 2–4:** FAIL → viết → PASS.
+- [x] **Step 5:** Commit `feat(evals): retrieval eval harness and query drafting`.
 
 ### Task 12: Nạp luật thật, đo baseline, cập nhật tài liệu
 

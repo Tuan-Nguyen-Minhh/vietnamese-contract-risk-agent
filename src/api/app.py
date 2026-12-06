@@ -33,6 +33,12 @@ def create_app(settings: Settings, services: Services) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        # Kho luật nạp chỉ mục BM25 trong RAM trước khi nhận request (plan kho luật
+        # Task 10); `InMemoryLawStore` không có `start` nên bỏ qua. Postgres không
+        # truy cập được thì khởi động dừng ở đây (spec kho luật mục 9.3).
+        start = getattr(services.law_store, "start", None)
+        if start is not None:
+            await start()
         # mark_orphans chạy trước khi nhận request (spec backend mục 8).
         now = services.clock()
         await mark_orphans(services.store, now)
@@ -74,7 +80,10 @@ def create_app(settings: Settings, services: Services) -> FastAPI:
 
     @app.get("/api/health")
     async def health() -> dict[str, str]:
-        return {"status": "ok"}
+        # Chỉ đọc trạng thái kho luật đã giữ trong RAM, không chạm DB: endpoint này
+        # để frontend đánh thức máy chủ ngủ (spec backend mục 12, kho luật mục 9.3).
+        laws: str = getattr(services.law_store, "status", "fixture")
+        return {"status": "ok", "laws": laws}
 
     app.include_router(sessions_router)
     app.include_router(runs_router)

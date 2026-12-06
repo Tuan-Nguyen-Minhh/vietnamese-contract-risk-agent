@@ -26,7 +26,9 @@ def _routes(app) -> None:  # type: ignore[no-untyped-def]
 async def test_health(client: httpx.AsyncClient) -> None:
     r = await client.get("/api/health")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok"}
+    # Fixture của test dùng `InMemoryLawStore` nên kho luật báo `fixture`
+    # (plan kho luật Task 10; các chế độ `ok`/`empty`/`bm25_only` ở test_services_laws).
+    assert r.json() == {"status": "ok", "laws": "fixture"}
 
 
 async def test_api_error(client: httpx.AsyncClient) -> None:
