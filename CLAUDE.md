@@ -23,7 +23,7 @@ Cập nhật mục này mỗi khi trạng thái thay đổi.
 | Frontend | **Xong**: Task 1–11 của plan, đã merge vào `main` (PR #1, #2 ngày 2026-12-05); chạy trên mock MSW, chưa nối backend thật | [spec](docs/superpowers/specs/2026-12-03-frontend-chat-design.md), [plan](docs/superpowers/plans/2026-12-03-frontend-chat.md), [mockup](docs/design/mockup.html) |
 | Agent (harness: H1–H4, H7, H10, H12) | **Xong**: Task 1–19 của plan, đã merge vào `main` (PR #3 ngày 2026-12-05), 420 test; luật, quy tắc, checklist còn bản giả; chưa chạy với provider thật | [spec](docs/superpowers/specs/2026-12-03-agent-design.md), [plan](docs/superpowers/plans/2026-12-03-agent.md) |
 | Backend (H8, H9, H13, H7 vận hành) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-backend-design.md), [plan](docs/superpowers/plans/2026-12-04-backend.md) |
-| Kho luật `laws/`, retrieval (H5) | Spec **đã duyệt** (2026-12-04, bản sửa: nạp đủ 18 văn bản README §4, không chia đợt), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-law-retrieval-design.md), [plan](docs/superpowers/plans/2026-12-04-law-retrieval.md) |
+| Kho luật `laws/`, retrieval (H5) | Spec **đã duyệt** (2026-12-04, bản sửa: nạp đủ 18 văn bản README §4, không chia đợt). **Đang làm** trên nhánh `feat/law-retrieval`: Task 1–6 xong (pipeline nạp, kiểm tra, phiếu đối chiếu, chia đoạn/BM25/RRF, `EmbeddingClient`); Task 7–11 chờ backend Task 4/8 (`src/storage/tables.py`, Alembic); Task 12 (nạp luật thật) cần người dùng; `laws/` chưa có dữ liệu | [spec](docs/superpowers/specs/2026-12-04-law-retrieval-design.md), [plan](docs/superpowers/plans/2026-12-04-law-retrieval.md) |
 | Quy tắc `rules/`, `checklists/` (H6) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-rules-design.md), [plan](docs/superpowers/plans/2026-12-04-rules.md) |
 | Eval (H11, exporter Langfuse của H12, mẫu demo của H13) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-eval-design.md), [plan](docs/superpowers/plans/2026-12-04-eval.md) |
 | Harness của agent (tổng) | Bản đồ đã có, phần lớn chưa chốt | Mục 5 của file này |
@@ -322,7 +322,16 @@ uv run python -m scripts.llm.smoke                    # gọi thử chat, tool, 
 uv run python -m scripts.llm.smoke --list-models zai  # liệt kê model ID provider trả về
 ```
 
-Backend: chưa chốt. Nạp luật: `scripts/laws/` theo spec kho luật mục 7 (lệnh cụ thể ghi khi có code).
+Backend: chưa chốt. Nạp luật (spec kho luật mục 7; `sync_db` chưa có, chờ Task 8):
+
+```powershell
+uv run python -m scripts.laws.fetch <slug>          # tải trang nguồn vào laws/raw/
+uv run python -m scripts.laws.parse <slug>          # raw -> laws/parsed/, nháp override từ chú thích
+uv run python -m scripts.laws.validate              # thoát 1 nếu kho có lỗi
+uv run python -m scripts.laws.review_sheet <slug>   # phiếu đối chiếu laws/review/<slug>.md
+```
+
+Nạp `config/llm.yaml` có khối `embeddings` không cần `CLOUDFLARE_ACCOUNT_ID`; biến này chỉ bắt buộc khi dựng `OpenAICompatEmbeddingClient`.
 
 ## 11. Test và kiểm chứng
 

@@ -66,7 +66,7 @@
   - `corpus_hash(laws_dir) -> str`: SHA-256 trên nội dung đã sắp xếp theo đường dẫn của `sources.yaml`, `parsed/*.yaml`, `effective/*.yaml` (đọc bytes, đổi `\r\n` thành `\n` trước khi băm).
 - Fixture: `01/2026/TEST` "Luật Thử nghiệm 01/2026 (văn bản giả dùng cho test)", `doc_type: luat`, `number_confirmed: true`, `reviewed_by: "test"`, `effective_from: 2020-01-01`, Điều 1–5 và `5a`; Điều 2 có ba khoản; override `articles: "3-4"`, `effective_to: 2025-12-31`; override `articles: "5"`, `effective_from: 2024-07-01` (điều đã bị sửa); override `articles: "*"`, `effective_to: 2030-06-30` (cắt cả văn bản); mọi override có `reviewed_by: "test"`. Văn bản giả thứ hai `02/2026/NĐ-TEST` "Nghị định thử nghiệm (văn bản giả dùng cho test)", `slug: 02-2026-nd-test`, `doc_type: nghi_dinh`, `number_confirmed: false`, Điều 1–2.
 
-- [ ] **Step 1: Viết test thất bại:**
+- [x] **Step 1: Viết test thất bại:**
   - `expand_articles("292-319", av)` có 28 phần tử, đầu `"292"`, cuối `"319"`; `expand_articles("5, 7, 10a", av) == ["5","7","10a"]`; `expand_articles("*", ["1","2"]) == ["1","2"]`; `expand_articles("10a-12", av)` ném `ValueError`.
   - `slugify_law("145/2020/NĐ-CP") == "145-2020-nd-cp"`; `slugify_law("36/2005/QH11") == "36-2005-qh11"`.
   - `build_versions` trên fixture: Điều 3 có `effective_to == date(2025,12,31)` (sớm hơn ngày cắt cả văn bản); Điều 5 có `effective_from == date(2024,7,1)`; Điều 1 có `effective_from == date(2020,1,1)` và `effective_to == date(2030,6,30)`.
@@ -74,10 +74,10 @@
   - `load_corpus(..., gated_only=True)` không có phiên bản nào của `02/2026/NĐ-TEST`; `gated_only=False` có.
   - Thêm `VersionOverride` Điều 1 từ `2019-06-01` tới `2020-06-30`: ném `CorpusError` (chồng khoảng).
   - `corpus_hash` không đổi khi đổi `\n` thành `\r\n` trong một file; đổi khi sửa một ký tự.
-- [ ] **Step 2:** `uv run pytest tests/retrieval/test_corpus.py -v`. Kỳ vọng FAIL (module chưa có).
-- [ ] **Step 3:** Viết `models.py`, `corpus.py`.
-- [ ] **Step 4:** Chạy lại. Kỳ vọng PASS.
-- [ ] **Step 5:** Commit `feat(retrieval): law corpus models and article versions`.
+- [x] **Step 2:** `uv run pytest tests/retrieval/test_corpus.py -v`. Kỳ vọng FAIL (module chưa có).
+- [x] **Step 3:** Viết `models.py`, `corpus.py`.
+- [x] **Step 4:** Chạy lại. Kỳ vọng PASS.
+- [x] **Step 5:** Commit `feat(retrieval): law corpus models and article versions`.
 
 ### Task 2: Parse HTML văn bản luật
 
@@ -106,7 +106,7 @@
 - Fixture HTML giả `01-2026-test.html` có đủ: `Điều 1.`, `ĐIỀU 2:`, khoản `1.` `2.` `3.`, điểm `a)` `b)` `đ)`, một điều không có khoản, `Điều 5a.`, chữ ở dạng NFD trong một điều, `<br>` và `<p>` lẫn nhau, một dòng `Chương II`, một dòng `Mục 1`, phần `Phụ lục` cuối văn bản.
 - Fixture `03-2026-vbhn-test.html` "Văn bản hợp nhất thử nghiệm (văn bản giả dùng cho test)": ba chú thích giả, một điều được sửa có ngày, một điều bị bãi bỏ có ngày, một điều được sửa không có ngày; luật sửa đổi giả `99/2026/TEST`.
 
-- [ ] **Step 1: Viết test thất bại:**
+- [x] **Step 1: Viết test thất bại:**
   - Fixture cho 6 điều với số `["1","2","3","4","5","5a"]`.
   - Điều 2 có 3 khoản; khoản 2 chứa nguyên dòng `"a) ..."` và `"đ) ..."`.
   - Điều không có khoản có `clauses == []` và `text` khác rỗng.
@@ -116,8 +116,8 @@
   - `extract_amendment_notes` trên `03-2026-vbhn-test.html` trả 3 ghi chú đúng điều, loại, `amending_law == "99/2026/TEST"`; chú thích không vào `text` của điều.
   - `draft_overrides`: điều bị bãi bỏ ngày `2026-07-01` cho `effective_to == date(2026,6,30)`; điều sửa không ngày cho override có cả hai ngày `None`.
   - (Review Focus) `merge_effective` với một override `manual` và một override `vbhn_footnote` đã có `reviewed_by`: cả hai giữ nguyên; override `vbhn_footnote` chưa duyệt bị thay.
-- [ ] **Step 2–4:** FAIL → viết → PASS.
-- [ ] **Step 5:** Commit `feat(laws): parse law html, amendment notes and draft overrides`.
+- [x] **Step 2–4:** FAIL → viết → PASS.
+- [x] **Step 5:** Commit `feat(laws): parse law html, amendment notes and draft overrides`.
 
 Ghi chú: cấu trúc HTML thật của vbpl.vn (luật, nghị định, văn bản hợp nhất) và định dạng chú thích chưa kiểm (spec §16). Task 12 cắt fixture từ trang thật và chỉnh parser nếu cần; các hàm giữ nguyên chữ ký.
 
@@ -143,9 +143,9 @@ Ghi chú: cấu trúc HTML thật của vbpl.vn (luật, nghị định, văn b�
     - `version_overlap` (bắt `CorpusError`).
   - `scripts/laws/validate.py [--laws-dir laws]`: in từng `Issue` một dòng, thoát mã `1` nếu có lỗi, `0` nếu không.
 
-- [ ] **Step 1: Viết test thất bại:** fixture Task 1 không có lỗi; mỗi mã lỗi có một fixture vi phạm tạo trong `tmp_path` (chép fixture rồi sửa) và `validate_corpus` trả đúng mã đó.
-- [ ] **Step 2–4:** FAIL → viết → PASS.
-- [ ] **Step 5:** Commit `feat(laws): corpus validation`.
+- [x] **Step 1: Viết test thất bại:** fixture Task 1 không có lỗi; mỗi mã lỗi có một fixture vi phạm tạo trong `tmp_path` (chép fixture rồi sửa) và `validate_corpus` trả đúng mã đó.
+- [x] **Step 2–4:** FAIL → viết → PASS.
+- [x] **Step 5:** Commit `feat(laws): corpus validation`.
 
 ### Task 4: Tải văn bản và phiếu đối chiếu
 
@@ -159,11 +159,11 @@ Ghi chú: cấu trúc HTML thật của vbpl.vn (luật, nghị định, văn b�
   - `async def fetch_source(source: LawSource, out_dir: Path, client: httpx.AsyncClient) -> Path`: GET `source_url`, header `User-Agent: contract-law-loader/0.1`, không gửi cookie hay thông tin cá nhân; ghi bytes nguyên trạng vào `raw/<slug>.html`; HTTP ≠ 200 thì ném `FetchError` kèm mã. `scripts/laws/fetch.py <slug>...` gọi tuần tự, nghỉ 1 giây giữa hai request.
   - `render_review_sheet(source: LawSource, parsed: ParsedLaw, versions: list[ArticleVersion], eff: EffectiveFile, seed: int) -> str`: Markdown gồm `source.law` và `parsed.detected_law` (cảnh báo khi khác nhau hoặc `None`), trạng thái cổng (`number_confirmed`, `reviewed_by`), số điều, **mọi** override (điều, ngày, `origin`, `reason`, `source`, `reviewed_by`), bảng `known_amendments` kèm override tương ứng, 10 điều chọn ngẫu nhiên theo `seed` kèm nguyên văn và `source_url`, ô đánh dấu "Đã đối chiếu". `scripts/laws/review_sheet.py <slug> [--seed N]` ghi `laws/review/<slug>.md`.
 
-- [ ] **Step 1: Viết test thất bại:**
+- [x] **Step 1: Viết test thất bại:**
   - `fetch_source` với `httpx.MockTransport` trả 200: file có đúng bytes trả về; request có `User-Agent` trên và không có header `Cookie`. Trả 403: ném `FetchError`.
   - `render_review_sheet` trên fixture với `seed=1` hai lần cho cùng chuỗi; chứa `"3-4"`, `"2025-12-31"` và override `"*"`; chứa tối đa 10 tiêu đề điều; `detected_law = None` thì có dòng cảnh báo.
-- [ ] **Step 2–4:** FAIL → viết → PASS.
-- [ ] **Step 5:** Commit `feat(laws): fetch sources and render review sheet`.
+- [x] **Step 2–4:** FAIL → viết → PASS.
+- [x] **Step 5:** Commit `feat(laws): fetch sources and render review sheet`.
 
 ### Task 5: Chia đoạn, tách từ, BM25, RRF
 
@@ -181,15 +181,15 @@ Ghi chú: cấu trúc HTML thật của vbpl.vn (luật, nghị định, văn b�
   - `rrf(rankings: list[list[str]], k: int = 60) -> dict[str, float]`.
   - `aggregate_articles(chunk_scores: dict[str, float], chunk_meta: dict[str, Chunk], prefer_laws: list[str] | None, prefer_bonus: float) -> list[tuple[tuple[str, str], float, str]]`: trả `((law, article), điểm, chunk_id tốt nhất)` xếp giảm dần; điểm điều = điểm đoạn cao nhất, cộng `prefer_bonus` nếu `law in prefer_laws`.
 
-- [ ] **Step 1: Viết test thất bại:**
+- [x] **Step 1: Viết test thất bại:**
   - Điều 2 của fixture cho 3 đoạn; điều không khoản cho 1 đoạn; đổi `model` thì mọi `content_hash` đổi.
   - `TOKENIZERS["syllable_bigram"]("Mức phạt, vi phạm!")` == `["mức","phạt","vi","phạm","mức_phạt","phạt_vi","vi_phạm"]`; đầu vào NFD cho cùng kết quả.
   - BM25 trên 3 văn bản giả: văn bản chứa từ hiếm đứng đầu; `allowed` loại một id thì id đó không xuất hiện; truy vấn toàn token lạ trả `[]`.
   - (Review Focus) Kho giả 15.000 đoạn, mỗi đoạn 120 token rút ngẫu nhiên (seed cố định) từ từ vựng 30.000 token: `build` dưới 3 giây, `tracemalloc` đo phần cấp phát cho chỉ mục dưới 64 MB. Đánh dấu `pytest.mark.slow`.
   - `rrf([["a","b"],["b","c"]])["b"] == 1/62 + 1/61`.
   - `aggregate_articles`: hai đoạn cùng điều điểm 0.3 và 0.5 cho điều 0.5; `prefer_laws` đẩy một điều lên trên điều khác có điểm thấp hơn nó dưới `1/65` nhưng vẫn giữ điều kia trong danh sách.
-- [ ] **Step 2–4:** FAIL → viết → PASS.
-- [ ] **Step 5:** Commit `feat(retrieval): chunking, vietnamese tokenizers, bm25 and rrf`.
+- [x] **Step 2–4:** FAIL → viết → PASS.
+- [x] **Step 5:** Commit `feat(retrieval): chunking, vietnamese tokenizers, bm25 and rrf`.
 
 ### Task 6: `EmbeddingClient` và cấu hình embedding
 
@@ -209,14 +209,16 @@ Ghi chú: cấu trúc HTML thật của vbpl.vn (luật, nghị định, văn b�
   - `FakeEmbeddingClient(dim: int = 1024, fail: EmbeddingUnavailable | None = None)`: vector xác định từ SHA-256 của văn bản NFC (cùng văn bản cùng vector), chuẩn hóa L2; ghi `calls: list[tuple[str, int]]` (purpose, số văn bản).
 - `config/llm.example.yaml` thêm khối `embeddings` đúng mẫu ở spec §9.1.
 
-- [ ] **Step 1: Viết test thất bại:**
+- [x] **Step 1: Viết test thất bại:**
   - Cấu hình có provider `trains_on_data: true` trong `retrieval.query`: `load_llm_config` ném; trong `retrieval.index` thì không ném.
   - `OpenAICompatEmbeddingClient` với `httpx.MockTransport`: trả 2 vector 1024 chiều thì kết quả có chuẩn L2 bằng 1 (sai số 1e-6); trả vector 768 chiều thì ném `bad_vector`; có `NaN` thì ném `bad_vector`; 503 hai lần thì ném `error` sau đúng 2 request; quá 3 giây thì `timeout`.
   - `tokens_per_day=10`, gọi với văn bản 60 ký tự thì lần sau ném `quota` mà không gửi request.
   - Trace `embedding_call` không có khóa `text`, `query`, `input`.
   - `InMemoryUsageStore.incr("p","day",0, amount=5)` trả `5`; gọi tiếp không `amount` trả `6`. Cùng kiểm với `PostgresUsageStore` (skipif).
-- [ ] **Step 2–4:** FAIL → viết → PASS.
-- [ ] **Step 5:** Commit `feat(llm): embedding client with quota, validation and fake`.
+- [x] **Step 2–4:** FAIL → viết → PASS.
+- [x] **Step 5:** Commit `feat(llm): embedding client with quota, validation and fake`.
+
+Ghi chú (2026-12-06): phần `PostgresUsageStore.incr(amount)` và `tests/quota/` chưa làm vì `src/quota/usage.py` chưa tồn tại (plan backend Task 4 chưa có code). Khi làm backend, `PostgresUsageStore.incr` phải nhận `amount` như Protocol trong `src/llm/ratelimit.py`.
 
 ### Task 7: Bảng Postgres và `LawRepo`
 
@@ -267,7 +269,7 @@ Ghi chú: cấu trúc HTML thật của vbpl.vn (luật, nghị định, văn b�
     2. `load_corpus(laws_dir, gated_only=True)` (cổng, spec §6.1), `build_chunks(..., model=embedder.model)`, tách từ bằng `TOKENIZERS[tokenizer]`. Ghi lại văn bản bị bỏ qua và lý do.
     3. Đọc `content_hash` hiện có; `plan_sync` (đoạn của văn bản chưa qua cổng rơi vào `to_delete`). `dry_run` thì trả báo cáo kèm `tokens_estimated`, không embed, không ghi.
     4. Embed `to_embed` theo lô (`purpose="retrieval.index"`), ngoài transaction. Bất kỳ lô nào lỗi thì ném, không ghi gì.
-    5. Một transaction: upsert `law_documents` theo `law` và `law_article_versions` theo `version_id`; xóa chỉ phiên bản không còn trong YAML (đoạn của chúng xóa theo cascade); insert đoạn mới; xóa đoạn trong `to_delete`; ghi đè `law_index_meta` (`corpus_hash(laws_dir)`, `embedding_model`, `dim`, `tokenizer`, `chunk_count`, `synced_at`).
+    5. Một transaction: upsert `law_documents` theo `law` và `law_article_versions` theo `version_id`; xóa `law_documents` và phiên bản không còn trong tập văn bản đã qua cổng (văn bản bị bỏ cổng cũng bị xóa; đoạn của chúng xóa theo cascade); insert đoạn mới; xóa đoạn trong `to_delete`; ghi đè `law_index_meta` (`corpus_hash(laws_dir)`, `embedding_model`, `dim`, `tokenizer`, `chunk_count`, `synced_at`).
   - `scripts/laws/sync_db.py [--laws-dir laws] [--tokenizer syllable_bigram] [--dry-run]`: đọc `DATABASE_URL` và `config/llm.yaml`, in `SyncReport` một dòng.
 
 - [ ] **Step 1: Viết test thất bại:**
@@ -278,7 +280,7 @@ Ghi chú: cấu trúc HTML thật của vbpl.vn (luật, nghị định, văn b�
   - (postgres) Lỗi validate chỉ ở `02/2026/NĐ-TEST` (chưa qua cổng): không ném, `ungated_issues > 0`, văn bản qua cổng vẫn đồng bộ.
   - (postgres) Sửa một khoản rồi đồng bộ lại: các đoạn giữ nguyên của cùng điều vẫn còn trong `law_chunks` (không bị cascade), chỉ đoạn đổi bị xóa và thêm.
   - (postgres) `02/2026/NĐ-TEST` (`number_confirmed: false`) không có dòng nào trong `law_documents`, `law_chunks`; `skipped_laws` có `("02/2026/NĐ-TEST", "number_unconfirmed")`.
-  - (Review Focus, postgres) Đồng bộ khi `02/2026/NĐ-TEST` đã qua cổng, rồi đặt lại `reviewed_by: null` và đồng bộ lần nữa: đoạn của nó vào `deleted`, không còn trong DB.
+  - (Review Focus, postgres) Đồng bộ khi `02/2026/NĐ-TEST` đã qua cổng, rồi đặt lại `reviewed_by: null` và đồng bộ lần nữa: đoạn của nó vào `deleted`, không còn dòng nào của nó trong `law_documents`, `law_article_versions`, `law_chunks`.
   - `dry_run=True` cho `tokens_estimated > 0` và `tokens_embedded == 0`.
 - [ ] **Step 2–4:** FAIL → viết → PASS.
 - [ ] **Step 5:** Commit `feat(laws): incremental sync of law corpus into postgres`.
