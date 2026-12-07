@@ -28,6 +28,12 @@ def test_article_numbers(parsed) -> None:  # type: ignore[no-untyped-def]
     assert by_no(parsed, "2").title == "Điều giả số hai"
 
 
+def test_detects_bo_luat_number() -> None:
+    html = "<p>Bộ luật số: 45/2019/QH14</p><p>Điều 1. Phạm vi điều chỉnh</p><p>Nội dung giả.</p>"
+    parsed = parse_law_html(html, "45/2019/QH14")
+    assert parsed.detected_law == "45/2019/QH14"
+
+
 def test_clauses_and_points(parsed) -> None:  # type: ignore[no-untyped-def]
     a2 = by_no(parsed, "2")
     assert [c.clause for c in a2.clauses] == ["1", "2", "3"]
