@@ -52,9 +52,19 @@ def estimate_tokens(texts: list[str]) -> int:
 class OpenAICompatEmbeddingClient:
     """Embedding qua SDK `openai` (`AsyncOpenAI.embeddings.create`).
 
+    Thứ tự kiểm trước khi gửi: khóa API (`api_key_env`) → quota token ngày → RPM.
+    Không qua được bước nào thì ném lỗi tương ứng mà không gửi request.
+
     Quota token ngày: khóa `"{provider}:tokens"`, cửa sổ ngày UTC. Kiểm TRƯỚC khi gửi
-    (đã đạt `tokens_per_day` thì ném `quota`, không gửi request); cộng ước lượng token
-    SAU khi gọi thành công. Hệ quả: một lời gọi có thể vượt trần một lần, lời gọi sau bị chặn.
+    bằng `get` (đã đạt `tokens_per_day` thì ném `quota`, không gửi request); cộng ước
+    lượng token SAU khi gọi thành công. Hệ quả: một lời gọi có thể vượt trần một lần,
+    lời gọi sau bị chặn.
+
+    RPM: đếm request theo phút bằng `UsageStore` (khóa `"{provider}:requests"`). Kiểm
+    TRƯỚC khi gửi bằng `get`: đã đạt `rpm` thì ném `rate_limited` thay vì chờ, để đường
+    truy vấn hạ về BM25 ngay, và không tăng bộ đếm. Chỉ cộng một request ngay trước khi
+    gửi; một lần `embed` tính một request (lần thử lại không tính thêm). Giữa `get` và
+    `incr` có cửa sổ race nhỏ khi nhiều lời gọi chạy song song, chấp nhận như quota.
     """
 
     def __init__(
@@ -119,14 +129,19 @@ class OpenAICompatEmbeddingClient:
     async def _embed(
         self, provider: EmbeddingProviderConfig, texts: list[str], tokens: int
     ) -> list[list[float]]:
+        api_key = os.environ.get(provider.api_key_env)
+        if not api_key:
+            raise EmbeddingUnavailable("error")
         day_start = int(self._clock() // 86400) * 86400
         key = f"{provider.name}:tokens"
         if await self._usage.get(key, "day", day_start) >= provider.tokens_per_day:
             raise EmbeddingUnavailable("quota")
+        minute_start = int(self._clock() // 60) * 60
+        requests = await self._usage.get(f"{provider.name}:requests", "minute", minute_start)
+        if requests >= provider.rpm:
+            raise EmbeddingUnavailable("rate_limited")
+        await self._usage.incr(f"{provider.name}:requests", "minute", minute_start)
 
-        api_key = os.environ.get(provider.api_key_env)
-        if not api_key:
-            raise EmbeddingUnavailable("error")
         client = AsyncOpenAI(
             base_url=provider.base_url,
             api_key=api_key,

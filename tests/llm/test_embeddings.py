@@ -2,6 +2,7 @@
 
 import json
 import math
+from collections.abc import Callable
 from pathlib import Path
 
 import httpx
@@ -184,6 +185,10 @@ def _resp(vectors: list[list[float | str]]) -> httpx.Response:
     )
 
 
+_CLOCK = 1_000_000.0
+_MINUTE_START = int(_CLOCK // 60) * 60
+
+
 def _client(
     handler: httpx.MockTransport | None,
     monkeypatch: pytest.MonkeyPatch,
@@ -191,14 +196,19 @@ def _client(
     trace: MemoryTraceSink | None = None,
     usage: InMemoryUsageStore | None = None,
     timeout_s: float = 3.0,
+    clock: Callable[[], float] | None = None,
+    api_key: str | None = "k",
 ) -> OpenAICompatEmbeddingClient:
-    monkeypatch.setenv("EMB_KEY", "k")
+    if api_key is None:
+        monkeypatch.delenv("EMB_KEY", raising=False)
+    else:
+        monkeypatch.setenv("EMB_KEY", api_key)
     return OpenAICompatEmbeddingClient(
         cfg or _cfg(),
         usage or InMemoryUsageStore(),
         trace or MemoryTraceSink(),
         http_client=httpx.AsyncClient(transport=handler),
-        clock=lambda: 1_000_000.0,
+        clock=clock or (lambda: _CLOCK),
         timeout_s=timeout_s,
     )
 
@@ -321,6 +331,100 @@ async def test_quota_blocks_second_call_without_request(monkeypatch: pytest.Monk
         await c.embed("retrieval.query", ["x" * 60])
     assert ei.value.reason == "quota"
     assert calls == 1
+
+
+async def test_rpm_blocks_second_request_in_same_minute(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # spec §9.1: đếm request theo phút qua UsageStore, tôn trọng `rpm` của provider
+    calls = 0
+
+    def handler(r: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return _resp([[1.0] + [0.0] * 1023])
+
+    c = _client(httpx.MockTransport(handler), monkeypatch, cfg=_cfg(rpm=1))
+    await c.embed("retrieval.query", ["a"])
+    with pytest.raises(EmbeddingUnavailable) as ei:
+        await c.embed("retrieval.query", ["a"])
+    assert ei.value.reason == "rate_limited"
+    assert calls == 1
+
+
+async def test_missing_api_key_does_not_count_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # R1: thiếu khóa thì chặn trước khi đếm request
+    usage = InMemoryUsageStore()
+    c = _client(None, monkeypatch, usage=usage, api_key=None)
+    with pytest.raises(EmbeddingUnavailable) as ei:
+        await c.embed("retrieval.query", ["a"])
+    assert ei.value.reason == "error"
+    assert await usage.get("cf:requests", "minute", _MINUTE_START) == 0
+
+
+async def test_rpm_block_does_not_increment_counter(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # R1: đã đạt rpm thì chặn bằng get, không cộng thêm bộ đếm
+    usage = InMemoryUsageStore()
+    c = _client(
+        httpx.MockTransport(lambda r: _resp([[1.0] + [0.0] * 1023])),
+        monkeypatch,
+        usage=usage,
+        cfg=_cfg(rpm=1),
+    )
+    await c.embed("retrieval.query", ["a"])
+    before = await usage.get("cf:requests", "minute", _MINUTE_START)
+    with pytest.raises(EmbeddingUnavailable) as ei:
+        await c.embed("retrieval.query", ["a"])
+    assert ei.value.reason == "rate_limited"
+    assert await usage.get("cf:requests", "minute", _MINUTE_START) == before
+
+
+async def test_rpm_allows_request_in_next_minute(monkeypatch: pytest.MonkeyPatch) -> None:
+    now = [_CLOCK]
+    calls = 0
+
+    def handler(r: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return _resp([[1.0] + [0.0] * 1023])
+
+    c = _client(
+        httpx.MockTransport(handler),
+        monkeypatch,
+        cfg=_cfg(rpm=1),
+        clock=lambda: now[0],
+    )
+    await c.embed("retrieval.query", ["a"])
+    with pytest.raises(EmbeddingUnavailable) as ei:
+        await c.embed("retrieval.query", ["a"])
+    assert ei.value.reason == "rate_limited"
+    now[0] += 60.0
+    out = await c.embed("retrieval.query", ["a"])
+    assert len(out) == 1
+    assert calls == 2
+
+
+async def test_timeout_retry_counts_one_request(monkeypatch: pytest.MonkeyPatch) -> None:
+    # R2.4: một lần embed = một request dù thử lại sau timeout
+    usage = InMemoryUsageStore()
+    calls = 0
+
+    def handler(r: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise httpx.ReadTimeout("slow", request=r)
+        return _resp([[1.0] + [0.0] * 1023])
+
+    c = _client(httpx.MockTransport(handler), monkeypatch, usage=usage, timeout_s=0.01)
+    out = await c.embed("retrieval.query", ["a"])
+    assert len(out) == 1
+    assert calls == 2
+    assert await usage.get("cf:requests", "minute", _MINUTE_START) == 1
 
 
 async def test_trace_has_no_text_keys(monkeypatch: pytest.MonkeyPatch) -> None:
