@@ -1,0 +1,234 @@
+- law: "91/2015/QH13"
+  slug: "91-2015-qh13"
+  doc_type: luat
+  name: "Bộ luật Dân sự 2015"
+  short_label: "Bộ luật Dân sự 2015"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/bo-luat-dan-su-so-91-2015-qh13--95942"
+  consolidated: null
+  known_amendments: []
+  fetched_at: null
+  effective_from: 2017-01-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "36/2005/QH11"
+  slug: "36-2005-qh11"
+  doc_type: luat
+  name: "Luật Thương mại 2005"
+  short_label: "Luật Thương mại 2005"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/luat-thuong-mai-so-36-2005-qh11--26117"
+  consolidated: null
+  known_amendments: []
+  fetched_at: null
+  effective_from: 2006-01-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "45/2019/QH14"
+  slug: "45-2019-qh14"
+  doc_type: luat
+  name: "Bộ luật Lao động 2019"
+  short_label: "Bộ luật Lao động 2019"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/bo-luat-lao-dong-so-45-2019-qh14--139264"
+  consolidated: null
+  known_amendments: []
+  fetched_at: null
+  effective_from: 2021-01-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "145/2020/NĐ-CP"
+  slug: "145-2020-nd-cp"
+  doc_type: nghi_dinh
+  name: "Nghị định 145/2020/NĐ-CP"
+  short_label: "Nghị định 145/2020/NĐ-CP"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/nghi-dinh-so-145-2020-nd-cp-quy-dinh-chi-tiet-va-huong-dan-thi-hanh-mot-so-dieu-cua-bo-luat-lao-dong-ve-dieu-kien-lao-dong-va-quan-he-lao-dong--152668"
+  consolidated: null
+  known_amendments: []
+  fetched_at: null
+  effective_from: 2021-02-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "293/2025/NĐ-CP"
+  slug: "293-2025-nd-cp"
+  doc_type: nghi_dinh
+  name: "Nghị định 293/2025/NĐ-CP"
+  short_label: "Nghị định 293/2025/NĐ-CP"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/nghi-dinh-so-293-2025-nd-cp-quy-dinh-muc-luong-toi-thieu-doi-voi-nguoi-lao-dong-lam-viec-theo-hop-dong-lao-dong--183939"
+  consolidated: null
+  known_amendments: []
+  fetched_at: null
+  effective_from: 2026-01-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "54/2010/QH12"
+  slug: "54-2010-qh12"
+  doc_type: luat
+  name: "Luật Trọng tài thương mại 2010"
+  short_label: "Luật Trọng tài thương mại 2010"
+  source_url: "https://vbpl.vn/en/van-ban/chi-tiet/luat-trong-tai-thuong-mai-so-54-2010-qh12--25700"
+  consolidated: "60/VBHN-VPQH"
+  known_amendments: ["81/2025/QH15"]
+  fetched_at: null
+  effective_from: 2011-01-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "20/2023/QH15"
+  slug: "20-2023-qh15"
+  doc_type: luat
+  name: "Luật Giao dịch điện tử 2023"
+  short_label: "Luật Giao dịch điện tử 2023"
+  source_url: "https://vbpl.vn/en/van-ban/chi-tiet/luat-giao-dich-dien-tu-so-20-2023-qh15--165913"
+  consolidated: null
+  known_amendments: ["60/2024/QH15"]
+  fetched_at: null
+  effective_from: 2024-07-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "19/2023/QH15"
+  slug: "19-2023-qh15"
+  doc_type: luat
+  name: "Luật Bảo vệ quyền lợi người tiêu dùng 2023"
+  short_label: "Luật Bảo vệ quyền lợi người tiêu dùng 2023"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/luat-bao-ve-quyen-loi-nguoi-tieu-dung-so-19-2023-qh15--161263"
+  consolidated: null
+  known_amendments: []
+  fetched_at: null
+  effective_from: 2024-07-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "27/2023/QH15"
+  slug: "27-2023-qh15"
+  doc_type: luat
+  name: "Luật Nhà ở 2023"
+  short_label: "Luật Nhà ở 2023"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/169032"
+  consolidated: null
+  known_amendments: ["43/2024/QH15"]
+  fetched_at: null
+  effective_from: 2024-08-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "29/2023/QH15"
+  slug: "29-2023-qh15"
+  doc_type: luat
+  name: "Luật Kinh doanh bất động sản 2023"
+  short_label: "Luật Kinh doanh bất động sản 2023"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/luat-kinh-doanh-bat-dong-san-so-29-2023-qh15--169027"
+  consolidated: null
+  known_amendments: []
+  fetched_at: null
+  effective_from: 2024-08-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "31/2024/QH15"
+  slug: "31-2024-qh15"
+  doc_type: luat
+  name: "Luật Đất đai 2024"
+  short_label: "Luật Đất đai 2024"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/luat-dat-dai-so-31-2024-qh15--177815"
+  consolidated: null
+  known_amendments: []
+  fetched_at: null
+  effective_from: 2025-01-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "91/2025/QH15"
+  slug: "91-2025-qh15"
+  doc_type: luat
+  name: "Luật Bảo vệ dữ liệu cá nhân 2025"
+  short_label: "Luật Bảo vệ dữ liệu cá nhân 2025"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/luat-bao-ve-du-lieu-ca-nhan-so-91-2025-qh15--179252"
+  consolidated: null
+  known_amendments: []
+  fetched_at: null
+  effective_from: 2026-01-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "356/2025/NĐ-CP"
+  slug: "356-2025-nd-cp"
+  doc_type: nghi_dinh
+  name: "Nghị định 356/2025/NĐ-CP"
+  short_label: "Nghị định 356/2025/NĐ-CP"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/nghi-dinh-so-356-2025-nd-cp-quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-luat-bao-ve-du-lieu-ca-nhan--187276"
+  consolidated: null
+  known_amendments: []
+  fetched_at: null
+  effective_from: 2026-01-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "50/2005/QH11"
+  slug: "50-2005-qh11"
+  doc_type: luat
+  name: "Luật Sở hữu trí tuệ 2005"
+  short_label: "Luật Sở hữu trí tuệ 2005"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/luat-so-huu-tri-tue-so-50-2005-qh11--16748"
+  consolidated: null
+  known_amendments: ["131/2025/QH15"]
+  fetched_at: null
+  effective_from: 2006-07-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "59/2020/QH14"
+  slug: "59-2020-qh14"
+  doc_type: luat
+  name: "Luật Doanh nghiệp 2020"
+  short_label: "Luật Doanh nghiệp 2020"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/142881"
+  consolidated: null
+  known_amendments: ["76/2025/QH15"]
+  fetched_at: null
+  effective_from: 2021-01-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "143/2025/QH15"
+  slug: "143-2025-qh15"
+  doc_type: luat
+  name: "Luật Đầu tư 2025"
+  short_label: "Luật Đầu tư 2025"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/187601"
+  consolidated: null
+  known_amendments: []
+  fetched_at: null
+  effective_from: 2026-03-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "135/2025/QH15"
+  slug: "135-2025-qh15"
+  doc_type: luat
+  name: "Luật Xây dựng 2025"
+  short_label: "Luật Xây dựng 2025"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/x--185659"
+  consolidated: null
+  known_amendments: []
+  fetched_at: null
+  effective_from: 2026-07-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
+- law: "210/2026/NĐ-CP"
+  slug: "210-2026-nd-cp"
+  doc_type: nghi_dinh
+  name: "Nghị định 210/2026/NĐ-CP"
+  short_label: "Nghị định 210/2026/NĐ-CP"
+  source_url: "https://vbpl.vn/en/van-ban/chi-tiet/nghi-dinh-so-210-2026-nd-cp-quy-dinh-chi-tiet-va-huong-dan-thi-hanh-mot-so-dieu-cua-luat-xay-dung-ve-hop-dong-xay-dung--4d6afda0-6e5c-11f1-81c9-3ffc49e2891f"
+  consolidated: null
+  known_amendments: []
+  fetched_at: null
+  effective_from: 2026-07-01
+  number_confirmed: false
+  expected_articles: null
+  reviewed_by: null
