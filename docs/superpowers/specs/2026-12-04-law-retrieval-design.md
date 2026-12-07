@@ -592,11 +592,11 @@ Kết quả đã kiểm (tra ngày 2026-12-04): Neon free có 1 GB/project, 100 
 
 - Ngày hiệu lực của từng văn bản chưa ghi ở mục 2.1 (gồm 91/2015/QH13, 45/2019/QH14, Nghị định 145/2020/NĐ-CP, Nghị định 210/2026/NĐ-CP); dùng văn bản gốc hay văn bản hợp nhất cho từng văn bản; văn bản hợp nhất đã cập nhật tới lần sửa mới nhất chưa (kiểm khi nạp, người dùng duyệt).
 - Số hiệu gốc của Luật Sở hữu trí tuệ 2005; số hiệu các luật năm 2024–2025 sửa Luật Đất đai (lấy từ chú thích văn bản hợp nhất, người dùng xác nhận).
-- Cấu trúc HTML vbpl.vn cho luật, nghị định, văn bản hợp nhất; định dạng chú thích sửa đổi; vbpl.vn có chặn tải tự động không.
+- Cấu trúc HTML vbpl.vn **(đã kiểm 2026-12-07):** nội dung trong chunk `self.__next_f.push` dạng escape, lớp `prov-article`, `prov-content`, `prov-chapter`. Định dạng chú thích sửa đổi trên văn bản hợp nhất thật vẫn cần kiểm; vbpl.vn có chặn tải tự động không.
 - Số chiều vector và số văn bản tối đa mỗi request của `bge-m3` qua `/v1/embeddings` (trang model không ghi).
 - Phiên bản pgvector thật trên database Neon của dự án (kiểm bằng `pg_extension` sau `CREATE EXTENSION`).
 - Độ trễ quét tuần tự nhánh dense trên kho đầy đủ (mục 8.2); dung lượng thật của bảng `law_*`.
 - Bộ nhớ chỉ mục BM25 trên kho thật: kho giả 15.000 đoạn phân bố Zipf qua `syllable_bigram` đo khoảng 150 MB (2026-12-06), vượt mục tiêu 64 MB ở mục 8.3; đo RSS thật ở plan Task 12 Step 5.
-- Điều 15 Luật Sở hữu trí tuệ về văn bản quy phạm pháp luật.
+- Điều 15 Luật Sở hữu trí tuệ (50/2005/QH11) khoản 2 nguyên văn **(đã kiểm 2026-12-07 trên `laws/raw/50-2005-qh11.html`):** "Văn bản quy phạm pháp luật, văn bản hành chính, văn bản khác thuộc lĩnh vực tư pháp và bản dịch chính thức của văn bản đó."
 - Số hiệu và nội dung luật sửa đổi Luật Thương mại (13/11/2026) và luật sửa đổi Bộ luật Lao động (21/11/2026); điều khoản chuyển tiếp về trần 8% (README §4). Khi có, thay override cắt cả văn bản bằng ngoại lệ theo từng điều.
 - Luật Đất đai (sửa đổi) trong chương trình Kỳ họp 2 khóa XVI: theo dõi; khi được thông qua thì thêm override cắt hiệu lực như mục 6.3.
