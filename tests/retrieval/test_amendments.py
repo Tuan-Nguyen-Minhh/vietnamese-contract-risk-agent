@@ -65,6 +65,31 @@ def test_merge_keeps_manual_and_reviewed_replaces_unreviewed() -> None:
     assert merged.versions == existing.versions
 
 
+def test_extract_amendment_notes_from_rsc_chunk_with_prov_article() -> None:
+    import json
+
+    content_html = (
+        '<p class="prov-article"><strong>Điều 1. Điều giả được sửa</strong>'
+        '<sup>[1]</sup></p><p class="prov-content">Nội dung giả.</p>'
+        '<div class="footnotes"><p>[1] Điều 1 được sửa đổi, bổ sung theo quy định tại '
+        'Luật số 99/2026/QH15 (văn bản giả), có hiệu lực kể từ ngày 01 tháng 7 năm 2026.</p></div>'
+    )
+    literal = json.dumps(content_html, ensure_ascii=False).replace("<", "\\u003c").replace(
+        ">", "\\u003e"
+    )
+    html = f"<html><body><script>self.__next_f.push([1,{literal}])</script></body></html>"
+
+    notes = extract_amendment_notes(html)
+
+    assert len(notes) == 1
+    note = notes[0]
+    assert note.article == "1"
+    assert note.kind == "amended"
+    assert note.amending_law == "99/2026/QH15"
+    assert note.effective_date == date(2026, 7, 1)
+    assert note.raw.startswith("[1] Điều 1 được sửa đổi, bổ sung")
+
+
 def test_unmatched_footnotes_surfaced() -> None:
     html = (RAW / "03-2026-vbhn-test.html").read_text(encoding="utf-8")
     un = unmatched_footnotes(html)

@@ -65,6 +65,72 @@ def test_chapter_section_and_appendix(parsed) -> None:  # type: ignore[no-untype
     assert "PHỤ LỤC" not in blob
 
 
+def test_nextjs_rsc_chunks_with_prov_article_parse_articles_verbatim() -> None:
+    import json
+
+    content_html = (
+        '<p class="prov-chapter"><strong>Chương I</strong></p>'
+        '<p class="prov-article"><strong>Điều 1. Quyền dân sự</strong></p>'
+        '<p class="prov-clause">1. Người có quyền dân sự phải được tôn trọng.</p>'
+        '<p class="prov-clause">2. Quyền dân sự chỉ có thể bị hạn chế theo quy định của luật.</p>'
+        '<p class="prov-article"><strong>Điều 2. Nghĩa vụ dân sự</strong></p>'
+        '<p class="prov-clause">1. Người phải thực hiện đúng nghĩa vụ.</p>'
+        '<p class="prov-clause">2. Việc thực hiện nghĩa vụ phải đúng thiện chí.</p>'
+    )
+    # Giữ đúng cấu trúc escape của Next.js RSC: < > được escape, " được escape, chữ cái giữ nguyên.
+    literal = json.dumps(content_html, ensure_ascii=False).replace("<", "\\u003c").replace(
+        ">", "\\u003e"
+    )
+    html = f"<html><body><script>self.__next_f.push([1,{literal}])</script></body></html>"
+
+    parsed = parse_law_html(html, LAW)
+
+    assert [a.article for a in parsed.articles] == ["1", "2"]
+    first, second = parsed.articles
+    assert first.title == "Quyền dân sự"
+    assert first.text == (
+        "1. Người có quyền dân sự phải được tôn trọng.\n"
+        "2. Quyền dân sự chỉ có thể bị hạn chế theo quy định của luật."
+    )
+    assert [c.clause for c in first.clauses] == ["1", "2"]
+    assert first.clauses[0].text == "Người có quyền dân sự phải được tôn trọng."
+    assert second.title == "Nghĩa vụ dân sự"
+    assert second.text == (
+        "1. Người phải thực hiện đúng nghĩa vụ.\n"
+        "2. Việc thực hiện nghĩa vụ phải đúng thiện chí."
+    )
+    assert first.chapter == "I"
+
+
+_REPO_ROOT = Path(__file__).parent.parent.parent
+
+
+@pytest.mark.parametrize(
+    ("sample_name", "source_name", "law"),
+    [
+        ("vbpl_sample_luat.html", "91-2015-qh13.html", "91/2015/QH13"),
+        ("vbpl_sample_nghi_dinh.html", "145-2020-nd-cp.html", "145/2020/NĐ-CP"),
+        ("vbpl_sample_vbhn.html", "54-2010-qh12.html", "54/2010/QH12"),
+    ],
+)
+def test_vbpl_real_rsc_samples_match_original_first_two_articles(
+    sample_name: str, source_name: str, law: str
+) -> None:
+    sample = parse_law_html((RAW / sample_name).read_text(encoding="utf-8"), law)
+    original = parse_law_html(
+        (_REPO_ROOT / "laws" / "raw" / source_name).read_text(encoding="utf-8"), law
+    )
+
+    assert len(sample.articles) == 2
+    assert [a.article for a in sample.articles] == ["1", "2"]
+    assert len(original.articles) >= 2
+    for got, want in zip(sample.articles, original.articles[:2], strict=True):
+        assert got.article == want.article
+        assert got.title == want.title
+        assert got.text == want.text
+        assert got.clauses == want.clauses
+
+
 def test_vbhn_footnotes_not_in_text() -> None:
     html = (RAW / "03-2026-vbhn-test.html").read_text(encoding="utf-8")
     p = parse_law_html(html, "03/2026/TEST")

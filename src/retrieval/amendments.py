@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import date, timedelta
 from typing import Literal
@@ -16,6 +17,10 @@ from src.guardrails.text import nfc
 from src.retrieval.models import AmendmentNote, EffectiveFile, Override
 
 _BLOCK_TAGS = r"(?:p|div|h[1-6]|li|tr|table|ul|ol|section|article|blockquote)"
+_RSC_PUSH_STRING_RE = re.compile(
+    r'__next_f\.push\(\s*\[\s*1\s*,\s*("(?:\\.|[^"\\])*")\s*\]\s*\)',
+    re.DOTALL,
+)
 _NOTE_RE = re.compile(
     r"^\[\d+\]\s*Điều\s+(\d+[a-z]*)\s+(được\s+sửa\s+đổi|được\s+bãi\s+bỏ)",
     re.IGNORECASE,
@@ -26,13 +31,38 @@ _LAW_RE = re.compile(r"\b(\d+/\d{4}/[^\s,;()]+)")
 _DATE_RE = re.compile(r"ngày\s+(\d{1,2})\s+tháng\s+(\d{1,2})\s+năm\s+(\d{4})", re.IGNORECASE)
 
 
+def _rsc_content_html(html: str) -> str | None:
+    """HTML nội dung trong các chunk RSC Next.js `__next_f.push([1, "..."])` có `prov-article`.
+
+    Trang vbpl.vn (Next.js) không có `<p class="prov-article">` trong HTML thường; toàn văn
+    nằm trong chuỗi literal đã escape (`\\u003c`, `\\u003e`, `\\"`, ...) trong `<script>`.
+    Trả `None` khi không có chunk nào để giữ nguyên hành vi HTML thường.
+    """
+    chunks: list[str] = []
+    for match in _RSC_PUSH_STRING_RE.finditer(html):
+        literal = match.group(1)
+        if "prov-article" not in literal:
+            continue
+        decoded = json.loads(literal)
+        if isinstance(decoded, str):
+            chunks.append(decoded)
+    if not chunks:
+        return None
+    return "".join(chunks)
+
+
 def html_to_lines(html: str, *, drop_footnotes: bool) -> list[str]:
     """Văn bản thô: bỏ thẻ, giữ xuống dòng giữa các khối và ở `<br>`, NFC, bỏ dòng rỗng.
 
     Luôn bỏ `script`, `style` và `<sup>[n]</sup>` (dấu chú thích); `sup` khác giữ chữ.
     `drop_footnotes` bỏ thêm khối
     `.footnotes` và mọi dòng bắt đầu `[n]`.
+    Nếu trang nhúng nội dung trong chunk RSC Next.js (`__next_f.push`, `prov-article`),
+    trích và giải mã chunk rồi xử lý HTML nội dung; HTML thường không đổi.
     """
+    rsc_html = _rsc_content_html(html)
+    if rsc_html is not None:
+        html = rsc_html
     html = re.sub(r"\s+", " ", html)
     html = re.sub(r"<br\s*/?>", "\n", html, flags=re.IGNORECASE)
     block_re = re.compile(rf"</?{_BLOCK_TAGS}\b[^>]*>", re.IGNORECASE)
