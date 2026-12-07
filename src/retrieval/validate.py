@@ -46,6 +46,9 @@ def _check_parsed(source: LawSource, parsed: ParsedLaw) -> list[Issue]:
         texts = [pa.title, pa.text, *(c.text for c in pa.clauses)]
         if not pa.text.strip():
             out.append(Issue("empty_text", law, art, "nguyên văn rỗng"))
+        for c in pa.clauses:
+            if not c.text.strip():
+                out.append(Issue("empty_text", law, art, f"khoản {c.clause} rỗng"))
         if any("�" in t for t in texts):
             out.append(Issue("replacement_char", law, art, "có ký tự thay thế U+FFFD"))
         if any(nfc(t) != t for t in texts):

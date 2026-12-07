@@ -85,6 +85,12 @@ def test_empty_text(laws_dir: Path) -> None:
     assert "empty_text" in _codes(laws_dir)
 
 
+def test_empty_clause_text(laws_dir: Path) -> None:
+    # spec §7: "Có điều hoặc khoản rỗng" đều là lỗi, kể cả khi nguyên văn điều không rỗng
+    _parsed(laws_dir, lambda d: d["articles"][1]["clauses"][0].update(text="   "))
+    assert "empty_text" in _codes(laws_dir)
+
+
 def test_replacement_char(laws_dir: Path) -> None:
     _parsed(laws_dir, lambda d: d["articles"][0].update(text="hỏng � chữ"))
     assert "replacement_char" in _codes(laws_dir)
