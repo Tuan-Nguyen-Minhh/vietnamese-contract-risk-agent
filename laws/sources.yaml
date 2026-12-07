@@ -47,9 +47,9 @@
   known_amendments: []
   fetched_at: null
   effective_from: 2021-02-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 115
+  reviewed_by: "tuan"
 - law: "293/2025/NĐ-CP"
   slug: "293-2025-nd-cp"
   doc_type: nghi_dinh
@@ -60,9 +60,9 @@
   known_amendments: []
   fetched_at: null
   effective_from: 2026-01-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 5
+  reviewed_by: "tuan"
 - law: "54/2010/QH12"
   slug: "54-2010-qh12"
   doc_type: luat
