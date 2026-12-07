@@ -1,0 +1,9 @@
+law: "45/2019/QH14"
+overrides:
+  - articles: "*"
+    effective_to: 2027-02-28
+    reason: "Luật sửa đổi Bộ luật Lao động có hiệu lực từ 01/3/2027, chưa nạp (README §4)"
+    source: "Luật sửa đổi Bộ luật Lao động thông qua 21/11/2026, số hiệu chưa xác nhận"
+    origin: manual
+    reviewed_by: "tuan"
+versions: []

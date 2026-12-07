@@ -8,9 +8,9 @@
   known_amendments: []
   fetched_at: null
   effective_from: 2017-01-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 689
+  reviewed_by: "tuan"
 - law: "36/2005/QH11"
   slug: "36-2005-qh11"
   doc_type: luat
@@ -21,9 +21,9 @@
   known_amendments: []
   fetched_at: null
   effective_from: 2006-01-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 324
+  reviewed_by: "tuan"
 - law: "45/2019/QH14"
   slug: "45-2019-qh14"
   doc_type: luat
@@ -34,9 +34,9 @@
   known_amendments: []
   fetched_at: null
   effective_from: 2021-01-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 220
+  reviewed_by: "tuan"
 - law: "145/2020/NĐ-CP"
   slug: "145-2020-nd-cp"
   doc_type: nghi_dinh
