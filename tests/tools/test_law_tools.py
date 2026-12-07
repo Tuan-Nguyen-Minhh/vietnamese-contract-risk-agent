@@ -82,6 +82,7 @@ def test_normalize_article_strips_prefix_space_and_trailing_dot() -> None:
 def test_normalize_law_strips_and_uppercases() -> None:
     assert normalize_law(" 01/2026/test ") == "01/2026/TEST"
     assert normalize_law("01/2026/TEST") == "01/2026/TEST"
+    assert normalize_law("145/2020/nđ-cp") == "145/2020/NĐ-CP"  # ca chính xác của spec §12
 
 
 async def test_get_article_expired_returns_not_found() -> None:

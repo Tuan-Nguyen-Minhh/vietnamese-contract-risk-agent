@@ -92,6 +92,14 @@ async def test_date_filter_search_and_get() -> None:
     assert await store.get(LAW, "3", date(2026, 1, 1)) is None
 
 
+async def test_search_before_effective_from_excludes_version() -> None:
+    # spec §12: ngày trước effective_from không trả - cả search lẫn get
+    store, _, _ = await make_store(await make_repo())
+    early = await store.search("điều giả", date(2023, 1, 1), k=10)
+    assert early and "5" not in {h.article for h in early}  # Điều 5 hiệu lực từ 2024-07-01
+    assert await store.search("điều giả", date(2019, 12, 31), k=10) == []
+
+
 async def test_k_larger_than_valid_articles() -> None:
     store, _, _ = await make_store(await make_repo())
     hits = await store.search("điều giả", ON, k=10)
@@ -137,6 +145,16 @@ async def test_hybrid_trace_ok() -> None:
     await store.search("Khoản giả hai", ON, k=5)
     rec = trace.records[-1]
     assert rec["mode"] == "hybrid" and rec["fallback_reason"] is None
+
+
+async def test_quota_failure_falls_back_to_bm25() -> None:
+    # spec §12: hết quota cũng là một ca hạ chế độ, phải ghi đúng lý do
+    emb = FakeEmbeddingClient(fail=EmbeddingUnavailable("quota"))
+    store, _, trace = await make_store(await make_repo(), emb)
+    hits = await store.search("Khoản giả hai", ON, k=5)
+    assert hits and hits[0].article == "2"
+    rec = trace.records[-1]
+    assert rec["mode"] == "bm25_only" and rec["fallback_reason"] == "quota"
 
 
 async def test_model_mismatch_is_bm25_only_without_embedding_calls() -> None:
