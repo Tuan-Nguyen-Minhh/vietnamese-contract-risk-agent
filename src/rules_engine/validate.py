@@ -60,8 +60,25 @@ class _VersionLike(Protocol):
     effective_to: date | None
 
 
-def _load_versions(laws_dir: Path) -> list[_VersionLike]:
-    """Nạp `ArticleVersion` qua `src.retrieval.corpus` khi module và `laws/parsed` đều có."""
+@dataclass(frozen=True)
+class _Corpus:
+    """Kho luật đã nạp cho validate: versions + luật của sources và luật có parsed.
+
+    `known_laws` gồm mọi nguồn trong `sources.yaml` (kể cả chưa parse); `loaded_laws`
+    tính theo file `laws/parsed/<slug>.yaml` tồn tại, không suy từ versions.
+    """
+
+    versions: list[_VersionLike]
+    known_laws: frozenset[str]
+    loaded_laws: frozenset[str]
+
+
+def _load_versions(laws_dir: Path) -> _Corpus:
+    """Nạp `ArticleVersion` qua `src.retrieval.corpus`, chỉ cho văn bản đã có `laws/parsed`.
+
+    Kho bán phần là hợp lệ trong lúc nạp luật từng nhóm: nguồn chưa có file parsed thì bỏ
+    qua. File parsed đã tồn tại mà hỏng thì vẫn là lỗi fatal.
+    """
     try:
         module: Any = importlib.import_module(_CORPUS_MODULE)
     except ModuleNotFoundError as exc:
@@ -69,15 +86,29 @@ def _load_versions(laws_dir: Path) -> list[_VersionLike]:
             raise LawsUnavailableError(f"không nạp được {_CORPUS_MODULE}", fatal=True) from exc
         raise LawsUnavailableError(f"chưa có module {_CORPUS_MODULE}") from exc
     parsed = laws_dir / "parsed"
-    if not parsed.is_dir() or not any(parsed.glob("*.yaml")):
+    parsed_slugs = {path.stem for path in parsed.glob("*.yaml")} if parsed.is_dir() else set()
+    if not parsed_slugs:
         raise LawsUnavailableError("chưa có laws/parsed (kho luật chưa nạp)")
     try:
-        _sources, versions = module.load_corpus(laws_dir)
+        sources = module.load_sources(laws_dir)
+        known_laws = frozenset(source.law for source in sources)
+        loaded_laws = frozenset(
+            source.law for source in sources if source.slug in parsed_slugs
+        )
+        versions: list[Any] = []
+        for source in sources:
+            if source.slug not in parsed_slugs:
+                continue  # văn bản chưa parse: bỏ qua, không làm hỏng cả kho
+            parsed_law = module.load_parsed(laws_dir, source.slug)
+            effective = module.load_effective(laws_dir, source.slug)
+            versions.extend(module.build_versions(source, parsed_law, effective))
     except Exception as exc:  # kho hỏng: báo lỗi, không làm sập validate
         raise LawsUnavailableError(
             f"không đọc được kho luật ({type(exc).__name__})", fatal=True
         ) from exc
-    return list(versions)
+    return _Corpus(
+        versions=list(versions), known_laws=known_laws, loaded_laws=loaded_laws
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -239,11 +270,20 @@ def validate_all(
         return issues
 
     try:
-        versions = _load_versions(laws_dir)
+        corpus = _load_versions(laws_dir)
     except LawsUnavailableError as exc:
         level: Literal["error", "warning"] = "error" if strict or exc.fatal else "warning"
         issues.append(Issue(level, str(laws_dir), "laws_unavailable", f"{exc}; bỏ qua kiểm căn cứ"))
         return issues
     for path, basis, start, end in refs:
-        issues += _check_basis(basis, start, end, versions, path)
+        # Kho bán phần: luật có trong sources nhưng chưa nạp thì bỏ qua im lặng như đường
+        # chưa có kho, không phát thêm laws_unavailable. Luật đã nạp kiểm như cũ; số hiệu
+        # không có trong sources vẫn để _check_basis phát law_missing.
+        checked = [
+            ref
+            for ref in basis
+            if ref.law in corpus.loaded_laws or ref.law not in corpus.known_laws
+        ]
+        if checked:
+            issues += _check_basis(checked, start, end, corpus.versions, path)
     return issues

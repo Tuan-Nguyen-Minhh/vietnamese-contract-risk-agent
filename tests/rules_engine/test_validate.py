@@ -237,8 +237,20 @@ class _Version:
     effective_to: date | None
 
 
-def _patch_corpus(monkeypatch: pytest.MonkeyPatch, versions: list[_Version]) -> None:
-    monkeypatch.setattr(validate_mod, "_load_versions", lambda laws_dir: versions)
+def _patch_corpus(
+    monkeypatch: pytest.MonkeyPatch,
+    versions: list[_Version],
+    *,
+    known_laws: set[str] | None = None,
+) -> None:
+    corpus = validate_mod._Corpus(
+        versions=tuple(versions),
+        known_laws=frozenset(
+            {v.law for v in versions} if known_laws is None else known_laws
+        ),
+        loaded_laws=frozenset({v.law for v in versions}),
+    )
+    monkeypatch.setattr(validate_mod, "_load_versions", lambda laws_dir: corpus)
 
 
 def test_law_missing(codes: Codes, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -308,7 +320,7 @@ def test_checklist_legal_basis_checked(
 def test_corpus_load_failure_is_error(
     codes: Codes, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def boom(laws_dir: Path) -> list[Any]:
+    def boom(laws_dir: Path) -> Any:
         raise validate_mod.LawsUnavailableError("hỏng", fatal=True)
 
     monkeypatch.setattr(validate_mod, "_load_versions", boom)
@@ -331,6 +343,94 @@ def test_law_window_with_real_pipeline_fixture(codes: Codes, tmp_path: Path) -> 
     _write(tmp_path, "illegal", data)
     issues = _run(codes, tmp_path, laws=LAWS_PIPELINE)
     assert _find(issues, "law_window", "error")
+
+
+# --- Kho luật bán phần (chỉ một phần sources có parsed) ---------------------
+
+
+def _partial_laws_dir(tmp_path: Path) -> Path:
+    """Bản sao fixture 2 nguồn nhưng chỉ giữ parsed của `01/2026/TEST`."""
+    root = tmp_path / "laws"
+    shutil.copytree(LAWS_PIPELINE, root)
+    (root / "parsed" / "02-2026-nd-test.yaml").unlink()
+    return root
+
+
+@pytest.mark.skipif(not _real_corpus_available(), reason="chưa có corpus hoặc fixture")
+def test_load_versions_reports_known_and_loaded_laws(tmp_path: Path) -> None:
+    corpus = validate_mod._load_versions(_partial_laws_dir(tmp_path))
+    assert {v.law for v in corpus.versions} == {"01/2026/TEST"}
+    assert corpus.known_laws == {"01/2026/TEST", "02/2026/NĐ-TEST"}
+    assert corpus.loaded_laws == {"01/2026/TEST"}
+
+
+@pytest.mark.skipif(not _real_corpus_available(), reason="chưa có corpus")
+def test_partial_corpus_reports_law_outside_sources(codes: Codes, tmp_path: Path) -> None:
+    laws = _partial_laws_dir(tmp_path)
+    root = _write_illegal(
+        tmp_path, legal_basis=[{"law": "99/9999/QH99", "article": "1"}]
+    )
+    issues = _run(codes, root, laws=laws)
+    missing = _find(issues, "law_missing", "error")
+    assert len(missing) == 1
+    assert "99/9999/QH99" in missing[0].message
+    assert not _find(issues, "laws_unavailable")
+
+
+@pytest.mark.skipif(not _real_corpus_available(), reason="chưa có corpus")
+def test_loaded_law_with_zero_articles_still_checked(codes: Codes, tmp_path: Path) -> None:
+    laws = _partial_laws_dir(tmp_path)
+    (laws / "parsed" / "02-2026-nd-test.yaml").write_text(
+        'law: "02/2026/NĐ-TEST"\narticles: []\n', encoding="utf-8"
+    )
+    root = _write_illegal(
+        tmp_path, legal_basis=[{"law": "02/2026/NĐ-TEST", "article": "1"}]
+    )
+    issues = _run(codes, root, laws=laws)
+    missing = _find(issues, "law_missing", "error")
+    assert len(missing) == 1
+    assert "02/2026/NĐ-TEST" in missing[0].message
+    assert not _find(issues, "laws_unavailable")
+
+
+@pytest.mark.skipif(not _real_corpus_available(), reason="chưa có corpus")
+def test_partial_corpus_checks_loaded_law_and_skips_unloaded(
+    codes: Codes, tmp_path: Path
+) -> None:
+    laws = _partial_laws_dir(tmp_path)
+    root = _write_illegal(
+        tmp_path,
+        legal_basis=[
+            {"law": "02/2026/NĐ-TEST", "article": "1"},  # luật chưa nạp: bỏ qua
+            {"law": "01/2026/TEST", "article": "999"},  # luật đã nạp: vẫn phải báo
+        ],
+    )
+    issues = _run(codes, root, laws=laws)
+    missing = _find(issues, "law_missing", "error")
+    assert len(missing) == 1
+    assert "999" in missing[0].message
+    assert not _find(issues, "laws_unavailable")
+
+
+@pytest.mark.skipif(not _real_corpus_available(), reason="chưa có corpus")
+def test_partial_corpus_with_only_unloaded_refs_has_no_errors(
+    codes: Codes, tmp_path: Path
+) -> None:
+    laws = _partial_laws_dir(tmp_path)
+    root = _write_illegal(
+        tmp_path, legal_basis=[{"law": "02/2026/NĐ-TEST", "article": "1"}]
+    )
+    issues = _run(codes, root, laws=laws)
+    assert issues == [], issues
+
+
+@pytest.mark.skipif(not _real_corpus_available(), reason="chưa có corpus")
+def test_broken_parsed_file_is_still_fatal(tmp_path: Path) -> None:
+    laws = _partial_laws_dir(tmp_path)
+    (laws / "parsed" / "01-2026-test.yaml").write_text("law: [hỏng", encoding="utf-8")
+    with pytest.raises(validate_mod.LawsUnavailableError) as excinfo:
+        validate_mod._load_versions(laws)
+    assert excinfo.value.fatal is True
 
 
 # --- Checklist qua validate_all ----------------------------------------------
