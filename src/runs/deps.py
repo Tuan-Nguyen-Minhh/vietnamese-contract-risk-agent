@@ -17,25 +17,35 @@ from src.llm.adapters.base import ChatAdapter
 from src.llm.adapters.openai_compat import OpenAICompatAdapter
 from src.llm.client import LLMClient
 from src.prompts.loader import PromptSet
-from src.rules_engine.checklists import StubChecklists
-from src.rules_engine.engine import StubRulesEngine
+from src.rules_engine.checklists import Checklists, StubChecklists, YamlChecklists
+from src.rules_engine.engine import RulesEngine, StubRulesEngine, YamlRulesEngine
 
 
 @dataclass(frozen=True)
 class SharedAssets:
-    rules: StubRulesEngine
-    checklists: StubChecklists
+    rules: RulesEngine
+    checklists: Checklists
     prompts: PromptSet
     codes: Codes
 
 
 @lru_cache(maxsize=4)
 def _load_assets(rules_path: Path, checklists_path: Path) -> SharedAssets:
+    """Thư mục YAML thì engine thật, file thì bản giả (cùng quy tắc với CLI)."""
+    codes = load_codes()
     return SharedAssets(
-        rules=StubRulesEngine.load(rules_path),
-        checklists=StubChecklists.load(checklists_path),
+        rules=(
+            YamlRulesEngine.load(rules_path, codes)
+            if rules_path.is_dir()
+            else StubRulesEngine.load(rules_path)
+        ),
+        checklists=(
+            YamlChecklists.load(checklists_path, codes)
+            if checklists_path.is_dir()
+            else StubChecklists.load(checklists_path)
+        ),
         prompts=PromptSet.load(),
-        codes=load_codes(),
+        codes=codes,
     )
 
 
