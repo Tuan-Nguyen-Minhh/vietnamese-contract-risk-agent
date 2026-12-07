@@ -12,9 +12,9 @@ from src.agent.trace import MemoryTraceSink
 from src.domain.types import Clause
 from src.rules_engine.checklists import ChecklistItem, StubChecklists
 from src.rules_engine.engine import StubRulesEngine
-from src.rules_engine.models import FactAnswer, FactPrep, FactRequest, FactSet
+from src.rules_engine.models import FactAnswer, FactPrep, FactRequest, FactSet, FactStats
 from src.tools.registry import ToolContext, ToolRunner
-from src.tools.rule_tools import GET_CHECKLIST, RUN_RULES
+from src.tools.rule_tools import GET_CHECKLIST, RUN_RULES, RunRulesOutput
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 FAKE_RULES_PATH = FIXTURES / "rules" / "fake_rules.yaml"
@@ -209,3 +209,42 @@ async def test_get_checklist_tool() -> None:
     assert len(items) == 2
     assert GET_CHECKLIST.llm_callable is False
     assert GET_CHECKLIST.name == "get_checklist"
+
+
+# ---------------------------------------------------------------------------
+# `run_rules` + `b3.extract` (plan quy tắc Task 9)
+# ---------------------------------------------------------------------------
+
+
+def test_run_rules_timeout_covers_extract_call() -> None:
+    assert RUN_RULES.timeout_s == 90
+
+
+def test_run_rules_output_fields_and_summary() -> None:
+    out = RunRulesOutput(hits=[])
+    assert out.facts_partial is False
+    assert out.stats is None
+    assert RUN_RULES.summarize_result(out) == "0 vi phạm"
+    out = RunRulesOutput(hits=[], stats=FactStats(code=2, llm_accepted=1, llm_rejected=1))
+    assert RUN_RULES.summarize_result(out) == (
+        "0 vi phạm · 2 dữ kiện do code đọc · 2 do LLM chỉ ra, 1 bị loại"
+    )
+    out = RunRulesOutput(hits=[], stats=FactStats(code=3))
+    assert RUN_RULES.summarize_result(out) == "0 vi phạm · 3 dữ kiện do code đọc"
+
+
+async def test_unfavorable_reuses_ctx_facts_without_llm_call() -> None:
+    facts = FactSet()
+    ctx = _ctx(rules_engine=_engine())  # không có `llm`: gọi LLM sẽ lỗi
+    ctx.clauses = [_clause("nội dung")]
+    ctx.facts = facts
+    runner, _sink, _trace = _runner([RUN_RULES], ctx)
+    outcome = await runner.run(
+        "run_rules",
+        {"category": "unfavorable"},
+        step="B4",
+        by="code",
+        allowed=frozenset({"run_rules"}),
+    )
+    assert outcome.ok
+    assert ctx.facts is facts

@@ -115,6 +115,8 @@ class AgentConfig(BaseModel):
     topic_batch_size: int = 25
     critique_batch_size: int = 5
     search_k: int = 5
+    extract_max_requests: int = 12
+    """Số `FactRequest` tối đa gửi LLM `b3.extract` trong một lượt (plan quy tắc Task 9)."""
 
 
 @dataclass

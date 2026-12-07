@@ -61,6 +61,7 @@ QUERY_MAX_CHARS = 500
 
 BATCH_FAILED_REASON = "batch_failed"
 BUDGET_EXHAUSTED_REASON = "budget_exhausted"
+FACTS_PARTIAL_REASON = "facts_partial"
 
 _DEFAULT_LOCATION = "Toàn hợp đồng"
 _ILLEGAL_GROUPS: frozenset[str] = frozenset({"L1", "L2", "L3", "L4", "L5"})
@@ -158,7 +159,10 @@ def _metadata_for_prompt(meta: Metadata) -> dict[str, object]:
 
 
 async def _run_illegal_rules(ctx: RunContext) -> list[RuleHit]:
-    """Gọi tool `run_rules` `category="illegal"`; trả `RuleHit` (rỗng nếu lỗi)."""
+    """Gọi tool `run_rules` `category="illegal"`; trả `RuleHit` (rỗng nếu lỗi).
+
+    `facts_partial` (`b3.extract` không dùng được) thì thêm lý do vào `incomplete_reasons`.
+    """
     outcome = await ctx.runner.run(
         "run_rules",
         {"category": "illegal"},
@@ -168,6 +172,8 @@ async def _run_illegal_rules(ctx: RunContext) -> list[RuleHit]:
     )
     if not outcome.ok or not isinstance(outcome.output, RunRulesOutput):
         return []
+    if outcome.output.facts_partial and FACTS_PARTIAL_REASON not in ctx.incomplete_reasons:
+        ctx.incomplete_reasons.append(FACTS_PARTIAL_REASON)
     return list(outcome.output.hits)
 
 

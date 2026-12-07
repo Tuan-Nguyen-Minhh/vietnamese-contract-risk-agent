@@ -33,7 +33,7 @@ from src.agent.context import AgentConfig, AgentDeps, AgentError, ContractSource
 from src.agent.events import AgentEvent, EventSink, JsonlSink
 from src.agent.runner import run_agent
 from src.agent.trace import JsonlTraceSink, MemoryTraceSink, TraceSink
-from src.domain.codes import load_codes
+from src.domain.codes import Codes, load_codes
 from src.domain.types import ContentOrigin, RoleCode
 from src.guardrails.text import nfc
 from src.llm.adapters.base import ChatAdapter
@@ -48,8 +48,8 @@ from src.quota.usage import PostgresUsageStore
 from src.retrieval.hybrid import HybridLawStore
 from src.retrieval.repo import PgLawRepo
 from src.retrieval.store import InMemoryLawStore, LawStore
-from src.rules_engine.checklists import StubChecklists
-from src.rules_engine.engine import StubRulesEngine
+from src.rules_engine.checklists import Checklists, StubChecklists, YamlChecklists
+from src.rules_engine.engine import RulesEngine, StubRulesEngine, YamlRulesEngine
 from src.storage.postgres import make_engine
 
 #: `RoleCode` — một nguồn duy nhất (CLAUDE.md §6).
@@ -284,13 +284,33 @@ def build_arg_parser() -> argparse.ArgumentParser:
         choices=["fixture", "postgres"],
         help="Kho luật: `fixture` dùng `--laws`; `postgres` dùng DATABASE_URL như backend.",
     )
-    run.add_argument("--rules", default=DEFAULT_RULES, help="Quy tắc YAML (StubRulesEngine).")
     run.add_argument(
-        "--checklists", default=DEFAULT_CHECKLISTS, help="Checklist YAML (StubChecklists)."
+        "--rules",
+        default=DEFAULT_RULES,
+        help="File quy tắc giả (StubRulesEngine) hoặc thư mục `rules/` (YamlRulesEngine).",
+    )
+    run.add_argument(
+        "--checklists",
+        default=DEFAULT_CHECKLISTS,
+        help="File checklist giả (StubChecklists) hoặc thư mục `checklists/` (YamlChecklists).",
     )
     run.add_argument("--trace", default=None, help="Ghi trace JSONL vào PATH.")
     run.add_argument("--out", default=None, help="Ghi sự kiện JSONL vào PATH (vẫn in stdout).")
     return parser
+
+
+def build_rules_engine(path: Path, codes: Codes) -> RulesEngine:
+    """Thư mục thì `YamlRulesEngine`, file thì `StubRulesEngine`."""
+    if path.is_dir():
+        return YamlRulesEngine.load(path, codes)
+    return StubRulesEngine.load(path)
+
+
+def build_checklists(path: Path, codes: Codes) -> Checklists:
+    """Thư mục thì `YamlChecklists`, file thì `StubChecklists`."""
+    if path.is_dir():
+        return YamlChecklists.load(path, codes)
+    return StubChecklists.load(path)
 
 
 async def _run(args: argparse.Namespace) -> int:
@@ -343,17 +363,18 @@ async def _run(args: argparse.Namespace) -> int:
     else:
         law_store = InMemoryLawStore.load(Path(str(args.laws)))
 
+    codes = load_codes()
     deps = AgentDeps(
         llm=llm,
         law_store=law_store,
-        rules_engine=StubRulesEngine.load(Path(str(args.rules))),
-        checklists=StubChecklists.load(Path(str(args.checklists))),
+        rules_engine=build_rules_engine(Path(str(args.rules)), codes),
+        checklists=build_checklists(Path(str(args.checklists)), codes),
         trace=trace,
         clock=time.monotonic,
         cancel=CancelToken(),
         config=AgentConfig(),
         prompts=PromptSet.load(),
-        codes=load_codes(),
+        codes=codes,
     )
 
     sinks: list[EventSink] = [_StdoutSink()]

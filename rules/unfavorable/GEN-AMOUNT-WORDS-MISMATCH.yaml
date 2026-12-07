@@ -1,0 +1,35 @@
+id: GEN-AMOUNT-WORDS-MISMATCH
+category: unfavorable
+group: B4
+title: "Số tiền bằng số và bằng chữ không khớp"
+contract_types: [all]
+topics: [any]
+severity: medium
+confidence: high
+basis_kind: none
+effective_from: 2000-01-01   # không có căn cứ luật, áp dụng mọi ngày
+facts:
+  amounts:
+    kind: amount_pair
+condition: "amounts.digits != amounts.words"
+explanation: "Số tiền ghi bằng số ({amounts.digits} đồng) không khớp số tiền ghi bằng chữ ({amounts.words} đồng)."
+suggestion: "Thống nhất số tiền bằng số và bằng chữ; xác định rõ số nào được ưu tiên khi hai số khác nhau."
+tests:
+  - text: "Tổng giá trị hợp đồng là 500.000.000 đ (Bằng chữ: Năm trăm triệu đồng)."
+    topics: [thanh_toan]
+    expect: {hit: false}
+  - text: "Tổng giá trị hợp đồng là 500.000.000 đ (Bằng chữ: Năm mươi triệu đồng)."
+    topics: [thanh_toan]
+    expect: {hit: true}
+  - text: "Giá hàng hóa là 12.000.000 đ (mười hai triệu đồng)."
+    topics: [thanh_toan]
+    expect: {hit: false}
+  - text: "Giá hàng hóa là 12.000.000 đ (mười triệu đồng)."
+    topics: [thanh_toan]
+    expect: {hit: true}
+  - text: "Giá hàng hóa là 12.000.000 đồng (mười hai triệu đồng)."
+    topics: [thanh_toan]
+    expect: {hit: false}
+  - text: "Giá hàng hóa là 12.000.000 đồng (mười triệu đồng)."
+    topics: [thanh_toan]
+    expect: {hit: true}

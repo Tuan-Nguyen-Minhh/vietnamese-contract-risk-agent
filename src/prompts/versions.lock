@@ -7,6 +7,10 @@
     "version": 1,
     "sha256": "278ac6c374b9396ad102580c2fc995bc1038d0b15897bb98c8b2abae1f3565df"
   },
+  "b3_extract": {
+    "version": 1,
+    "sha256": "41f3bb1ae8ce7da2d10c0b6149966b949f20904edbdfccf9a2ea2e9d4dd9c828"
+  },
   "b3_loop": {
     "version": 1,
     "sha256": "b4d87ab4cb1ce85f696184bf2b2370ad8cf8e6bcd7573a710bde4f65e9e53ddb"
