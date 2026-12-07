@@ -141,7 +141,7 @@ Số sau tên tài liệu là số mục, ví dụ "Spec Agent §10" là mục 1
 | Đồng bộ | `sync_db.py` chỉ embed đoạn mới hoặc đổi chữ (`content_hash`); cập nhật nóng qua `corpus_hash` | Đã chốt | Spec KL §8.5, §9 |
 | Hạ chế độ | Embedding lỗi hoặc hết quota thì chỉ dùng BM25 | Đã chốt | Spec KL §9.3 |
 | Reranker | Chưa dùng; thêm khi recall@k cho thấy cần | Đã chốt | Spec KL §2 |
-| Đo chất lượng retrieval | 60–100 câu LLM soạn, người dùng duyệt; recall@5/10, MRR theo chế độ | Đã chốt | Spec KL §11 |
+| Đo chất lượng retrieval | 120–150 câu LLM soạn, người dùng duyệt; recall@5/10, MRR theo chế độ và theo văn bản | Đã chốt | Spec KL §11 |
 
 ### 3.6. Quy tắc và checklist (`rules/`, `checklists/`, `src/rules_engine/`)
 
