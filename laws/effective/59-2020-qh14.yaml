@@ -1,0 +1,9 @@
+law: "59/2020/QH14"
+overrides:
+  - articles: "*"
+    effective_from: 2025-07-01
+    reason: "Luật sửa đổi, bổ sung 76/2025/QH15 có hiệu lực 2025-07-01 đã được tính vào bản hiện hành"
+    source: "76/2025/QH15; effFrom=2025-07-01; kiểm ở lát trước; Ngày hiệu lực 01/07/2025; https://congbao.chinhphu.vn/van-ban/luat-so-76-2025-qh15-45505.htm"
+    origin: manual
+    reviewed_by: "tuan"
+versions: []

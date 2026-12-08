@@ -177,9 +177,9 @@
   known_amendments: ["131/2025/QH15"]
   fetched_at: null
   effective_from: 2006-07-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 222
+  reviewed_by: "tuan"
 - law: "59/2020/QH14"
   slug: "59-2020-qh14"
   doc_type: luat
@@ -190,9 +190,9 @@
   known_amendments: ["76/2025/QH15"]
   fetched_at: null
   effective_from: 2021-01-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 218
+  reviewed_by: "tuan"
 - law: "143/2025/QH15"
   slug: "143-2025-qh15"
   doc_type: luat
@@ -203,9 +203,9 @@
   known_amendments: []
   fetched_at: null
   effective_from: 2026-03-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 52
+  reviewed_by: "tuan"
 - law: "135/2025/QH15"
   slug: "135-2025-qh15"
   doc_type: luat
@@ -216,9 +216,9 @@
   known_amendments: []
   fetched_at: null
   effective_from: 2026-07-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 95
+  reviewed_by: "tuan"
 - law: "210/2026/NĐ-CP"
   slug: "210-2026-nd-cp"
   doc_type: nghi_dinh
@@ -229,6 +229,6 @@
   known_amendments: []
   fetched_at: null
   effective_from: 2026-07-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 34
+  reviewed_by: "tuan"
