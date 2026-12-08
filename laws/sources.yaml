@@ -68,7 +68,7 @@
   doc_type: luat
   name: "Luật Trọng tài thương mại 2010"
   short_label: "Luật Trọng tài thương mại 2010"
-  source_url: "https://vbpl.vn/en/van-ban/chi-tiet/luat-trong-tai-thuong-mai-so-54-2010-qh12--25700"
+  source_url: "https://vbpl.vn/van-ban/chi-tiet/van-ban-hop-nhat-so-60-vbhn-vpqh-trong-tai-thuong-mai--182339"
   consolidated: "60/VBHN-VPQH"
   known_amendments: ["81/2025/QH15"]
   fetched_at: null
@@ -86,9 +86,9 @@
   known_amendments: ["60/2024/QH15"]
   fetched_at: null
   effective_from: 2024-07-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 53
+  reviewed_by: "tuan"
 - law: "19/2023/QH15"
   slug: "19-2023-qh15"
   doc_type: luat
