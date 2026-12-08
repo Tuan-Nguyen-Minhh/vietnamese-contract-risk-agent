@@ -15,6 +15,7 @@ _APPENDIX_RE = re.compile(r"^Phụ lục\b", re.IGNORECASE)
 _APPENDIX_HEAD_RE = re.compile(
     r"^Phụ lục(\s+số)?(\s+[IVXLC\d]+(\s*[:.\-–].*)?)?$", re.IGNORECASE
 )
+_APPENDED_DOCUMENT_RE = re.compile(r"^Số\s*:\s*\S", re.IGNORECASE)
 _DETECT_RE = re.compile(
     r"^(?:Luật\s+số|Bộ\s+luật\s+số|Nghị\s+định\s+số|Số)\s*:\s*(\d+/\d{4}/\S+)",
     re.IGNORECASE,
@@ -69,6 +70,9 @@ def parse_law_html(html: str, law: str) -> ParsedLaw:
 
     for line in lines:
         if _is_appendix(line):
+            break
+        if current is not None and _APPENDED_DOCUMENT_RE.match(line):
+            close()
             break
         if (m := _CHAPTER_RE.match(line)) is not None:
             close()

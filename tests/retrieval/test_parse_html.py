@@ -116,7 +116,7 @@ _REPO_ROOT = Path(__file__).parent.parent.parent
     [
         ("vbpl_sample_luat.html", "91-2015-qh13.html", "91/2015/QH13"),
         ("vbpl_sample_nghi_dinh.html", "145-2020-nd-cp.html", "145/2020/NĐ-CP"),
-        ("vbpl_sample_vbhn.html", "54-2010-qh12.html", "54/2010/QH12"),
+        ("vbpl_sample_vbhn.html", "54-2010-qh12-goc.html", "54/2010/QH12"),
     ],
 )
 def test_vbpl_real_rsc_samples_match_original_first_two_articles(
@@ -181,3 +181,21 @@ def test_appendix_body_sentences_do_not_stop(line: str) -> None:
     p = parse_law_html(_appendix_html(line), LAW)
     assert line in p.articles[0].text
     assert "sau phụ lục" in p.articles[0].text
+
+
+def test_appended_document_does_not_reopen_articles() -> None:
+    html = (
+        "<p>Chương I</p>"
+        "<p>Điều 1. Phạm vi điều chỉnh</p>"
+        "<p>1. Luật này quy định giả.</p>"
+        "<p>CHỦ TỊCH QUỐC HỘI</p>"
+        "<p>Số: 06 /2024/TT-BTTTT Hà Nội, ngày 01 tháng 7 năm 2024</p>"
+        "<p>THÔNG TƯ</p>"
+        "<p>Điều 1. Phạm vi điều chỉnh</p>"
+        "<p>Thông tư này quy định khác.</p>"
+    )
+    p = parse_law_html(html, LAW)
+    assert [a.article for a in p.articles] == ["1"]
+    assert p.articles[0].title == "Phạm vi điều chỉnh"
+    assert "Thông tư này" not in p.articles[0].text
+    assert "Số:" not in p.articles[0].text
