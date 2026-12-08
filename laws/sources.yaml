@@ -99,9 +99,9 @@
   known_amendments: []
   fetched_at: null
   effective_from: 2024-07-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 80
+  reviewed_by: "tuan"
 - law: "27/2023/QH15"
   slug: "27-2023-qh15"
   doc_type: luat
@@ -112,9 +112,9 @@
   known_amendments: ["43/2024/QH15"]
   fetched_at: null
   effective_from: 2024-08-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 198
+  reviewed_by: "tuan"
 - law: "29/2023/QH15"
   slug: "29-2023-qh15"
   doc_type: luat
@@ -125,9 +125,9 @@
   known_amendments: []
   fetched_at: null
   effective_from: 2024-08-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 83
+  reviewed_by: "tuan"
 - law: "31/2024/QH15"
   slug: "31-2024-qh15"
   doc_type: luat
@@ -138,9 +138,9 @@
   known_amendments: []
   fetched_at: null
   effective_from: 2025-01-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 260
+  reviewed_by: "tuan"
 - law: "91/2025/QH15"
   slug: "91-2025-qh15"
   doc_type: luat
