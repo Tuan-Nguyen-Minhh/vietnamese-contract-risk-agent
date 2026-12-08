@@ -151,9 +151,9 @@
   known_amendments: []
   fetched_at: null
   effective_from: 2026-01-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 39
+  reviewed_by: "tuan"
 - law: "356/2025/NĐ-CP"
   slug: "356-2025-nd-cp"
   doc_type: nghi_dinh
@@ -164,9 +164,9 @@
   known_amendments: []
   fetched_at: null
   effective_from: 2026-01-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 42
+  reviewed_by: "tuan"
 - law: "50/2005/QH11"
   slug: "50-2005-qh11"
   doc_type: luat
