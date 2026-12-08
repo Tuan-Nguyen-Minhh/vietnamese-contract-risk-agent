@@ -1,4 +1,4 @@
-"""Tách `laws/raw/<slug>.html` thành `laws/parsed/<slug>.yaml`.
+"""Tách `laws/raw/<slug>.docx` hoặc `.html` thành `laws/parsed/<slug>.yaml`.
 
 Có chú thích văn bản hợp nhất thì ghi thêm nháp `laws/effective/<slug>.yaml`.
 
@@ -21,7 +21,11 @@ from src.retrieval.amendments import (
     unmatched_footnotes,
 )
 from src.retrieval.corpus import load_effective, load_sources
-from src.retrieval.parse_html import parse_law_html
+from src.retrieval.parse_html import (
+    parse_law_docx,
+    parse_law_html,
+    unmatched_footnotes_docx,
+)
 from src.retrieval.store import normalize_law
 
 
@@ -35,8 +39,12 @@ def run(slug: str, laws_dir: Path) -> None:
     source = next((s for s in load_sources(laws_dir) if s.slug == slug), None)
     if source is None:
         raise SystemExit(f"Không có '{slug}' trong sources.yaml")
-    html = (laws_dir / "raw" / f"{slug}.html").read_text(encoding="utf-8")
-    parsed = parse_law_html(html, source.law)
+    raw_docx = laws_dir / "raw" / f"{slug}.docx"
+    if raw_docx.exists():
+        parsed = parse_law_docx(raw_docx, source.law)
+    else:
+        html = (laws_dir / "raw" / f"{slug}.html").read_text(encoding="utf-8")
+        parsed = parse_law_html(html, source.law)
     _write_yaml(laws_dir / "parsed" / f"{slug}.yaml", parsed.model_dump())
     if parsed.notes:
         existing = load_effective(laws_dir, slug)
@@ -48,7 +56,10 @@ def run(slug: str, laws_dir: Path) -> None:
     same = detected is None or normalize_law(detected) == normalize_law(source.law)
     note = "" if same else f" (CHÚ Ý: văn bản ghi {detected})"
     print(f"{slug}: {len(parsed.articles)} điều, {len(parsed.notes)} chú thích{note}")
-    unmatched = unmatched_footnotes(html)
+    if raw_docx.exists():
+        unmatched = unmatched_footnotes_docx(raw_docx)
+    else:
+        unmatched = unmatched_footnotes(html)
     if unmatched:
         print(f"{len(unmatched)} chú thích không nhận dạng được (cần xem tay):")
         for line in unmatched:

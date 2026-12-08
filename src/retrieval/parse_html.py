@@ -3,9 +3,20 @@
 from __future__ import annotations
 
 import re
+import zipfile
+from pathlib import Path
+from xml.etree import ElementTree as ET
 
-from src.retrieval.amendments import extract_amendment_notes, html_to_lines
-from src.retrieval.models import ParsedArticle, ParsedClause, ParsedLaw
+from docx import Document
+
+from src.guardrails.text import nfc
+from src.retrieval.amendments import (
+    extract_amendment_notes,
+    extract_amendment_notes_from_lines,
+    html_to_lines,
+    unmatched_footnotes_from_lines,
+)
+from src.retrieval.models import AmendmentNote, ParsedArticle, ParsedClause, ParsedLaw
 
 _CHAPTER_RE = re.compile(r"^Chương\s+([IVXLC]+)\b", re.IGNORECASE)
 _SECTION_RE = re.compile(r"^Mục\s+\d+", re.IGNORECASE)
@@ -55,8 +66,7 @@ class _Builder:
         )
 
 
-def parse_law_html(html: str, law: str) -> ParsedLaw:
-    lines = html_to_lines(html, drop_footnotes=True)
+def _parse_lines(lines: list[str], law: str, notes: list[AmendmentNote]) -> ParsedLaw:
     detected: str | None = None
     articles: list[ParsedArticle] = []
     current: _Builder | None = None
@@ -92,9 +102,78 @@ def parse_law_html(html: str, law: str) -> ParsedLaw:
             if dm:
                 detected = dm.group(1)
     close()
-    return ParsedLaw(
-        law=law,
-        detected_law=detected,
-        articles=articles,
-        notes=extract_amendment_notes(html),
+    return ParsedLaw(law=law, detected_law=detected, articles=articles, notes=notes)
+
+
+def parse_law_html(html: str, law: str) -> ParsedLaw:
+    lines = html_to_lines(html, drop_footnotes=True)
+    return _parse_lines(lines, law, extract_amendment_notes(html))
+
+
+_DOCX_NS = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+_DOCX_SKIPPED_FOOTNOTE_TYPES = {"separator", "continuationSeparator", "continuationNotice"}
+_FOOTNOTE_LINE_RE = re.compile(r"^\[\d+\]\s")
+
+
+def _clean_docx_line(raw: str) -> str:
+    line = nfc(raw).replace("\xa0", " ")
+    line = re.sub(r"\s+", " ", line).strip()
+    return re.sub(r"^Ðiều\b", "Điều", line, count=1, flags=re.IGNORECASE)
+
+
+def _docx_to_lines(path: Path) -> list[str]:
+    document = Document(str(path))
+    lines: list[str] = []
+    for paragraph in document.paragraphs:
+        line = _clean_docx_line(paragraph.text)
+        if line:
+            lines.append(line)
+    return lines
+
+
+def _docx_xml_paragraph_text(paragraph: ET.Element) -> str:
+    return "".join(text.text or "" for text in paragraph.findall(".//w:t", _DOCX_NS))
+
+
+def _docx_footnote_lines(path: Path) -> list[str]:
+    with zipfile.ZipFile(path) as archive:
+        if "word/footnotes.xml" not in archive.namelist():
+            return []
+        root = ET.fromstring(archive.read("word/footnotes.xml"))
+
+    lines: list[str] = []
+    w_id = "{" + _DOCX_NS["w"] + "}id"
+    w_type = "{" + _DOCX_NS["w"] + "}type"
+    for footnote in root.findall("w:footnote", _DOCX_NS):
+        if footnote.attrib.get(w_type, "") in _DOCX_SKIPPED_FOOTNOTE_TYPES:
+            continue
+        if not footnote.attrib.get(w_id, ""):
+            continue
+        paragraphs = [
+            cleaned
+            for p in footnote.findall(".//w:p", _DOCX_NS)
+            if (cleaned := _clean_docx_line(_docx_xml_paragraph_text(p)))
+        ]
+        if not paragraphs:
+            continue
+        text = _clean_docx_line(" ".join(paragraphs))
+        lines.append(f"[{len(lines) + 1}] {text}")
+    return lines
+
+
+def parse_law_docx(path: Path, law: str) -> ParsedLaw:
+    body_lines = _docx_to_lines(path)
+    note_lines = [line for line in body_lines if _FOOTNOTE_LINE_RE.match(line)]
+    note_lines.extend(_docx_footnote_lines(path))
+    article_lines = [line for line in body_lines if not _FOOTNOTE_LINE_RE.match(line)]
+    return _parse_lines(
+        article_lines,
+        law,
+        extract_amendment_notes_from_lines(note_lines),
     )
+
+
+def unmatched_footnotes_docx(path: Path) -> list[str]:
+    lines = [line for line in _docx_to_lines(path)]
+    lines.extend(_docx_footnote_lines(path))
+    return unmatched_footnotes_from_lines(lines)

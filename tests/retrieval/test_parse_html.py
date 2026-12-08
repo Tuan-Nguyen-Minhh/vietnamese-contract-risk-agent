@@ -123,9 +123,10 @@ def test_vbpl_real_rsc_samples_match_original_first_two_articles(
     sample_name: str, source_name: str, law: str
 ) -> None:
     sample = parse_law_html((RAW / sample_name).read_text(encoding="utf-8"), law)
-    original = parse_law_html(
-        (_REPO_ROOT / "laws" / "raw" / source_name).read_text(encoding="utf-8"), law
-    )
+    original_path = _REPO_ROOT / "laws" / "raw" / source_name
+    if not original_path.exists():
+        original_path = RAW / source_name
+    original = parse_law_html(original_path.read_text(encoding="utf-8"), law)
 
     assert len(sample.articles) == 2
     assert [a.article for a in sample.articles] == ["1", "2"]

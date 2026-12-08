@@ -71,6 +71,24 @@ def test_run_rerun_preserves_manual_and_reviewed(laws_dir: Path) -> None:
     assert again.law == "03/2026/TEST"
 
 
+def test_run_prefers_docx_when_present(laws_dir: Path) -> None:
+    from docx import Document
+
+    slug = "03-2026-vbhn-test"
+    raw_docx = laws_dir / "raw" / f"{slug}.docx"
+    doc = Document()
+    doc.add_paragraph("Điều 1. Nguồn DOCX")
+    doc.add_paragraph("1. Nội dung lấy từ DOCX.")
+    doc.save(str(raw_docx))
+
+    run(slug, laws_dir)
+
+    parsed = load_parsed(laws_dir, slug)
+    assert [a.article for a in parsed.articles] == ["1"]
+    assert parsed.articles[0].title == "Nguồn DOCX"
+    assert parsed.articles[0].text == "1. Nội dung lấy từ DOCX."
+
+
 def test_run_unknown_slug(laws_dir: Path) -> None:
     with pytest.raises(SystemExit):
         run("khong-ton-tai", laws_dir)

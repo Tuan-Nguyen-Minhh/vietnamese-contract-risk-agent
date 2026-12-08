@@ -90,9 +90,9 @@ def html_to_lines(html: str, *, drop_footnotes: bool) -> list[str]:
     return lines
 
 
-def extract_amendment_notes(html: str) -> list[AmendmentNote]:
+def extract_amendment_notes_from_lines(lines: list[str]) -> list[AmendmentNote]:
     notes: list[AmendmentNote] = []
-    for line in html_to_lines(html, drop_footnotes=False):
+    for line in lines:
         m = _NOTE_RE.match(line)
         if not m:
             continue
@@ -120,13 +120,17 @@ def extract_amendment_notes(html: str) -> list[AmendmentNote]:
     return notes
 
 
-def unmatched_footnotes(html: str) -> list[str]:
+def extract_amendment_notes(html: str) -> list[AmendmentNote]:
+    return extract_amendment_notes_from_lines(html_to_lines(html, drop_footnotes=False))
+
+
+def unmatched_footnotes_from_lines(lines: list[str]) -> list[str]:
     """Dòng chú thích `[n] ...` không nhận dạng được (không thành override)."""
-    return [
-        line
-        for line in html_to_lines(html, drop_footnotes=False)
-        if _FOOTNOTE_LINE_RE.match(line) and not _NOTE_RE.match(line)
-    ]
+    return [line for line in lines if _FOOTNOTE_LINE_RE.match(line) and not _NOTE_RE.match(line)]
+
+
+def unmatched_footnotes(html: str) -> list[str]:
+    return unmatched_footnotes_from_lines(html_to_lines(html, drop_footnotes=False))
 
 
 def draft_overrides(notes: list[AmendmentNote]) -> list[Override]:
