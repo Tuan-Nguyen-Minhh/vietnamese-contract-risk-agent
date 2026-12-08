@@ -73,9 +73,9 @@
   known_amendments: ["81/2025/QH15"]
   fetched_at: null
   effective_from: 2011-01-01
-  number_confirmed: false
-  expected_articles: null
-  reviewed_by: null
+  number_confirmed: true
+  expected_articles: 82
+  reviewed_by: "tuan"
 - law: "20/2023/QH15"
   slug: "20-2023-qh15"
   doc_type: luat

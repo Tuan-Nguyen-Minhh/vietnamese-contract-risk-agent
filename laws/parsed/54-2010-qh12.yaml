@@ -1,5 +1,5 @@
 law: 54/2010/QH12
-detected_law: 54/2010/QH12
+detected_law: null
 articles:
 - article: '1'
   title: Phạm vi điều chỉnh
@@ -34,17 +34,17 @@ articles:
   chapter: I
   text: 'Trong Luật này, các từ ngữ dưới đây được hiểu như sau:
 
-    1. Trọng tài thương mại là phương thức giải quyết tranh chấp do các bên thoả thuận
+    1. Trọng tài thương mại là phương thức giải quyết tranh chấp do các bên thỏa thuận
     và được tiến hành theo quy định của Luật này.
 
-    2. Thoả thuận trọng tài là thoả thuận giữa các bên về việc giải quyết bằng Trọng
+    2. Thỏa thuận trọng tài là thỏa thuận giữa các bên về việc giải quyết bằng Trọng
     tài tranh chấp có thể phát sinh hoặc đã phát sinh.
 
     3. Các bên tranh chấp là cá nhân, cơ quan, tổ chức Việt Nam hoặc nước ngoài tham
     gia tố tụng trọng tài với tư cách nguyên đơn, bị đơn.
 
     4. Tranh chấp có yếu tố nước ngoài là tranh chấp phát sinh trong quan hệ thương
-    mại, quan hệ pháp luật khác có yếu tố nước ngoài được quy định tại Bộ luật dân
+    mại, quan hệ pháp luật khác có yếu tố nước ngoài được quy định tại Bộ luật Dân
     sự.
 
     5. Trọng tài viên là người được các bên lựa chọn hoặc được Trung tâm trọng tài
@@ -54,7 +54,7 @@ articles:
     tài theo quy định của Luật này và quy tắc tố tụng của Trung tâm trọng tài đó.
 
     7. Trọng tài vụ việc là hình thức giải quyết tranh chấp theo quy định của Luật
-    này và trình tự, thủ tục do các bên thoả thuận.
+    này và trình tự, thủ tục do các bên thỏa thuận.
 
     8. Địa điểm giải quyết tranh chấp là nơi Hội đồng trọng tài tiến hành giải quyết
     tranh chấp theo sự thỏa thuận lựa chọn của các bên hoặc do Hội đồng trọng tài
@@ -78,17 +78,17 @@ articles:
     chấp do các bên thỏa thuận lựa chọn.'
   clauses:
   - clause: '1'
-    text: Trọng tài thương mại là phương thức giải quyết tranh chấp do các bên thoả
+    text: Trọng tài thương mại là phương thức giải quyết tranh chấp do các bên thỏa
       thuận và được tiến hành theo quy định của Luật này.
   - clause: '2'
-    text: Thoả thuận trọng tài là thoả thuận giữa các bên về việc giải quyết bằng
+    text: Thỏa thuận trọng tài là thỏa thuận giữa các bên về việc giải quyết bằng
       Trọng tài tranh chấp có thể phát sinh hoặc đã phát sinh.
   - clause: '3'
     text: Các bên tranh chấp là cá nhân, cơ quan, tổ chức Việt Nam hoặc nước ngoài
       tham gia tố tụng trọng tài với tư cách nguyên đơn, bị đơn.
   - clause: '4'
     text: Tranh chấp có yếu tố nước ngoài là tranh chấp phát sinh trong quan hệ thương
-      mại, quan hệ pháp luật khác có yếu tố nước ngoài được quy định tại Bộ luật dân
+      mại, quan hệ pháp luật khác có yếu tố nước ngoài được quy định tại Bộ luật Dân
       sự.
   - clause: '5'
     text: Trọng tài viên là người được các bên lựa chọn hoặc được Trung tâm trọng
@@ -98,7 +98,7 @@ articles:
       tài theo quy định của Luật này và quy tắc tố tụng của Trung tâm trọng tài đó.
   - clause: '7'
     text: Trọng tài vụ việc là hình thức giải quyết tranh chấp theo quy định của Luật
-      này và trình tự, thủ tục do các bên thoả thuận.
+      này và trình tự, thủ tục do các bên thỏa thuận.
   - clause: '8'
     text: Địa điểm giải quyết tranh chấp là nơi Hội đồng trọng tài tiến hành giải
       quyết tranh chấp theo sự thỏa thuận lựa chọn của các bên hoặc do Hội đồng trọng
@@ -123,7 +123,7 @@ articles:
 - article: '4'
   title: Nguyên tắc giải quyết tranh chấp bằng Trọng tài
   chapter: I
-  text: '1. Trọng tài viên phải tôn trọng thoả thuận của các bên nếu thỏa thuận đó
+  text: '1. Trọng tài viên phải tôn trọng thỏa thuận của các bên nếu thỏa thuận đó
     không vi phạm điều cấm và trái đạo đức xã hội.
 
     2. Trọng tài viên phải độc lập, khách quan, vô tư và tuân theo quy định của pháp
@@ -138,7 +138,7 @@ articles:
     5. Phán quyết trọng tài là chung thẩm.'
   clauses:
   - clause: '1'
-    text: Trọng tài viên phải tôn trọng thoả thuận của các bên nếu thỏa thuận đó không
+    text: Trọng tài viên phải tôn trọng thỏa thuận của các bên nếu thỏa thuận đó không
       vi phạm điều cấm và trái đạo đức xã hội.
   - clause: '2'
     text: Trọng tài viên phải độc lập, khách quan, vô tư và tuân theo quy định của
@@ -154,41 +154,41 @@ articles:
 - article: '5'
   title: Điều kiện giải quyết tranh chấp bằng Trọng tài
   chapter: I
-  text: '1. Tranh chấp được giải quyết bằng Trọng tài nếu các bên có thoả thuận trọng
+  text: '1. Tranh chấp được giải quyết bằng Trọng tài nếu các bên có thỏa thuận trọng
     tài. Thỏa thuận trọng tài có thể được lập trước hoặc sau khi xảy ra tranh chấp.
 
-    2. Trường hợp một bên tham gia thoả thuận trọng tài là cá nhân chết hoặc mất năng
-    lực hành vi, thoả thuận trọng tài vẫn có hiệu lực đối với người thừa kế hoặc người
-    đại diện theo pháp luật của người đó, trừ trường hợp các bên có thoả thuận khác.
+    2. Trường hợp một bên tham gia thỏa thuận trọng tài là cá nhân chết hoặc mất năng
+    lực hành vi, thỏa thuận trọng tài vẫn có hiệu lực đối với người thừa kế hoặc người
+    đại diện theo pháp luật của người đó, trừ trường hợp các bên có thỏa thuận khác.
 
     3. Trường hợp một bên tham gia thỏa thuận trọng tài là tổ chức phải chấm dứt hoạt
     động, bị phá sản, giải thể, hợp nhất, sáp nhập, chia, tách hoặc chuyển đổi hình
     thức tổ chức, thỏa thuận trọng tài vẫn có hiệu lực đối với tổ chức tiếp nhận quyền
-    và nghĩa vụ của tổ chức đó, trừ trường hợp các bên có thoả thuận khác.'
+    và nghĩa vụ của tổ chức đó, trừ trường hợp các bên có thỏa thuận khác.'
   clauses:
   - clause: '1'
-    text: Tranh chấp được giải quyết bằng Trọng tài nếu các bên có thoả thuận trọng
+    text: Tranh chấp được giải quyết bằng Trọng tài nếu các bên có thỏa thuận trọng
       tài. Thỏa thuận trọng tài có thể được lập trước hoặc sau khi xảy ra tranh chấp.
   - clause: '2'
-    text: Trường hợp một bên tham gia thoả thuận trọng tài là cá nhân chết hoặc mất
-      năng lực hành vi, thoả thuận trọng tài vẫn có hiệu lực đối với người thừa kế
-      hoặc người đại diện theo pháp luật của người đó, trừ trường hợp các bên có thoả
+    text: Trường hợp một bên tham gia thỏa thuận trọng tài là cá nhân chết hoặc mất
+      năng lực hành vi, thỏa thuận trọng tài vẫn có hiệu lực đối với người thừa kế
+      hoặc người đại diện theo pháp luật của người đó, trừ trường hợp các bên có thỏa
       thuận khác.
   - clause: '3'
     text: Trường hợp một bên tham gia thỏa thuận trọng tài là tổ chức phải chấm dứt
       hoạt động, bị phá sản, giải thể, hợp nhất, sáp nhập, chia, tách hoặc chuyển
       đổi hình thức tổ chức, thỏa thuận trọng tài vẫn có hiệu lực đối với tổ chức
-      tiếp nhận quyền và nghĩa vụ của tổ chức đó, trừ trường hợp các bên có thoả thuận
+      tiếp nhận quyền và nghĩa vụ của tổ chức đó, trừ trường hợp các bên có thỏa thuận
       khác.
 - article: '6'
-  title: Toà án từ chối thụ lý trong trường hợp có thoả thuận trọng tài
+  title: Tòa án từ chối thụ lý trong trường hợp có thỏa thuận trọng tài
   chapter: I
-  text: Trong trường hợp các bên tranh chấp đã có thoả thuận trọng tài mà một bên
-    khởi kiện tại Toà án thì Toà án phải từ chối thụ lý, trừ trường hợp thoả thuận
-    trọng tài vô hiệu hoặc thoả thuận trọng tài không thể thực hiện được.
+  text: Trong trường hợp các bên tranh chấp đã có thỏa thuận trọng tài mà một bên
+    khởi kiện tại Tòa án thì Tòa án phải từ chối thụ lý, trừ trường hợp thỏa thuận
+    trọng tài vô hiệu hoặc thỏa thuận trọng tài không thể thực hiện được.
   clauses: []
 - article: '7'
-  title: Xác định Toà án có thẩm quyền đối với hoạt động trọng tài
+  title: Xác định Tòa án có thẩm quyền đối với hoạt động trọng tài
   chapter: I
   text: '1. Trường hợp các bên đã có thỏa thuận lựa chọn một Tòa án cụ thể thì Tòa
     án có thẩm quyền là Tòa án được các bên lựa chọn.
@@ -200,8 +200,10 @@ articles:
     thì Tòa án có thẩm quyền là Tòa án nơi cư trú của bị đơn nếu bị đơn là cá nhân
     hoặc nơi có trụ sở của bị đơn nếu bị đơn là tổ chức. Trường hợp có nhiều bị đơn
     thì Tòa án có thẩm quyền là Tòa án nơi cư trú hoặc nơi có trụ sở của một trong
-    các bị đơn đó. Trường hợp bị đơn có nơi cư trú hoặc trụ sở ở nước ngoài thì Tòa
-    án có thẩm quyền là Tòa án nơi cư trú hoặc nơi có trụ sở của nguyên đơn;
+    các bị đơn đó.
+
+    Trường hợp bị đơn có nơi cư trú hoặc trụ sở ở nước ngoài thì Tòa án có thẩm quyền
+    là Tòa án nơi cư trú hoặc nơi có trụ sở của nguyên đơn;
 
     b) Đối với việc thay đổi Trọng tài viên của Hội đồng trọng tài vụ việc thì Tòa
     án có thẩm quyền là Tòa án nơi Hội đồng trọng tài giải quyết tranh chấp;
@@ -224,8 +226,13 @@ articles:
     thì Tòa án có thẩm quyền là Tòa án nơi Hội đồng trọng tài đã tuyên phán quyết
     trọng tài.
 
-    3. Tòa án có thẩm quyền đối với hoạt động trọng tài quy định tại khoản 1 và khoản
-    2 Điều này là Tòa án nhân dân tỉnh, thành phố trực thuộc trung ương.'
+    3. Tòa án có thẩm quyền đối với hoạt động trọng tài quy định tại khoản 1 và điểm
+    a, b, c, d, đ và e khoản 2 Điều này là Tòa án nhân dân khu vực.
+
+    Tòa án có thẩm quyền đối với hoạt động trọng tài quy định tại điểm g khoản 2 Điều
+    này là một số Tòa án nhân dân cấp tỉnh. Ủy ban Thường vụ Quốc hội quy định phạm
+    vi thẩm quyền theo lãnh thổ của một số Tòa án nhân dân cấp tỉnh đối với yêu cầu
+    quy định tại điểm g khoản 2 Điều này.'
   clauses:
   - clause: '1'
     text: Trường hợp các bên đã có thỏa thuận lựa chọn một Tòa án cụ thể thì Tòa án
@@ -238,9 +245,10 @@ articles:
       thì Tòa án có thẩm quyền là Tòa án nơi cư trú của bị đơn nếu bị đơn là cá nhân
       hoặc nơi có trụ sở của bị đơn nếu bị đơn là tổ chức. Trường hợp có nhiều bị
       đơn thì Tòa án có thẩm quyền là Tòa án nơi cư trú hoặc nơi có trụ sở của một
-      trong các bị đơn đó. Trường hợp bị đơn có nơi cư trú hoặc trụ sở ở nước ngoài
-      thì Tòa án có thẩm quyền là Tòa án nơi cư trú hoặc nơi có trụ sở của nguyên
-      đơn;
+      trong các bị đơn đó.
+
+      Trường hợp bị đơn có nơi cư trú hoặc trụ sở ở nước ngoài thì Tòa án có thẩm
+      quyền là Tòa án nơi cư trú hoặc nơi có trụ sở của nguyên đơn;
 
       b) Đối với việc thay đổi Trọng tài viên của Hội đồng trọng tài vụ việc thì Tòa
       án có thẩm quyền là Tòa án nơi Hội đồng trọng tài giải quyết tranh chấp;
@@ -263,31 +271,36 @@ articles:
       việc thì Tòa án có thẩm quyền là Tòa án nơi Hội đồng trọng tài đã tuyên phán
       quyết trọng tài.'
   - clause: '3'
-    text: Tòa án có thẩm quyền đối với hoạt động trọng tài quy định tại khoản 1 và
-      khoản 2 Điều này là Tòa án nhân dân tỉnh, thành phố trực thuộc trung ương.
+    text: 'Tòa án có thẩm quyền đối với hoạt động trọng tài quy định tại khoản 1 và
+      điểm a, b, c, d, đ và e khoản 2 Điều này là Tòa án nhân dân khu vực.
+
+      Tòa án có thẩm quyền đối với hoạt động trọng tài quy định tại điểm g khoản 2
+      Điều này là một số Tòa án nhân dân cấp tỉnh. Ủy ban Thường vụ Quốc hội quy định
+      phạm vi thẩm quyền theo lãnh thổ của một số Tòa án nhân dân cấp tỉnh đối với
+      yêu cầu quy định tại điểm g khoản 2 Điều này.'
 - article: '8'
   title: Xác định Cơ quan thi hành án có thẩm quyền thi hành phán quyết trọng tài,
     quyết định áp dụng biện pháp khẩn cấp tạm thời của Hội đồng trọng tài
   chapter: I
   text: '1. Cơ quan thi hành án dân sự có thẩm quyền thi hành phán quyết trọng tài
-    là Cơ quan thi hành án dân sự tỉnh, thành phố trực thuộc trung ương nơi Hội đồng
+    là Cơ quan thi hành án dân sự tỉnh, thành phố trực thuộc Trung ương nơi Hội đồng
     trọng tài ra phán quyết.
 
     2. Cơ quan thi hành án dân sự có thẩm quyền thi hành quyết định áp dụng biện pháp
     khẩn cấp tạm thời của Hội đồng trọng tài là Cơ quan thi hành án dân sự tỉnh, thành
-    phố trực thuộc trung ương nơi biện pháp khẩn cấp tạm thời cần được áp dụng.'
+    phố trực thuộc Trung ương nơi biện pháp khẩn cấp tạm thời cần được áp dụng.'
   clauses:
   - clause: '1'
     text: Cơ quan thi hành án dân sự có thẩm quyền thi hành phán quyết trọng tài là
-      Cơ quan thi hành án dân sự tỉnh, thành phố trực thuộc trung ương nơi Hội đồng
+      Cơ quan thi hành án dân sự tỉnh, thành phố trực thuộc Trung ương nơi Hội đồng
       trọng tài ra phán quyết.
   - clause: '2'
     text: Cơ quan thi hành án dân sự có thẩm quyền thi hành quyết định áp dụng biện
       pháp khẩn cấp tạm thời của Hội đồng trọng tài là Cơ quan thi hành án dân sự
-      tỉnh, thành phố trực thuộc trung ương nơi biện pháp khẩn cấp tạm thời cần được
+      tỉnh, thành phố trực thuộc Trung ương nơi biện pháp khẩn cấp tạm thời cần được
       áp dụng.
 - article: '9'
-  title: Thương lượng, hoà giải trong tố tụng trọng tài
+  title: Thương lượng, hòa giải trong tố tụng trọng tài
   chapter: I
   text: Trong quá trình tố tụng trọng tài, các bên có quyền tự do thương lượng, thỏa
     thuận với nhau về việc giải quyết tranh chấp hoặc yêu cầu Hội đồng trọng tài hòa
@@ -319,25 +332,25 @@ articles:
 - article: '11'
   title: Địa điểm giải quyết tranh chấp bằng Trọng tài
   chapter: I
-  text: '1. Các bên có quyền thoả thuận địa điểm giải quyết tranh chấp; trường hợp
-    không có thoả thuận thì Hội đồng trọng tài quyết định. Địa điểm giải quyết tranh
+  text: '1. Các bên có quyền thỏa thuận địa điểm giải quyết tranh chấp; trường hợp
+    không có thỏa thuận thì Hội đồng trọng tài quyết định. Địa điểm giải quyết tranh
     chấp có thể ở trong lãnh thổ Việt Nam hoặc ngoài lãnh thổ Việt Nam.
 
-    2. Trừ trường hợp các bên có thoả thuận khác, Hội đồng trọng tài có thể tiến hành
+    2. Trừ trường hợp các bên có thỏa thuận khác, Hội đồng trọng tài có thể tiến hành
     phiên họp tại địa điểm được xem là thích hợp cho việc trao đổi ý kiến giữa các
     thành viên của Hội đồng trọng tài, việc lấy lời khai của người làm chứng, tham
-    vấn ý kiến các chuyên gia hoặc tiến hành việc giám định hàng hoá, tài sản hoặc
+    vấn ý kiến các chuyên gia hoặc tiến hành việc giám định hàng hóa, tài sản hoặc
     tài liệu khác.'
   clauses:
   - clause: '1'
-    text: Các bên có quyền thoả thuận địa điểm giải quyết tranh chấp; trường hợp không
-      có thoả thuận thì Hội đồng trọng tài quyết định. Địa điểm giải quyết tranh chấp
+    text: Các bên có quyền thỏa thuận địa điểm giải quyết tranh chấp; trường hợp không
+      có thỏa thuận thì Hội đồng trọng tài quyết định. Địa điểm giải quyết tranh chấp
       có thể ở trong lãnh thổ Việt Nam hoặc ngoài lãnh thổ Việt Nam.
   - clause: '2'
-    text: Trừ trường hợp các bên có thoả thuận khác, Hội đồng trọng tài có thể tiến
+    text: Trừ trường hợp các bên có thỏa thuận khác, Hội đồng trọng tài có thể tiến
       hành phiên họp tại địa điểm được xem là thích hợp cho việc trao đổi ý kiến giữa
       các thành viên của Hội đồng trọng tài, việc lấy lời khai của người làm chứng,
-      tham vấn ý kiến các chuyên gia hoặc tiến hành việc giám định hàng hoá, tài sản
+      tham vấn ý kiến các chuyên gia hoặc tiến hành việc giám định hàng hóa, tài sản
       hoặc tài liệu khác.
 - article: '12'
   title: Gửi thông báo và trình tự gửi thông báo
@@ -461,7 +474,7 @@ articles:
     3. Bộ Tư pháp chịu trách nhiệm trước Chính phủ thực hiện quản lý nhà nước về Trọng
     tài.
 
-    4. Sở Tư pháp tỉnh, thành phố trực thuộc trung ương giúp Bộ Tư pháp thực hiện
+    4. Sở Tư pháp tỉnh, thành phố trực thuộc Trung ương giúp Bộ Tư pháp thực hiện
     một số nhiệm vụ theo quy định của Chính phủ và quy định tại Luật này.'
   clauses:
   - clause: '1'
@@ -489,18 +502,18 @@ articles:
     text: Bộ Tư pháp chịu trách nhiệm trước Chính phủ thực hiện quản lý nhà nước về
       Trọng tài.
   - clause: '4'
-    text: Sở Tư pháp tỉnh, thành phố trực thuộc trung ương giúp Bộ Tư pháp thực hiện
+    text: Sở Tư pháp tỉnh, thành phố trực thuộc Trung ương giúp Bộ Tư pháp thực hiện
       một số nhiệm vụ theo quy định của Chính phủ và quy định tại Luật này.
 - article: '16'
-  title: Hình thức thoả thuận trọng tài
+  title: Hình thức thỏa thuận trọng tài
   chapter: II
   text: '1. Thỏa thuận trọng tài có thể được xác lập dưới hình thức điều khoản trọng
     tài trong hợp đồng hoặc dưới hình thức thỏa thuận riêng.
 
-    2. Thoả thuận trọng tài phải được xác lập dưới dạng văn bản. Các hình thức thỏa
+    2. Thỏa thuận trọng tài phải được xác lập dưới dạng văn bản. Các hình thức thỏa
     thuận sau đây cũng được coi là xác lập dưới dạng văn bản:
 
-    a) Thoả thuận được xác lập qua trao đổi giữa các bên bằng telegram, fax, telex,
+    a) Thỏa thuận được xác lập qua trao đổi giữa các bên bằng telegram, fax, telex,
     thư điện tử và các hình thức khác theo quy định của pháp luật;
 
     b) Thỏa thuận được xác lập thông qua trao đổi thông tin bằng văn bản giữa các
@@ -513,16 +526,16 @@ articles:
     trọng tài như hợp đồng, chứng từ, điều lệ công ty và những tài liệu tương tự khác;
 
     đ) Qua trao đổi về đơn kiện và bản tự bảo vệ mà trong đó thể hiện sự tồn tại của
-    thoả thuận do một bên đưa ra và bên kia không phủ nhận.'
+    thỏa thuận do một bên đưa ra và bên kia không phủ nhận.'
   clauses:
   - clause: '1'
     text: Thỏa thuận trọng tài có thể được xác lập dưới hình thức điều khoản trọng
       tài trong hợp đồng hoặc dưới hình thức thỏa thuận riêng.
   - clause: '2'
-    text: 'Thoả thuận trọng tài phải được xác lập dưới dạng văn bản. Các hình thức
+    text: 'Thỏa thuận trọng tài phải được xác lập dưới dạng văn bản. Các hình thức
       thỏa thuận sau đây cũng được coi là xác lập dưới dạng văn bản:
 
-      a) Thoả thuận được xác lập qua trao đổi giữa các bên bằng telegram, fax, telex,
+      a) Thỏa thuận được xác lập qua trao đổi giữa các bên bằng telegram, fax, telex,
       thư điện tử và các hình thức khác theo quy định của pháp luật;
 
       b) Thỏa thuận được xác lập thông qua trao đổi thông tin bằng văn bản giữa các
@@ -536,34 +549,34 @@ articles:
       khác;
 
       đ) Qua trao đổi về đơn kiện và bản tự bảo vệ mà trong đó thể hiện sự tồn tại
-      của thoả thuận do một bên đưa ra và bên kia không phủ nhận.'
+      của thỏa thuận do một bên đưa ra và bên kia không phủ nhận.'
 - article: '17'
   title: Quyền lựa chọn phương thức giải quyết tranh chấp của người tiêu dùng
   chapter: II
   text: Đối với các tranh chấp giữa nhà cung cấp hàng hóa, dịch vụ và người tiêu dùng,
     mặc dù điều khoản trọng tài đã được ghi nhận trong các điều kiện chung về cung
-    cấp hàng hoá, dịch vụ do nhà cung cấp soạn sẵn thỏa thuận trọng tài thì người
+    cấp hàng hóa, dịch vụ do nhà cung cấp soạn sẵn thỏa thuận trọng tài thì người
     tiêu dùng vẫn được quyền lựa chọn Trọng tài hoặc Tòa án để giải quyết tranh chấp.
     Nhà cung cấp hàng hóa, dịch vụ chỉ được quyền khởi kiện tại Trọng tài nếu được
     người tiêu dùng chấp thuận.
   clauses: []
 - article: '18'
-  title: Thoả thuận trọng tài vô hiệu
+  title: Thỏa thuận trọng tài vô hiệu
   chapter: II
   text: '1. Tranh chấp phát sinh trong các lĩnh vực không thuộc thẩm quyền của Trọng
     tài quy định tại Điều 2 của Luật này.
 
-    2. Người xác lập thoả thuận trọng tài không có thẩm quyền theo quy định của pháp
+    2. Người xác lập thỏa thuận trọng tài không có thẩm quyền theo quy định của pháp
     luật.
 
-    3. Người xác lập thoả thuận trọng tài không có năng lực hành vi dân sự theo quy
-    định của Bộ luật dân sự.
+    3. Người xác lập thỏa thuận trọng tài không có năng lực hành vi dân sự theo quy
+    định của Bộ luật Dân sự.
 
-    4. Hình thức của thoả thuận trọng tài không phù hợp với quy định tại Điều 16 của
+    4. Hình thức của thỏa thuận trọng tài không phù hợp với quy định tại Điều 16 của
     Luật này.
 
-    5. Một trong các bên bị lừa dối, đe doạ, cưỡng ép trong quá trình xác lập thoả
-    thuận trọng tài và có yêu cầu tuyên bố thoả thuận trọng tài đó là vô hiệu.
+    5. Một trong các bên bị lừa dối, đe doạ, cưỡng ép trong quá trình xác lập thỏa
+    thuận trọng tài và có yêu cầu tuyên bố thỏa thuận trọng tài đó là vô hiệu.
 
     6. Thỏa thuận trọng tài vi phạm điều cấm của pháp luật.'
   clauses:
@@ -571,32 +584,32 @@ articles:
     text: Tranh chấp phát sinh trong các lĩnh vực không thuộc thẩm quyền của Trọng
       tài quy định tại Điều 2 của Luật này.
   - clause: '2'
-    text: Người xác lập thoả thuận trọng tài không có thẩm quyền theo quy định của
+    text: Người xác lập thỏa thuận trọng tài không có thẩm quyền theo quy định của
       pháp luật.
   - clause: '3'
-    text: Người xác lập thoả thuận trọng tài không có năng lực hành vi dân sự theo
-      quy định của Bộ luật dân sự.
+    text: Người xác lập thỏa thuận trọng tài không có năng lực hành vi dân sự theo
+      quy định của Bộ luật Dân sự.
   - clause: '4'
-    text: Hình thức của thoả thuận trọng tài không phù hợp với quy định tại Điều 16
+    text: Hình thức của thỏa thuận trọng tài không phù hợp với quy định tại Điều 16
       của Luật này.
   - clause: '5'
-    text: Một trong các bên bị lừa dối, đe doạ, cưỡng ép trong quá trình xác lập thoả
-      thuận trọng tài và có yêu cầu tuyên bố thoả thuận trọng tài đó là vô hiệu.
+    text: Một trong các bên bị lừa dối, đe doạ, cưỡng ép trong quá trình xác lập thỏa
+      thuận trọng tài và có yêu cầu tuyên bố thỏa thuận trọng tài đó là vô hiệu.
   - clause: '6'
     text: Thỏa thuận trọng tài vi phạm điều cấm của pháp luật.
 - article: '19'
-  title: Tính độc lập của thoả thuận trọng tài
+  title: Tính độc lập của thỏa thuận trọng tài
   chapter: II
-  text: Thoả thuận trọng tài hoàn toàn độc lập với hợp đồng. Việc thay đổi, gia hạn,
+  text: Thỏa thuận trọng tài hoàn toàn độc lập với hợp đồng. Việc thay đổi, gia hạn,
     hủy bỏ hợp đồng, hợp đồng vô hiệu hoặc không thể thực hiện được không làm mất
-    hiệu lực của thoả thuận trọng tài.
+    hiệu lực của thỏa thuận trọng tài.
   clauses: []
 - article: '20'
   title: Tiêu chuẩn Trọng tài viên
   chapter: III
   text: '1. Những người có đủ các tiêu chuẩn sau đây có thể làm Trọng tài viên:
 
-    a) Có năng lực hành vi dân sự đầy đủ theo quy định của Bộ luật dân sự;
+    a) Có năng lực hành vi dân sự đầy đủ theo quy định của Bộ luật Dân sự;
 
     b) Có trình độ đại học và đã qua thực tế công tác theo ngành đã học từ 5 năm trở
     lên;
@@ -609,7 +622,7 @@ articles:
     trong các trường hợp sau đây không được làm Trọng tài viên:
 
     a) Người đang là Thẩm phán, Kiểm sát viên, Điều tra viên, Chấp hành viên, công
-    chức thuộc Toà án nhân dân, Viện kiểm sát nhân dân, Cơ quan điều tra, Cơ quan
+    chức thuộc Tòa án nhân dân, Viện kiểm sát nhân dân, Cơ quan điều tra, Cơ quan
     thi hành án;
 
     b) Người đang là bị can, bị cáo, người đang chấp hành án hình sự hoặc đã chấp
@@ -621,7 +634,7 @@ articles:
   - clause: '1'
     text: 'Những người có đủ các tiêu chuẩn sau đây có thể làm Trọng tài viên:
 
-      a) Có năng lực hành vi dân sự đầy đủ theo quy định của Bộ luật dân sự;
+      a) Có năng lực hành vi dân sự đầy đủ theo quy định của Bộ luật Dân sự;
 
       b) Có trình độ đại học và đã qua thực tế công tác theo ngành đã học từ 5 năm
       trở lên;
@@ -634,7 +647,7 @@ articles:
       một trong các trường hợp sau đây không được làm Trọng tài viên:
 
       a) Người đang là Thẩm phán, Kiểm sát viên, Điều tra viên, Chấp hành viên, công
-      chức thuộc Toà án nhân dân, Viện kiểm sát nhân dân, Cơ quan điều tra, Cơ quan
+      chức thuộc Tòa án nhân dân, Viện kiểm sát nhân dân, Cơ quan điều tra, Cơ quan
       thi hành án;
 
       b) Người đang là bị can, bị cáo, người đang chấp hành án hình sự hoặc đã chấp
@@ -732,12 +745,13 @@ articles:
 - article: '25'
   title: Đăng ký hoạt động của Trung tâm trọng tài
   chapter: IV
-  text: Trong thời hạn 30 ngày, kể từ ngày nhận được Giấy phép thành lập, Trung tâm
-    trọng tài phải đăng ký hoạt động tại Sở Tư pháp tỉnh, thành phố trực thuộc trung
+  text: 'Trong thời hạn 30 ngày, kể từ ngày nhận được Giấy phép thành lập, Trung tâm
+    trọng tài phải đăng ký hoạt động tại Sở Tư pháp tỉnh, thành phố trực thuộc Trung
     ương nơi Trung tâm trọng tài đặt trụ sở. Hết thời hạn này nếu Trung tâm trọng
-    tài không đăng ký thì giấy phép không còn giá trị. Sở Tư pháp cấp Giấy đăng ký
-    hoạt động cho Trung tâm trọng tài chậm nhất 15 ngày, kể từ ngày nhận được yêu
-    cầu đăng ký.
+    tài không đăng ký thì giấy phép không còn giá trị.
+
+    Sở Tư pháp cấp Giấy đăng ký hoạt động cho Trung tâm trọng tài chậm nhất 15 ngày,
+    kể từ ngày nhận được yêu cầu đăng ký.'
   clauses: []
 - article: '26'
   title: Công bố thành lập Trung tâm trọng tài
@@ -783,9 +797,11 @@ articles:
     nước ngoài.
 
     4. Trung tâm trọng tài có Ban điều hành và Ban thư ký. Cơ cấu, bộ máy của Trung
-    tâm trọng tài do điều lệ của Trung tâm quy định. Ban điều hành Trung tâm trọng
-    tài gồm có Chủ tịch, một hoặc các Phó Chủ tịch, có thể có Tổng thư ký do Chủ tịch
-    Trung tâm trọng tài cử. Chủ tịch Trung tâm trọng tài là Trọng tài viên.
+    tâm trọng tài do điều lệ của Trung tâm quy định.
+
+    Ban điều hành Trung tâm trọng tài gồm có Chủ tịch, một hoặc các Phó Chủ tịch,
+    có thể có Tổng thư ký do Chủ tịch Trung tâm trọng tài cử. Chủ tịch Trung tâm trọng
+    tài là Trọng tài viên.
 
     5. Trung tâm trọng tài có danh sách Trọng tài viên.'
   clauses:
@@ -797,10 +813,12 @@ articles:
     text: Trung tâm trọng tài được lập Chi nhánh, Văn phòng đại diện ở trong nước
       và nước ngoài.
   - clause: '4'
-    text: Trung tâm trọng tài có Ban điều hành và Ban thư ký. Cơ cấu, bộ máy của Trung
-      tâm trọng tài do điều lệ của Trung tâm quy định. Ban điều hành Trung tâm trọng
-      tài gồm có Chủ tịch, một hoặc các Phó Chủ tịch, có thể có Tổng thư ký do Chủ
-      tịch Trung tâm trọng tài cử. Chủ tịch Trung tâm trọng tài là Trọng tài viên.
+    text: 'Trung tâm trọng tài có Ban điều hành và Ban thư ký. Cơ cấu, bộ máy của
+      Trung tâm trọng tài do điều lệ của Trung tâm quy định.
+
+      Ban điều hành Trung tâm trọng tài gồm có Chủ tịch, một hoặc các Phó Chủ tịch,
+      có thể có Tổng thư ký do Chủ tịch Trung tâm trọng tài cử. Chủ tịch Trung tâm
+      trọng tài là Trọng tài viên.'
   - clause: '5'
     text: Trung tâm trọng tài có danh sách Trọng tài viên.
 - article: '28'
@@ -818,7 +836,7 @@ articles:
     4. Chỉ định Trọng tài viên để thành lập Hội đồng trọng tài trong những trường
     hợp quy định tại Luật này.
 
-    5. Cung cấp dịch vụ trọng tài, hoà giải và các phương thức giải quyết tranh chấp
+    5. Cung cấp dịch vụ trọng tài, hòa giải và các phương thức giải quyết tranh chấp
     thương mại khác theo quy định của pháp luật.
 
     6. Cung cấp các dịch vụ hành chính, văn phòng và các dịch vụ khác cho việc giải
@@ -852,7 +870,7 @@ articles:
     text: Chỉ định Trọng tài viên để thành lập Hội đồng trọng tài trong những trường
       hợp quy định tại Luật này.
   - clause: '5'
-    text: Cung cấp dịch vụ trọng tài, hoà giải và các phương thức giải quyết tranh
+    text: Cung cấp dịch vụ trọng tài, hòa giải và các phương thức giải quyết tranh
       chấp thương mại khác theo quy định của pháp luật.
   - clause: '6'
     text: Cung cấp các dịch vụ hành chính, văn phòng và các dịch vụ khác cho việc
@@ -951,7 +969,7 @@ articles:
     từ khi Trung tâm trọng tài nhận được đơn khởi kiện của nguyên đơn.
 
     2. Trường hợp tranh chấp được giải quyết bằng Trọng tài vụ việc, nếu các bên không
-    có thoả thuận khác, thì thời điểm bắt đầu tố tụng trọng tài được tính từ khi bị
+    có thỏa thuận khác, thì thời điểm bắt đầu tố tụng trọng tài được tính từ khi bị
     đơn nhận được đơn khởi kiện của nguyên đơn.'
   clauses:
   - clause: '1'
@@ -960,12 +978,12 @@ articles:
       từ khi Trung tâm trọng tài nhận được đơn khởi kiện của nguyên đơn.
   - clause: '2'
     text: Trường hợp tranh chấp được giải quyết bằng Trọng tài vụ việc, nếu các bên
-      không có thoả thuận khác, thì thời điểm bắt đầu tố tụng trọng tài được tính
+      không có thỏa thuận khác, thì thời điểm bắt đầu tố tụng trọng tài được tính
       từ khi bị đơn nhận được đơn khởi kiện của nguyên đơn.
 - article: '32'
   title: Thông báo đơn khởi kiện
   chapter: V
-  text: Nếu các bên không có thoả thuận khác hoặc quy tắc tố tụng của Trung tâm trọng
+  text: Nếu các bên không có thỏa thuận khác hoặc quy tắc tố tụng của Trung tâm trọng
     tài không có quy định khác, trong thời hạn 10 ngày, kể từ ngày nhận được đơn khởi
     kiện, các tài liệu kèm theo và chứng từ nộp tạm ứng phí trọng tài, Trung tâm trọng
     tài phải gửi cho bị đơn bản sao đơn khởi kiện của nguyên đơn và những tài liệu
@@ -999,7 +1017,7 @@ articles:
     2. Phí trọng tài do Trung tâm trọng tài ấn định. Trường hợp vụ tranh chấp được
     giải quyết bởi Trọng tài vụ việc, phí trọng tài do Hội đồng trọng tài ấn định.
 
-    3. Bên thua kiện phải chịu phí trọng tài, trừ trường hợp các bên có thoả thuận
+    3. Bên thua kiện phải chịu phí trọng tài, trừ trường hợp các bên có thỏa thuận
     khác hoặc quy tắc tố tụng trọng tài quy định khác hoặc Hội đồng trọng tài có sự
     phân bổ khác.'
   clauses:
@@ -1023,7 +1041,7 @@ articles:
     text: Phí trọng tài do Trung tâm trọng tài ấn định. Trường hợp vụ tranh chấp được
       giải quyết bởi Trọng tài vụ việc, phí trọng tài do Hội đồng trọng tài ấn định.
   - clause: '3'
-    text: Bên thua kiện phải chịu phí trọng tài, trừ trường hợp các bên có thoả thuận
+    text: Bên thua kiện phải chịu phí trọng tài, trừ trường hợp các bên có thỏa thuận
       khác hoặc quy tắc tố tụng trọng tài quy định khác hoặc Hội đồng trọng tài có
       sự phân bổ khác.
 - article: '35'
@@ -1041,20 +1059,20 @@ articles:
     định Trọng tài viên.
 
     2. Đối với vụ tranh chấp được giải quyết tại Trung tâm trọng tài, nếu các bên
-    không có thoả thuận khác hoặc quy tắc tố tụng của Trung tâm trọng tài không có
+    không có thỏa thuận khác hoặc quy tắc tố tụng của Trung tâm trọng tài không có
     quy định khác, thì trong thời hạn 30 ngày, kể từ ngày nhận được đơn khởi kiện
     và các tài liệu kèm theo, bị đơn phải gửi cho Trung tâm trọng tài bản tự bảo vệ.
     Theo yêu cầu của một bên hoặc các bên, thời hạn này có thể được Trung tâm trọng
     tài gia hạn căn cứ vào tình tiết cụ thể của vụ việc.
 
     3. Đối với vụ tranh chấp được giải quyết bằng Trọng tài vụ việc, nếu các bên không
-    có thoả thuận khác, thì trong thời hạn 30 ngày, kể từ ngày nhận được đơn khởi
+    có thỏa thuận khác, thì trong thời hạn 30 ngày, kể từ ngày nhận được đơn khởi
     kiện của nguyên đơn và các tài liệu kèm theo, bị đơn phải gửi cho nguyên đơn và
     Trọng tài viên bản tự bảo vệ, tên và địa chỉ của người mà mình chọn làm Trọng
     tài viên.
 
     4. Trường hợp bị đơn cho rằng vụ tranh chấp không thuộc thẩm quyền của Trọng tài,
-    không có thoả thuận trọng tài, thoả thuận trọng tài vô hiệu hoặc thỏa thuận trọng
+    không có thỏa thuận trọng tài, thỏa thuận trọng tài vô hiệu hoặc thỏa thuận trọng
     tài không thể thực hiện được thì phải nêu rõ điều đó trong bản tự bảo vệ.
 
     5. Trường hợp bị đơn không nộp bản tự bảo vệ theo quy định tại khoản 2 và khoản
@@ -1073,20 +1091,20 @@ articles:
       chỉ định Trọng tài viên.'
   - clause: '2'
     text: Đối với vụ tranh chấp được giải quyết tại Trung tâm trọng tài, nếu các bên
-      không có thoả thuận khác hoặc quy tắc tố tụng của Trung tâm trọng tài không
+      không có thỏa thuận khác hoặc quy tắc tố tụng của Trung tâm trọng tài không
       có quy định khác, thì trong thời hạn 30 ngày, kể từ ngày nhận được đơn khởi
       kiện và các tài liệu kèm theo, bị đơn phải gửi cho Trung tâm trọng tài bản tự
       bảo vệ. Theo yêu cầu của một bên hoặc các bên, thời hạn này có thể được Trung
       tâm trọng tài gia hạn căn cứ vào tình tiết cụ thể của vụ việc.
   - clause: '3'
     text: Đối với vụ tranh chấp được giải quyết bằng Trọng tài vụ việc, nếu các bên
-      không có thoả thuận khác, thì trong thời hạn 30 ngày, kể từ ngày nhận được đơn
+      không có thỏa thuận khác, thì trong thời hạn 30 ngày, kể từ ngày nhận được đơn
       khởi kiện của nguyên đơn và các tài liệu kèm theo, bị đơn phải gửi cho nguyên
       đơn và Trọng tài viên bản tự bảo vệ, tên và địa chỉ của người mà mình chọn làm
       Trọng tài viên.
   - clause: '4'
     text: Trường hợp bị đơn cho rằng vụ tranh chấp không thuộc thẩm quyền của Trọng
-      tài, không có thoả thuận trọng tài, thoả thuận trọng tài vô hiệu hoặc thỏa thuận
+      tài, không có thỏa thuận trọng tài, thỏa thuận trọng tài vô hiệu hoặc thỏa thuận
       trọng tài không thể thực hiện được thì phải nêu rõ điều đó trong bản tự bảo
       vệ.
   - clause: '5'
@@ -1133,8 +1151,8 @@ articles:
   title: Rút đơn khởi kiện, đơn kiện lại; sửa đổi, bổ sung đơn khởi kiện, đơn kiện
     lại hoặc bản tự bảo vệ
   chapter: V
-  text: 'Trước khi Hội đồng trọng tài ra phán quyết trọng tài, các bên có quyền rút
-    đơn khởi kiện, đơn kiện lại.
+  text: '1. Trước khi Hội đồng trọng tài ra phán quyết trọng tài, các bên có quyền
+    rút đơn khởi kiện, đơn kiện lại.
 
     2. Trong quá trình tố tụng trọng tài, các bên có thể sửa đổi, bổ sung đơn khởi
     kiện, đơn kiện lại hoặc bản tự bảo vệ. Hội đồng trọng tài có quyền không chấp
@@ -1142,6 +1160,9 @@ articles:
     khó khăn, trì hoãn việc ra phán quyết trọng tài hoặc vượt quá phạm vi của thỏa
     thuận trọng tài áp dụng cho vụ tranh chấp.'
   clauses:
+  - clause: '1'
+    text: Trước khi Hội đồng trọng tài ra phán quyết trọng tài, các bên có quyền rút
+      đơn khởi kiện, đơn kiện lại.
   - clause: '2'
     text: Trong quá trình tố tụng trọng tài, các bên có thể sửa đổi, bổ sung đơn khởi
       kiện, đơn kiện lại hoặc bản tự bảo vệ. Hội đồng trọng tài có quyền không chấp
@@ -1151,10 +1172,12 @@ articles:
 - article: '38'
   title: Thương lượng trong tố tụng trọng tài
   chapter: V
-  text: Kể từ thời điểm bắt đầu tố tụng trọng tài, các bên vẫn có quyền tự mình thương
-    lượng, thỏa thuận chấm dứt việc giải quyết tranh chấp. Trong trường hợp các bên
-    tự thỏa thuận được với nhau chấm dứt việc giải quyết tranh chấp thì có quyền yêu
-    cầu Chủ tịch Trung tâm trọng tài ra quyết định đình chỉ giải quyết tranh chấp.
+  text: 'Kể từ thời điểm bắt đầu tố tụng trọng tài, các bên vẫn có quyền tự mình thương
+    lượng, thỏa thuận chấm dứt việc giải quyết tranh chấp.
+
+    Trong trường hợp các bên tự thỏa thuận được với nhau chấm dứt việc giải quyết
+    tranh chấp thì có quyền yêu cầu Chủ tịch Trung tâm trọng tài ra quyết định đình
+    chỉ giải quyết tranh chấp.'
   clauses: []
 - article: '39'
   title: Thành phần Hội đồng trọng tài
@@ -1162,19 +1185,19 @@ articles:
   text: '1. Thành phần Hội đồng trọng tài có thể bao gồm một hoặc nhiều Trọng tài
     viên theo sự thỏa thuận của các bên.
 
-    2. Trường hợp các bên không có thoả thuận về số lượng Trọng tài viên thì Hội đồng
+    2. Trường hợp các bên không có thỏa thuận về số lượng Trọng tài viên thì Hội đồng
     trọng tài bao gồm ba Trọng tài viên.'
   clauses:
   - clause: '1'
     text: Thành phần Hội đồng trọng tài có thể bao gồm một hoặc nhiều Trọng tài viên
       theo sự thỏa thuận của các bên.
   - clause: '2'
-    text: Trường hợp các bên không có thoả thuận về số lượng Trọng tài viên thì Hội
+    text: Trường hợp các bên không có thỏa thuận về số lượng Trọng tài viên thì Hội
       đồng trọng tài bao gồm ba Trọng tài viên.
 - article: '40'
   title: Thành lập Hội đồng trọng tài tại Trung tâm trọng tài
   chapter: VI
-  text: 'Trong trường hợp các bên không có thoả thuận khác hoặc quy tắc tố tụng của
+  text: 'Trong trường hợp các bên không có thỏa thuận khác hoặc quy tắc tố tụng của
     Trung tâm trọng tài không quy định khác, việc thành lập Hội đồng trọng tài được
     quy định như sau:
 
@@ -1236,32 +1259,32 @@ articles:
 - article: '41'
   title: Thành lập Hội đồng trọng tài vụ việc
   chapter: VI
-  text: 'Trường hợp các bên không có thoả thuận khác, việc thành lập Hội đồng trọng
+  text: 'Trường hợp các bên không có thỏa thuận khác, việc thành lập Hội đồng trọng
     tài vụ việc được quy định như sau:
 
     1. Trong thời hạn 30 ngày, kể từ ngày bị đơn nhận được đơn khởi kiện của nguyên
     đơn, bị đơn phải chọn Trọng tài viên và thông báo cho nguyên đơn biết Trọng tài
     viên mà mình chọn. Hết thời hạn này, nếu bị đơn không thông báo cho nguyên đơn
-    tên Trọng tài viên mà mình chọn và các bên không có thoả thuận khác về việc chỉ
+    tên Trọng tài viên mà mình chọn và các bên không có thỏa thuận khác về việc chỉ
     định Trọng tài viên, thì nguyên đơn có quyền yêu cầu Tòa án có thẩm quyền chỉ
     định Trọng tài viên cho bị đơn;
 
     2. Trường hợp vụ tranh chấp có nhiều bị đơn, thì các bị đơn phải thống nhất chọn
     Trọng tài viên trong thời hạn 30 ngày, kể từ ngày nhận được đơn khởi kiện của
     nguyên đơn và các tài liệu kèm theo. Hết thời hạn này, nếu các bị đơn không chọn
-    được Trọng tài viên và nếu các bên không có thoả thuận khác về việc chỉ định Trọng
+    được Trọng tài viên và nếu các bên không có thỏa thuận khác về việc chỉ định Trọng
     tài viên, thì một hoặc các bên có quyền yêu cầu Tòa án có thẩm quyền chỉ định
     Trọng tài viên cho các bị đơn;
 
     3. Trong thời hạn 15 ngày, kể từ ngày được các bên chọn hoặc được Tòa án chỉ định,
     các Trọng tài viên bầu một Trọng tài viên khác làm Chủ tịch Hội đồng trọng tài.
     Trong trường hợp không bầu được Chủ tịch Hội đồng trọng tài và các bên không có
-    thoả thuận khác thì các bên có quyền yêu cầu Tòa án có thẩm quyền chỉ định Chủ
+    thỏa thuận khác thì các bên có quyền yêu cầu Tòa án có thẩm quyền chỉ định Chủ
     tịch Hội đồng trọng tài;
 
-    4. Trong trường hợp các bên thoả thuận vụ tranh chấp do một Trọng tài viên duy
+    4. Trong trường hợp các bên thỏa thuận vụ tranh chấp do một Trọng tài viên duy
     nhất giải quyết nhưng không chọn được Trọng tài viên trong thời hạn 30 ngày, kể
-    từ ngày bị đơn nhận được đơn khởi kiện, nếu các bên không có thoả thuận yêu cầu
+    từ ngày bị đơn nhận được đơn khởi kiện, nếu các bên không có thỏa thuận yêu cầu
     một Trung tâm trọng tài chỉ định Trọng tài viên, thì theo yêu cầu của một hoặc
     các bên, Tòa án có thẩm quyền chỉ định Trọng tài viên duy nhất;
 
@@ -1273,26 +1296,26 @@ articles:
     text: Trong thời hạn 30 ngày, kể từ ngày bị đơn nhận được đơn khởi kiện của nguyên
       đơn, bị đơn phải chọn Trọng tài viên và thông báo cho nguyên đơn biết Trọng
       tài viên mà mình chọn. Hết thời hạn này, nếu bị đơn không thông báo cho nguyên
-      đơn tên Trọng tài viên mà mình chọn và các bên không có thoả thuận khác về việc
+      đơn tên Trọng tài viên mà mình chọn và các bên không có thỏa thuận khác về việc
       chỉ định Trọng tài viên, thì nguyên đơn có quyền yêu cầu Tòa án có thẩm quyền
       chỉ định Trọng tài viên cho bị đơn;
   - clause: '2'
     text: Trường hợp vụ tranh chấp có nhiều bị đơn, thì các bị đơn phải thống nhất
       chọn Trọng tài viên trong thời hạn 30 ngày, kể từ ngày nhận được đơn khởi kiện
       của nguyên đơn và các tài liệu kèm theo. Hết thời hạn này, nếu các bị đơn không
-      chọn được Trọng tài viên và nếu các bên không có thoả thuận khác về việc chỉ
+      chọn được Trọng tài viên và nếu các bên không có thỏa thuận khác về việc chỉ
       định Trọng tài viên, thì một hoặc các bên có quyền yêu cầu Tòa án có thẩm quyền
       chỉ định Trọng tài viên cho các bị đơn;
   - clause: '3'
     text: Trong thời hạn 15 ngày, kể từ ngày được các bên chọn hoặc được Tòa án chỉ
       định, các Trọng tài viên bầu một Trọng tài viên khác làm Chủ tịch Hội đồng trọng
       tài. Trong trường hợp không bầu được Chủ tịch Hội đồng trọng tài và các bên
-      không có thoả thuận khác thì các bên có quyền yêu cầu Tòa án có thẩm quyền chỉ
+      không có thỏa thuận khác thì các bên có quyền yêu cầu Tòa án có thẩm quyền chỉ
       định Chủ tịch Hội đồng trọng tài;
   - clause: '4'
-    text: Trong trường hợp các bên thoả thuận vụ tranh chấp do một Trọng tài viên
+    text: Trong trường hợp các bên thỏa thuận vụ tranh chấp do một Trọng tài viên
       duy nhất giải quyết nhưng không chọn được Trọng tài viên trong thời hạn 30 ngày,
-      kể từ ngày bị đơn nhận được đơn khởi kiện, nếu các bên không có thoả thuận yêu
+      kể từ ngày bị đơn nhận được đơn khởi kiện, nếu các bên không có thỏa thuận yêu
       cầu một Trung tâm trọng tài chỉ định Trọng tài viên, thì theo yêu cầu của một
       hoặc các bên, Tòa án có thẩm quyền chỉ định Trọng tài viên duy nhất;
   - clause: '5'
@@ -1333,10 +1356,10 @@ articles:
     Trong trường hợp các thành viên còn lại của Hội đồng trọng tài không quyết định
     được hoặc nếu các Trọng tài viên hay Trọng tài viên duy nhất từ chối giải quyết
     tranh chấp, thì trong thời hạn 15 ngày, kể từ ngày nhận được yêu cầu của một hoặc
-    các Trọng tài viên nói trên, của một hoặc các bên tranh chấp, Chánh án Toà án
+    các Trọng tài viên nói trên, của một hoặc các bên tranh chấp, Chánh án Tòa án
     có thẩm quyền phân công một Thẩm phán quyết định về việc thay đổi Trọng tài viên.
 
-    5. Quyết định của Chủ tịch Trung tâm trọng tài hoặc của Toà án trong trường hợp
+    5. Quyết định của Chủ tịch Trung tâm trọng tài hoặc của Tòa án trong trường hợp
     quy định tại khoản 3 và khoản 4 Điều này là quyết định cuối cùng.
 
     6. Trong trường hợp Trọng tài viên vì sự kiện bất khả kháng hoặc trở ngại khách
@@ -1381,10 +1404,10 @@ articles:
       định được hoặc nếu các Trọng tài viên hay Trọng tài viên duy nhất từ chối giải
       quyết tranh chấp, thì trong thời hạn 15 ngày, kể từ ngày nhận được yêu cầu của
       một hoặc các Trọng tài viên nói trên, của một hoặc các bên tranh chấp, Chánh
-      án Toà án có thẩm quyền phân công một Thẩm phán quyết định về việc thay đổi
+      án Tòa án có thẩm quyền phân công một Thẩm phán quyết định về việc thay đổi
       Trọng tài viên.
   - clause: '5'
-    text: Quyết định của Chủ tịch Trung tâm trọng tài hoặc của Toà án trong trường
+    text: Quyết định của Chủ tịch Trung tâm trọng tài hoặc của Tòa án trong trường
       hợp quy định tại khoản 3 và khoản 4 Điều này là quyết định cuối cùng.
   - clause: '6'
     text: Trong trường hợp Trọng tài viên vì sự kiện bất khả kháng hoặc trở ngại khách
@@ -1470,7 +1493,7 @@ articles:
   chapter: VI
   text: '1. Trong trường hợp không đồng ý với quyết định của Hội đồng trọng tài quy
     định tại Điều 43 của Luật này, trong thời hạn 05 ngày làm việc, kể từ ngày nhận
-    được quyết định của Hội đồng trọng tài, các bên có quyền gửi đơn yêu cầu Toà án
+    được quyết định của Hội đồng trọng tài, các bên có quyền gửi đơn yêu cầu Tòa án
     có thẩm quyền xem xét lại quyết định của Hội đồng trọng tài. Bên khiếu nại phải
     đồng thời thông báo việc khiếu nại cho Hội đồng trọng tài.
 
@@ -1482,31 +1505,31 @@ articles:
 
     c) Nội dung yêu cầu.
 
-    3. Đơn khiếu nại phải kèm theo bản sao đơn khởi kiện, thoả thuận trọng tài, quyết
+    3. Đơn khiếu nại phải kèm theo bản sao đơn khởi kiện, thỏa thuận trọng tài, quyết
     định của Hội đồng trọng tài. Trường hợp giấy tờ kèm theo bằng tiếng nước ngoài
     thì phải dịch ra tiếng Việt và được chứng thực hợp lệ.
 
     4. Trong thời hạn 05 ngày làm việc, kể từ ngày nhận được đơn khiếu nại, Chánh
-    án Toà án có thẩm quyền phân công một Thẩm phán xem xét, giải quyết đơn khiếu
+    án Tòa án có thẩm quyền phân công một Thẩm phán xem xét, giải quyết đơn khiếu
     nại. Trong thời hạn 10 ngày làm việc, kể từ ngày được phân công, Thẩm phán phải
-    xem xét, quyết định. Quyết định của Toà án là cuối cùng.
+    xem xét, quyết định. Quyết định của Tòa án là cuối cùng.
 
     5. Trong khi Tòa án giải quyết đơn khiếu nại, Hội đồng trọng tài vẫn có thể tiếp
     tục giải quyết tranh chấp.
 
-    6. Trong trường hợp Toà án quyết định vụ tranh chấp không thuộc thẩm quyền của
+    6. Trong trường hợp Tòa án quyết định vụ tranh chấp không thuộc thẩm quyền của
     Hội đồng trọng tài, không có thỏa thuận trọng tài, thỏa thuận trọng tài vô hiệu
     hoặc thỏa thuận trọng tài không thể thực hiện được, Hội đồng trọng tài ra quyết
-    định đình chỉ giải quyết tranh chấp. Nếu không có thoả thuận khác, các bên có
-    quyền khởi kiện vụ tranh chấp ra Toà án. Thời hiệu khởi kiện ra Toà án được xác
+    định đình chỉ giải quyết tranh chấp. Nếu không có thỏa thuận khác, các bên có
+    quyền khởi kiện vụ tranh chấp ra Tòa án. Thời hiệu khởi kiện ra Tòa án được xác
     định theo quy định của pháp luật. Thời gian từ ngày nguyên đơn khởi kiện tại Trọng
-    tài đến ngày Toà án ra quyết định thụ lý giải quyết vụ tranh chấp không tính vào
+    tài đến ngày Tòa án ra quyết định thụ lý giải quyết vụ tranh chấp không tính vào
     thời hiệu khởi kiện.'
   clauses:
   - clause: '1'
     text: Trong trường hợp không đồng ý với quyết định của Hội đồng trọng tài quy
       định tại Điều 43 của Luật này, trong thời hạn 05 ngày làm việc, kể từ ngày nhận
-      được quyết định của Hội đồng trọng tài, các bên có quyền gửi đơn yêu cầu Toà
+      được quyết định của Hội đồng trọng tài, các bên có quyền gửi đơn yêu cầu Tòa
       án có thẩm quyền xem xét lại quyết định của Hội đồng trọng tài. Bên khiếu nại
       phải đồng thời thông báo việc khiếu nại cho Hội đồng trọng tài.
   - clause: '2'
@@ -1518,25 +1541,25 @@ articles:
 
       c) Nội dung yêu cầu.'
   - clause: '3'
-    text: Đơn khiếu nại phải kèm theo bản sao đơn khởi kiện, thoả thuận trọng tài,
+    text: Đơn khiếu nại phải kèm theo bản sao đơn khởi kiện, thỏa thuận trọng tài,
       quyết định của Hội đồng trọng tài. Trường hợp giấy tờ kèm theo bằng tiếng nước
       ngoài thì phải dịch ra tiếng Việt và được chứng thực hợp lệ.
   - clause: '4'
     text: Trong thời hạn 05 ngày làm việc, kể từ ngày nhận được đơn khiếu nại, Chánh
-      án Toà án có thẩm quyền phân công một Thẩm phán xem xét, giải quyết đơn khiếu
+      án Tòa án có thẩm quyền phân công một Thẩm phán xem xét, giải quyết đơn khiếu
       nại. Trong thời hạn 10 ngày làm việc, kể từ ngày được phân công, Thẩm phán phải
-      xem xét, quyết định. Quyết định của Toà án là cuối cùng.
+      xem xét, quyết định. Quyết định của Tòa án là cuối cùng.
   - clause: '5'
     text: Trong khi Tòa án giải quyết đơn khiếu nại, Hội đồng trọng tài vẫn có thể
       tiếp tục giải quyết tranh chấp.
   - clause: '6'
-    text: Trong trường hợp Toà án quyết định vụ tranh chấp không thuộc thẩm quyền
+    text: Trong trường hợp Tòa án quyết định vụ tranh chấp không thuộc thẩm quyền
       của Hội đồng trọng tài, không có thỏa thuận trọng tài, thỏa thuận trọng tài
       vô hiệu hoặc thỏa thuận trọng tài không thể thực hiện được, Hội đồng trọng tài
-      ra quyết định đình chỉ giải quyết tranh chấp. Nếu không có thoả thuận khác,
-      các bên có quyền khởi kiện vụ tranh chấp ra Toà án. Thời hiệu khởi kiện ra Toà
+      ra quyết định đình chỉ giải quyết tranh chấp. Nếu không có thỏa thuận khác,
+      các bên có quyền khởi kiện vụ tranh chấp ra Tòa án. Thời hiệu khởi kiện ra Tòa
       án được xác định theo quy định của pháp luật. Thời gian từ ngày nguyên đơn khởi
-      kiện tại Trọng tài đến ngày Toà án ra quyết định thụ lý giải quyết vụ tranh
+      kiện tại Trọng tài đến ngày Tòa án ra quyết định thụ lý giải quyết vụ tranh
       chấp không tính vào thời hiệu khởi kiện.
 - article: '45'
   title: Thẩm quyền xác minh sự việc của Hội đồng trọng tài
@@ -1568,7 +1591,7 @@ articles:
 
     5. Trong trường hợp Hội đồng trọng tài, một hoặc các bên đã áp dụng các biện pháp
     cần thiết để thu thập chứng cứ mà vẫn không thể tự mình thu thập được thì có thể
-    gửi văn bản đề nghị Toà án có thẩm quyền yêu cầu cơ quan, tổ chức, cá nhân cung
+    gửi văn bản đề nghị Tòa án có thẩm quyền yêu cầu cơ quan, tổ chức, cá nhân cung
     cấp tài liệu đọc được, nghe được, nhìn được hoặc hiện vật khác liên quan đến vụ
     tranh chấp. Văn bản đề nghị phải nêu rõ nội dung vụ việc đang giải quyết tại Trọng
     tài, chứng cứ cần thu thập, lý do không thu thập được, tên, địa chỉ của cơ quan,
@@ -1579,16 +1602,20 @@ articles:
     giải quyết yêu cầu thu thập chứng cứ. Trong thời hạn 05 ngày làm việc, kể từ ngày
     được phân công, Thẩm phán phải có văn bản yêu cầu cơ quan, tổ chức, cá nhân đang
     quản lý, lưu giữ cung cấp chứng cứ cho Tòa án và gửi văn bản đó cho Viện kiểm
-    sát cùng cấp để thực hiện chức năng, nhiệm vụ theo quy định của pháp luật. Cơ
-    quan, tổ chức, cá nhân đang quản lý, lưu giữ chứng cứ có trách nhiệm cung cấp
+    sát cùng cấp để thực hiện chức năng, nhiệm vụ theo quy định của pháp luật.
+
+    Cơ quan, tổ chức, cá nhân đang quản lý, lưu giữ chứng cứ có trách nhiệm cung cấp
     đầy đủ, kịp thời chứng cứ theo yêu cầu của Tòa án trong thời hạn 15 ngày, kể từ
-    ngày nhận được yêu cầu. Trong thời hạn 05 ngày làm việc, kể từ ngày nhận được
-    chứng cứ do cơ quan, tổ chức, cá nhân cung cấp, Tòa án phải thông báo cho Hội
-    đồng trọng tài, bên yêu cầu biết để tiến hành việc giao nhận chứng cứ. Trường
-    hợp quá thời hạn quy định mà cơ quan, tổ chức, cá nhân không cung cấp chứng cứ
-    theo yêu cầu thì Tòa án phải thông báo ngay cho Hội đồng trọng tài, bên yêu cầu
-    biết đồng thời có văn bản yêu cầu cơ quan, tổ chức có thẩm quyền xử lý theo quy
-    định của pháp luật.'
+    ngày nhận được yêu cầu.
+
+    Trong thời hạn 05 ngày làm việc, kể từ ngày nhận được chứng cứ do cơ quan, tổ
+    chức, cá nhân cung cấp, Tòa án phải thông báo cho Hội đồng trọng tài, bên yêu
+    cầu biết để tiến hành việc giao nhận chứng cứ.
+
+    Trường hợp quá thời hạn quy định mà cơ quan, tổ chức, cá nhân không cung cấp chứng
+    cứ theo yêu cầu thì Tòa án phải thông báo ngay cho Hội đồng trọng tài, bên yêu
+    cầu biết đồng thời có văn bản yêu cầu cơ quan, tổ chức có thẩm quyền xử lý theo
+    quy định của pháp luật.'
   clauses:
   - clause: '1'
     text: Các bên có quyền và nghĩa vụ cung cấp chứng cứ cho Hội đồng trọng tài để
@@ -1609,28 +1636,33 @@ articles:
   - clause: '5'
     text: Trong trường hợp Hội đồng trọng tài, một hoặc các bên đã áp dụng các biện
       pháp cần thiết để thu thập chứng cứ mà vẫn không thể tự mình thu thập được thì
-      có thể gửi văn bản đề nghị Toà án có thẩm quyền yêu cầu cơ quan, tổ chức, cá
+      có thể gửi văn bản đề nghị Tòa án có thẩm quyền yêu cầu cơ quan, tổ chức, cá
       nhân cung cấp tài liệu đọc được, nghe được, nhìn được hoặc hiện vật khác liên
       quan đến vụ tranh chấp. Văn bản đề nghị phải nêu rõ nội dung vụ việc đang giải
       quyết tại Trọng tài, chứng cứ cần thu thập, lý do không thu thập được, tên,
       địa chỉ của cơ quan, tổ chức, cá nhân đang quản lý, lưu giữ chứng cứ cần thu
       thập đó.
   - clause: '6'
-    text: Trong thời hạn 07 ngày làm việc, kể từ ngày nhận được văn bản, đơn yêu cầu
-      thu thập chứng cứ, Chánh án Tòa án có thẩm quyền phân công một Thẩm phán xem
-      xét, giải quyết yêu cầu thu thập chứng cứ. Trong thời hạn 05 ngày làm việc,
+    text: 'Trong thời hạn 07 ngày làm việc, kể từ ngày nhận được văn bản, đơn yêu
+      cầu thu thập chứng cứ, Chánh án Tòa án có thẩm quyền phân công một Thẩm phán
+      xem xét, giải quyết yêu cầu thu thập chứng cứ. Trong thời hạn 05 ngày làm việc,
       kể từ ngày được phân công, Thẩm phán phải có văn bản yêu cầu cơ quan, tổ chức,
       cá nhân đang quản lý, lưu giữ cung cấp chứng cứ cho Tòa án và gửi văn bản đó
       cho Viện kiểm sát cùng cấp để thực hiện chức năng, nhiệm vụ theo quy định của
-      pháp luật. Cơ quan, tổ chức, cá nhân đang quản lý, lưu giữ chứng cứ có trách
-      nhiệm cung cấp đầy đủ, kịp thời chứng cứ theo yêu cầu của Tòa án trong thời
-      hạn 15 ngày, kể từ ngày nhận được yêu cầu. Trong thời hạn 05 ngày làm việc,
-      kể từ ngày nhận được chứng cứ do cơ quan, tổ chức, cá nhân cung cấp, Tòa án
-      phải thông báo cho Hội đồng trọng tài, bên yêu cầu biết để tiến hành việc giao
-      nhận chứng cứ. Trường hợp quá thời hạn quy định mà cơ quan, tổ chức, cá nhân
-      không cung cấp chứng cứ theo yêu cầu thì Tòa án phải thông báo ngay cho Hội
-      đồng trọng tài, bên yêu cầu biết đồng thời có văn bản yêu cầu cơ quan, tổ chức
-      có thẩm quyền xử lý theo quy định của pháp luật.
+      pháp luật.
+
+      Cơ quan, tổ chức, cá nhân đang quản lý, lưu giữ chứng cứ có trách nhiệm cung
+      cấp đầy đủ, kịp thời chứng cứ theo yêu cầu của Tòa án trong thời hạn 15 ngày,
+      kể từ ngày nhận được yêu cầu.
+
+      Trong thời hạn 05 ngày làm việc, kể từ ngày nhận được chứng cứ do cơ quan, tổ
+      chức, cá nhân cung cấp, Tòa án phải thông báo cho Hội đồng trọng tài, bên yêu
+      cầu biết để tiến hành việc giao nhận chứng cứ.
+
+      Trường hợp quá thời hạn quy định mà cơ quan, tổ chức, cá nhân không cung cấp
+      chứng cứ theo yêu cầu thì Tòa án phải thông báo ngay cho Hội đồng trọng tài,
+      bên yêu cầu biết đồng thời có văn bản yêu cầu cơ quan, tổ chức có thẩm quyền
+      xử lý theo quy định của pháp luật.'
 - article: '47'
   title: Thẩm quyền của Hội đồng trọng tài về triệu tập người làm chứng
   chapter: VI
@@ -1651,14 +1683,20 @@ articles:
     tập người làm chứng của Hội đồng trọng tài, Chánh án Tòa án có thẩm quyền phân
     công một Thẩm phán xem xét, giải quyết yêu cầu triệu tập người làm chứng. Trong
     thời hạn 05 ngày làm việc, kể từ ngày được phân công, Thẩm phán phải ra quyết
-    định triệu tập người làm chứng. Quyết định triệu tập người làm chứng phải ghi
-    rõ tên Hội đồng trọng tài yêu cầu triệu tập người làm chứng; nội dung vụ tranh
-    chấp; họ, tên, địa chỉ của người làm chứng; thời gian, địa điểm người làm chứng
-    phải có mặt theo yêu cầu của Hội đồng trọng tài. Tòa án phải gửi ngay quyết định
-    này cho Hội đồng trọng tài, người làm chứng đồng thời gửi cho Viện kiểm sát cùng
-    cấp để thực hiện chức năng, nhiệm vụ theo quy định của pháp luật. Người làm chứng
-    có nghĩa vụ nghiêm chỉnh thi hành quyết định của Tòa án. Chi phí cho người làm
-    chứng được thực hiện theo quy định tại khoản 1 Điều này.'
+    định triệu tập người làm chứng.
+
+    Quyết định triệu tập người làm chứng phải ghi rõ tên Hội đồng trọng tài yêu cầu
+    triệu tập người làm chứng; nội dung vụ tranh chấp; họ, tên, địa chỉ của người
+    làm chứng; thời gian, địa điểm người làm chứng phải có mặt theo yêu cầu của Hội
+    đồng trọng tài.
+
+    Tòa án phải gửi ngay quyết định này cho Hội đồng trọng tài, người làm chứng đồng
+    thời gửi cho Viện kiểm sát cùng cấp để thực hiện chức năng, nhiệm vụ theo quy
+    định của pháp luật.
+
+    Người làm chứng có nghĩa vụ nghiêm chỉnh thi hành quyết định của Tòa án.
+
+    Chi phí cho người làm chứng được thực hiện theo quy định tại khoản 1 Điều này.'
   clauses:
   - clause: '1'
     text: Theo yêu cầu của một hoặc các bên và xét thấy cần thiết, Hội đồng trọng
@@ -1674,18 +1712,24 @@ articles:
       quyết tại Trọng tài; họ, tên, địa chỉ của người làm chứng; lý do cần triệu tập
       người làm chứng; thời gian, địa điểm người làm chứng cần phải có mặt.
   - clause: '3'
-    text: Trong thời hạn 07 ngày làm việc, kể từ ngày nhận được văn bản đề nghị triệu
+    text: 'Trong thời hạn 07 ngày làm việc, kể từ ngày nhận được văn bản đề nghị triệu
       tập người làm chứng của Hội đồng trọng tài, Chánh án Tòa án có thẩm quyền phân
       công một Thẩm phán xem xét, giải quyết yêu cầu triệu tập người làm chứng. Trong
       thời hạn 05 ngày làm việc, kể từ ngày được phân công, Thẩm phán phải ra quyết
-      định triệu tập người làm chứng. Quyết định triệu tập người làm chứng phải ghi
-      rõ tên Hội đồng trọng tài yêu cầu triệu tập người làm chứng; nội dung vụ tranh
-      chấp; họ, tên, địa chỉ của người làm chứng; thời gian, địa điểm người làm chứng
-      phải có mặt theo yêu cầu của Hội đồng trọng tài. Tòa án phải gửi ngay quyết
-      định này cho Hội đồng trọng tài, người làm chứng đồng thời gửi cho Viện kiểm
-      sát cùng cấp để thực hiện chức năng, nhiệm vụ theo quy định của pháp luật. Người
-      làm chứng có nghĩa vụ nghiêm chỉnh thi hành quyết định của Tòa án. Chi phí cho
-      người làm chứng được thực hiện theo quy định tại khoản 1 Điều này.
+      định triệu tập người làm chứng.
+
+      Quyết định triệu tập người làm chứng phải ghi rõ tên Hội đồng trọng tài yêu
+      cầu triệu tập người làm chứng; nội dung vụ tranh chấp; họ, tên, địa chỉ của
+      người làm chứng; thời gian, địa điểm người làm chứng phải có mặt theo yêu cầu
+      của Hội đồng trọng tài.
+
+      Tòa án phải gửi ngay quyết định này cho Hội đồng trọng tài, người làm chứng
+      đồng thời gửi cho Viện kiểm sát cùng cấp để thực hiện chức năng, nhiệm vụ theo
+      quy định của pháp luật.
+
+      Người làm chứng có nghĩa vụ nghiêm chỉnh thi hành quyết định của Tòa án.
+
+      Chi phí cho người làm chứng được thực hiện theo quy định tại khoản 1 Điều này.'
 - article: '48'
   title: Quyền yêu cầu áp dụng biện pháp khẩn cấp tạm thời
   chapter: VII
@@ -1797,10 +1841,11 @@ articles:
 
     đ) Lý do cần phải áp dụng biện pháp khẩn cấp tạm thời;
 
-    e) Biện pháp khẩn cấp tạm thời cần được áp dụng và các yêu cầu cụ thể. Kèm theo
-    đơn yêu cầu áp dụng biện pháp khẩn cấp tạm thời, bên yêu cầu phải cung cấp cho
-    Hội đồng trọng tài chứng cứ để chứng minh cho sự cần thiết phải áp dụng biện pháp
-    khẩn cấp tạm thời đó.
+    e) Biện pháp khẩn cấp tạm thời cần được áp dụng và các yêu cầu cụ thể.
+
+    Kèm theo đơn yêu cầu áp dụng biện pháp khẩn cấp tạm thời, bên yêu cầu phải cung
+    cấp cho Hội đồng trọng tài chứng cứ để chứng minh cho sự cần thiết phải áp dụng
+    biện pháp khẩn cấp tạm thời đó.
 
     3. Theo quyết định của Hội đồng trọng tài, bên yêu cầu áp dụng biện pháp khẩn
     cấp tạm thời phải gửi một khoản tiền, kim khí quý, đá quý hoặc giấy tờ có giá
@@ -1836,10 +1881,11 @@ articles:
 
       đ) Lý do cần phải áp dụng biện pháp khẩn cấp tạm thời;
 
-      e) Biện pháp khẩn cấp tạm thời cần được áp dụng và các yêu cầu cụ thể. Kèm theo
-      đơn yêu cầu áp dụng biện pháp khẩn cấp tạm thời, bên yêu cầu phải cung cấp cho
-      Hội đồng trọng tài chứng cứ để chứng minh cho sự cần thiết phải áp dụng biện
-      pháp khẩn cấp tạm thời đó.'
+      e) Biện pháp khẩn cấp tạm thời cần được áp dụng và các yêu cầu cụ thể.
+
+      Kèm theo đơn yêu cầu áp dụng biện pháp khẩn cấp tạm thời, bên yêu cầu phải cung
+      cấp cho Hội đồng trọng tài chứng cứ để chứng minh cho sự cần thiết phải áp dụng
+      biện pháp khẩn cấp tạm thời đó.'
   - clause: '3'
     text: Theo quyết định của Hội đồng trọng tài, bên yêu cầu áp dụng biện pháp khẩn
       cấp tạm thời phải gửi một khoản tiền, kim khí quý, đá quý hoặc giấy tờ có giá
@@ -1858,7 +1904,7 @@ articles:
     text: Việc thi hành quyết định áp dụng biện pháp khẩn cấp tạm thời của Hội đồng
       trọng tài được thực hiện theo quy định của pháp luật về thi hành án dân sự.
 - article: '51'
-  title: Thẩm quyền, thủ tục thay đổi, bổ sung, huỷ bỏ biện pháp khẩn cấp tạm thời
+  title: Thẩm quyền, thủ tục thay đổi, bổ sung, hủy bỏ biện pháp khẩn cấp tạm thời
     của Hội đồng trọng tài
   chapter: VII
   text: '1. Theo yêu cầu của một bên, Hội đồng trọng tài có quyền thay đổi, bổ sung,
@@ -1884,14 +1930,15 @@ articles:
     a) Bên yêu cầu phải có đơn đề nghị hủy bỏ biện pháp khẩn cấp tạm thời gửi Hội
     đồng trọng tài;
 
-    b) Hội đồng trọng tài xem xét ra quyết định huỷ bỏ biện pháp khẩn cấp tạm thời
+    b) Hội đồng trọng tài xem xét ra quyết định hủy bỏ biện pháp khẩn cấp tạm thời
     và xem xét, quyết định để bên yêu cầu áp dụng biện pháp khẩn cấp tạm thời nhận
     lại tài sản bảo đảm quy định tại khoản 3 Điều 50 của Luật này, trừ trường hợp
     bên yêu cầu Hội đồng trọng tài áp dụng biện pháp khẩn cấp tạm thời phải chịu trách
     nhiệm bồi thường do yêu cầu không đúng gây thiệt hại cho bên bị áp dụng biện pháp
-    khẩn cấp tạm thời hoặc cho người thứ ba. Quyết định hủy bỏ biện pháp khẩn cấp
-    tạm thời phải được gửi ngay cho các bên tranh chấp và Cơ quan thi hành án dân
-    sự.'
+    khẩn cấp tạm thời hoặc cho người thứ ba.
+
+    Quyết định hủy bỏ biện pháp khẩn cấp tạm thời phải được gửi ngay cho các bên tranh
+    chấp và Cơ quan thi hành án dân sự.'
   clauses:
   - clause: '1'
     text: Theo yêu cầu của một bên, Hội đồng trọng tài có quyền thay đổi, bổ sung,
@@ -1917,14 +1964,15 @@ articles:
       a) Bên yêu cầu phải có đơn đề nghị hủy bỏ biện pháp khẩn cấp tạm thời gửi Hội
       đồng trọng tài;
 
-      b) Hội đồng trọng tài xem xét ra quyết định huỷ bỏ biện pháp khẩn cấp tạm thời
+      b) Hội đồng trọng tài xem xét ra quyết định hủy bỏ biện pháp khẩn cấp tạm thời
       và xem xét, quyết định để bên yêu cầu áp dụng biện pháp khẩn cấp tạm thời nhận
       lại tài sản bảo đảm quy định tại khoản 3 Điều 50 của Luật này, trừ trường hợp
       bên yêu cầu Hội đồng trọng tài áp dụng biện pháp khẩn cấp tạm thời phải chịu
       trách nhiệm bồi thường do yêu cầu không đúng gây thiệt hại cho bên bị áp dụng
-      biện pháp khẩn cấp tạm thời hoặc cho người thứ ba. Quyết định hủy bỏ biện pháp
-      khẩn cấp tạm thời phải được gửi ngay cho các bên tranh chấp và Cơ quan thi hành
-      án dân sự.'
+      biện pháp khẩn cấp tạm thời hoặc cho người thứ ba.
+
+      Quyết định hủy bỏ biện pháp khẩn cấp tạm thời phải được gửi ngay cho các bên
+      tranh chấp và Cơ quan thi hành án dân sự.'
 - article: '52'
   title: Trách nhiệm của bên yêu cầu áp dụng biện pháp khẩn cấp tạm thời
   chapter: VII
@@ -1937,7 +1985,7 @@ articles:
     khẩn cấp tạm thời
   chapter: VII
   text: '1. Sau khi nộp đơn khởi kiện, nếu quyền và lợi ích hợp pháp của mình bị xâm
-    hại hoặc có nguy cơ trực tiếp bị xâm hại, một bên có quyền làm đơn gửi đến Toà
+    hại hoặc có nguy cơ trực tiếp bị xâm hại, một bên có quyền làm đơn gửi đến Tòa
     án có thẩm quyền yêu cầu áp dụng một hoặc một số biện pháp khẩn cấp tạm thời.
 
     2. Trong thời hạn 03 ngày làm việc, kể từ ngày nhận được đơn yêu cầu áp dụng biện
@@ -1956,7 +2004,7 @@ articles:
 
     4. Trình tự, thủ tục áp dụng, thay đổi, bổ sung, hủy bỏ biện pháp khẩn cấp tạm
     thời và kiểm sát việc tuân theo pháp luật trong việc áp dụng biện pháp khẩn cấp
-    tạm thời của Tòa án thực hiện theo quy định của Bộ luật tố tụng dân sự.
+    tạm thời của Tòa án thực hiện theo quy định của Bộ luật Tố tụng dân sự.
 
     5. Trong quá trình giải quyết tranh chấp, nếu một trong các bên đã yêu cầu Hội
     đồng trọng tài áp dụng một hoặc một số biện pháp khẩn cấp tạm thời mà lại có đơn
@@ -1966,7 +2014,7 @@ articles:
   clauses:
   - clause: '1'
     text: Sau khi nộp đơn khởi kiện, nếu quyền và lợi ích hợp pháp của mình bị xâm
-      hại hoặc có nguy cơ trực tiếp bị xâm hại, một bên có quyền làm đơn gửi đến Toà
+      hại hoặc có nguy cơ trực tiếp bị xâm hại, một bên có quyền làm đơn gửi đến Tòa
       án có thẩm quyền yêu cầu áp dụng một hoặc một số biện pháp khẩn cấp tạm thời.
   - clause: '2'
     text: Trong thời hạn 03 ngày làm việc, kể từ ngày nhận được đơn yêu cầu áp dụng
@@ -1985,7 +2033,7 @@ articles:
   - clause: '4'
     text: Trình tự, thủ tục áp dụng, thay đổi, bổ sung, hủy bỏ biện pháp khẩn cấp
       tạm thời và kiểm sát việc tuân theo pháp luật trong việc áp dụng biện pháp khẩn
-      cấp tạm thời của Tòa án thực hiện theo quy định của Bộ luật tố tụng dân sự.
+      cấp tạm thời của Tòa án thực hiện theo quy định của Bộ luật Tố tụng dân sự.
   - clause: '5'
     text: Trong quá trình giải quyết tranh chấp, nếu một trong các bên đã yêu cầu
       Hội đồng trọng tài áp dụng một hoặc một số biện pháp khẩn cấp tạm thời mà lại
@@ -1995,20 +2043,20 @@ articles:
 - article: '54'
   title: Chuẩn bị phiên họp giải quyết tranh chấp
   chapter: VIII
-  text: '1. Trường hợp các bên không có thoả thuận khác hoặc quy tắc tố tụng của Trung
+  text: '1. Trường hợp các bên không có thỏa thuận khác hoặc quy tắc tố tụng của Trung
     tâm trọng tài không có quy định khác, thời gian và địa điểm mở phiên họp do Hội
     đồng trọng tài quyết định.
 
-    2. Trường hợp các bên không có thoả thuận khác hoặc quy tắc tố tụng của Trung
+    2. Trường hợp các bên không có thỏa thuận khác hoặc quy tắc tố tụng của Trung
     tâm trọng tài không có quy định khác, giấy triệu tập tham dự phiên họp phải được
     gửi cho các bên chậm nhất 30 ngày trước ngày mở phiên họp.'
   clauses:
   - clause: '1'
-    text: Trường hợp các bên không có thoả thuận khác hoặc quy tắc tố tụng của Trung
+    text: Trường hợp các bên không có thỏa thuận khác hoặc quy tắc tố tụng của Trung
       tâm trọng tài không có quy định khác, thời gian và địa điểm mở phiên họp do
       Hội đồng trọng tài quyết định.
   - clause: '2'
-    text: Trường hợp các bên không có thoả thuận khác hoặc quy tắc tố tụng của Trung
+    text: Trường hợp các bên không có thỏa thuận khác hoặc quy tắc tố tụng của Trung
       tâm trọng tài không có quy định khác, giấy triệu tập tham dự phiên họp phải
       được gửi cho các bên chậm nhất 30 ngày trước ngày mở phiên họp.
 - article: '55'
@@ -2017,7 +2065,7 @@ articles:
   text: '1. Phiên họp giải quyết tranh chấp được tiến hành không công khai, trừ trường
     hợp các bên có thỏa thuận khác.
 
-    2. Các bên có thể trực tiếp hoặc uỷ quyền cho người đại diện tham dự phiên họp
+    2. Các bên có thể trực tiếp hoặc ủy quyền cho người đại diện tham dự phiên họp
     giải quyết tranh chấp; có quyền mời người làm chứng, người bảo vệ quyền và lợi
     ích hợp pháp của mình.
 
@@ -2032,7 +2080,7 @@ articles:
     text: Phiên họp giải quyết tranh chấp được tiến hành không công khai, trừ trường
       hợp các bên có thỏa thuận khác.
   - clause: '2'
-    text: Các bên có thể trực tiếp hoặc uỷ quyền cho người đại diện tham dự phiên
+    text: Các bên có thể trực tiếp hoặc ủy quyền cho người đại diện tham dự phiên
       họp giải quyết tranh chấp; có quyền mời người làm chứng, người bảo vệ quyền
       và lợi ích hợp pháp của mình.
   - clause: '3'
@@ -2076,23 +2124,24 @@ articles:
 - article: '57'
   title: Hoãn phiên họp giải quyết tranh chấp
   chapter: VIII
-  text: Khi có lý do chính đáng, một hoặc các bên có thể yêu cầu Hội đồng trọng tài
+  text: 'Khi có lý do chính đáng, một hoặc các bên có thể yêu cầu Hội đồng trọng tài
     hoãn phiên họp giải quyết tranh chấp. Yêu cầu hoãn phiên họp giải quyết tranh
     chấp phải được lập bằng văn bản, nêu rõ lý do kèm theo chứng cứ và được gửi đến
     Hội đồng trọng tài chậm nhất 07 ngày làm việc trước ngày mở phiên họp giải quyết
     tranh chấp. Nếu Hội đồng trọng tài không nhận được yêu cầu theo thời hạn này,
     bên yêu cầu hoãn phiên họp giải quyết tranh chấp phải chịu mọi chi phí phát sinh,
     nếu có. Hội đồng trọng tài xem xét, quyết định chấp nhận hay không chấp nhận yêu
-    cầu hoãn phiên họp và thông báo kịp thời cho các bên. Thời hạn hoãn phiên họp
-    do Hội đồng trọng tài quyết định.
+    cầu hoãn phiên họp và thông báo kịp thời cho các bên.
+
+    Thời hạn hoãn phiên họp do Hội đồng trọng tài quyết định.'
   clauses: []
 - article: '58'
-  title: Hoà giải, công nhận hòa giải thành
+  title: Hòa giải, công nhận hòa giải thành
   chapter: VIII
   text: Theo yêu cầu của các bên, Hội đồng trọng tài tiến hành hòa giải để các bên
     thỏa thuận với nhau về việc giải quyết tranh chấp. Khi các bên thỏa thuận được
     với nhau về việc giải quyết trong vụ tranh chấp thì Hội đồng trọng tài lập biên
-    bản hoà giải thành có chữ ký của các bên và xác nhận của các Trọng tài viên. Hội
+    bản hòa giải thành có chữ ký của các bên và xác nhận của các Trọng tài viên. Hội
     đồng trọng tài ra quyết định công nhận sự thỏa thuận của các bên. Quyết định này
     là chung thẩm và có giá trị như phán quyết trọng tài.
   clauses: []
@@ -2112,7 +2161,7 @@ articles:
     định tại khoản 1 Điều 56 của Luật này, trừ trường hợp bị đơn yêu cầu tiếp tục
     giải quyết tranh chấp;
 
-    d) Các bên thoả thuận chấm dứt việc giải quyết tranh chấp;
+    d) Các bên thỏa thuận chấm dứt việc giải quyết tranh chấp;
 
     đ) Tòa án đã quyết định vụ tranh chấp không thuộc thẩm quyền của Hội đồng trọng
     tài, không có thỏa thuận trọng tài, thỏa thuận trọng tài vô hiệu hoặc thỏa thuận
@@ -2144,7 +2193,7 @@ articles:
       định tại khoản 1 Điều 56 của Luật này, trừ trường hợp bị đơn yêu cầu tiếp tục
       giải quyết tranh chấp;
 
-      d) Các bên thoả thuận chấm dứt việc giải quyết tranh chấp;
+      d) Các bên thỏa thuận chấm dứt việc giải quyết tranh chấp;
 
       đ) Tòa án đã quyết định vụ tranh chấp không thuộc thẩm quyền của Hội đồng trọng
       tài, không có thỏa thuận trọng tài, thỏa thuận trọng tài vô hiệu hoặc thỏa thuận
@@ -2189,7 +2238,7 @@ articles:
 
     d) Tóm tắt đơn khởi kiện và các vấn đề tranh chấp;
 
-    đ) Căn cứ để ra phán quyết, trừ khi các bên có thoả thuận không cần nêu căn cứ
+    đ) Căn cứ để ra phán quyết, trừ khi các bên có thỏa thuận không cần nêu căn cứ
     trong phán quyết;
 
     e) Kết quả giải quyết tranh chấp;
@@ -2225,7 +2274,7 @@ articles:
 
       d) Tóm tắt đơn khởi kiện và các vấn đề tranh chấp;
 
-      đ) Căn cứ để ra phán quyết, trừ khi các bên có thoả thuận không cần nêu căn
+      đ) Căn cứ để ra phán quyết, trừ khi các bên có thỏa thuận không cần nêu căn
       cứ trong phán quyết;
 
       e) Kết quả giải quyết tranh chấp;
@@ -2267,8 +2316,10 @@ articles:
     b) Biên bản phiên họp giải quyết tranh chấp của Hội đồng trọng tài vụ việc, nếu
     có;
 
-    c) Bản chính hoặc bản sao thoả thuận trọng tài đã được chứng thực hợp lệ. Bên
-    yêu cầu phải chịu trách nhiệm về tính xác thực của các tài liệu gửi cho Tòa án.
+    c) Bản chính hoặc bản sao thỏa thuận trọng tài đã được chứng thực hợp lệ.
+
+    Bên yêu cầu phải chịu trách nhiệm về tính xác thực của các tài liệu gửi cho Tòa
+    án.
 
     3. Trong thời hạn 05 ngày làm việc, kể từ ngày nhận được đơn xin đăng ký phán
     quyết, Chánh án Tòa án phải phân công một Thẩm phán xem xét đơn đăng ký phán quyết.
@@ -2312,9 +2363,10 @@ articles:
       b) Biên bản phiên họp giải quyết tranh chấp của Hội đồng trọng tài vụ việc,
       nếu có;
 
-      c) Bản chính hoặc bản sao thoả thuận trọng tài đã được chứng thực hợp lệ. Bên
-      yêu cầu phải chịu trách nhiệm về tính xác thực của các tài liệu gửi cho Tòa
-      án.'
+      c) Bản chính hoặc bản sao thỏa thuận trọng tài đã được chứng thực hợp lệ.
+
+      Bên yêu cầu phải chịu trách nhiệm về tính xác thực của các tài liệu gửi cho
+      Tòa án.'
   - clause: '3'
     text: Trong thời hạn 05 ngày làm việc, kể từ ngày nhận được đơn xin đăng ký phán
       quyết, Chánh án Tòa án phải phân công một Thẩm phán xem xét đơn đăng ký phán
@@ -2361,7 +2413,7 @@ articles:
     có thể chủ động sửa những lỗi quy định tại khoản 1 Điều này và thông báo ngay
     cho các bên.
 
-    4. Trường hợp các bên không có thoả thuận khác, trong thời hạn 30 ngày, kể từ
+    4. Trường hợp các bên không có thỏa thuận khác, trong thời hạn 30 ngày, kể từ
     ngày nhận được phán quyết, một bên có thể yêu cầu Hội đồng trọng tài ra phán quyết
     bổ sung đối với những yêu cầu được trình bày trong quá trình tố tụng nhưng không
     được ghi trong phán quyết và phải thông báo ngay cho bên kia biết. Nếu Hội đồng
@@ -2390,7 +2442,7 @@ articles:
       có thể chủ động sửa những lỗi quy định tại khoản 1 Điều này và thông báo ngay
       cho các bên.
   - clause: '4'
-    text: Trường hợp các bên không có thoả thuận khác, trong thời hạn 30 ngày, kể
+    text: Trường hợp các bên không có thỏa thuận khác, trong thời hạn 30 ngày, kể
       từ ngày nhận được phán quyết, một bên có thể yêu cầu Hội đồng trọng tài ra phán
       quyết bổ sung đối với những yêu cầu được trình bày trong quá trình tố tụng nhưng
       không được ghi trong phán quyết và phải thông báo ngay cho bên kia biết. Nếu
@@ -2426,7 +2478,7 @@ articles:
   title: Quyền yêu cầu thi hành phán quyết trọng tài
   chapter: X
   text: '1. Hết thời hạn thi hành phán quyết trọng tài mà bên phải thi hành phán quyết
-    không tự nguyện thi hành và cũng không yêu cầu huỷ phán quyết trọng tài theo quy
+    không tự nguyện thi hành và cũng không yêu cầu hủy phán quyết trọng tài theo quy
     định tại Điều 69 của Luật này, bên được thi hành phán quyết trọng tài có quyền
     làm đơn yêu cầu Cơ quan thi hành án dân sự có thẩm quyền thi hành phán quyết trọng
     tài.
@@ -2437,7 +2489,7 @@ articles:
   clauses:
   - clause: '1'
     text: Hết thời hạn thi hành phán quyết trọng tài mà bên phải thi hành phán quyết
-      không tự nguyện thi hành và cũng không yêu cầu huỷ phán quyết trọng tài theo
+      không tự nguyện thi hành và cũng không yêu cầu hủy phán quyết trọng tài theo
       quy định tại Điều 69 của Luật này, bên được thi hành phán quyết trọng tài có
       quyền làm đơn yêu cầu Cơ quan thi hành án dân sự có thẩm quyền thi hành phán
       quyết trọng tài.
@@ -2452,21 +2504,21 @@ articles:
     án dân sự.
   clauses: []
 - article: '68'
-  title: Căn cứ huỷ phán quyết trọng tài
+  title: Căn cứ hủy phán quyết trọng tài
   chapter: XI
   text: '1. Tòa án xem xét việc hủy phán quyết trọng tài khi có đơn yêu cầu của một
     bên.
 
     2. Phán quyết trọng tài bị hủy nếu thuộc một trong các trường hợp sau đây:
 
-    a) Không có thoả thuận trọng tài hoặc thỏa thuận trọng tài vô hiệu;
+    a) Không có thỏa thuận trọng tài hoặc thỏa thuận trọng tài vô hiệu;
 
     b) Thành phần Hội đồng trọng tài, thủ tục tố tụng trọng tài không phù hợp với
-    thoả thuận của các bên hoặc trái với các quy định của Luật này;
+    thỏa thuận của các bên hoặc trái với các quy định của Luật này;
 
     c) Vụ tranh chấp không thuộc thẩm quyền của Hội đồng trọng tài; trường hợp phán
     quyết trọng tài có nội dung không thuộc thẩm quyền của Hội đồng trọng tài thì
-    nội dung đó bị huỷ;
+    nội dung đó bị hủy;
 
     d) Chứng cứ do các bên cung cấp mà Hội đồng trọng tài căn cứ vào đó để ra phán
     quyết là giả mạo; Trọng tài viên nhận tiền, tài sản hoặc lợi ích vật chất khác
@@ -2492,14 +2544,14 @@ articles:
   - clause: '2'
     text: 'Phán quyết trọng tài bị hủy nếu thuộc một trong các trường hợp sau đây:
 
-      a) Không có thoả thuận trọng tài hoặc thỏa thuận trọng tài vô hiệu;
+      a) Không có thỏa thuận trọng tài hoặc thỏa thuận trọng tài vô hiệu;
 
       b) Thành phần Hội đồng trọng tài, thủ tục tố tụng trọng tài không phù hợp với
-      thoả thuận của các bên hoặc trái với các quy định của Luật này;
+      thỏa thuận của các bên hoặc trái với các quy định của Luật này;
 
       c) Vụ tranh chấp không thuộc thẩm quyền của Hội đồng trọng tài; trường hợp phán
       quyết trọng tài có nội dung không thuộc thẩm quyền của Hội đồng trọng tài thì
-      nội dung đó bị huỷ;
+      nội dung đó bị hủy;
 
       d) Chứng cứ do các bên cung cấp mà Hội đồng trọng tài căn cứ vào đó để ra phán
       quyết là giả mạo; Trọng tài viên nhận tiền, tài sản hoặc lợi ích vật chất khác
@@ -2519,12 +2571,12 @@ articles:
       này, Tòa án có trách nhiệm chủ động xác minh thu thập chứng cứ để quyết định
       hủy hay không hủy phán quyết trọng tài.'
 - article: '69'
-  title: Quyền yêu cầu huỷ phán quyết trọng tài
+  title: Quyền yêu cầu hủy phán quyết trọng tài
   chapter: XI
   text: '1. Trong thời hạn 30 ngày, kể từ ngày nhận được phán quyết trọng tài, nếu
     một bên có đủ căn cứ để chứng minh được rằng Hội đồng trọng tài đã ra phán quyết
     thuộc một trong những trường hợp quy định tại khoản 2 Điều 68 của Luật này, thì
-    có quyền làm đơn gửi Toà án có thẩm quyền yêu cầu huỷ phán quyết trọng tài. Đơn
+    có quyền làm đơn gửi Tòa án có thẩm quyền yêu cầu hủy phán quyết trọng tài. Đơn
     yêu cầu hủy phán quyết trọng tài phải kèm theo các tài liệu, chứng cứ chứng minh
     cho yêu cầu hủy phán quyết trọng tài là có căn cứ và hợp pháp.
 
@@ -2535,7 +2587,7 @@ articles:
     text: Trong thời hạn 30 ngày, kể từ ngày nhận được phán quyết trọng tài, nếu một
       bên có đủ căn cứ để chứng minh được rằng Hội đồng trọng tài đã ra phán quyết
       thuộc một trong những trường hợp quy định tại khoản 2 Điều 68 của Luật này,
-      thì có quyền làm đơn gửi Toà án có thẩm quyền yêu cầu huỷ phán quyết trọng tài.
+      thì có quyền làm đơn gửi Tòa án có thẩm quyền yêu cầu hủy phán quyết trọng tài.
       Đơn yêu cầu hủy phán quyết trọng tài phải kèm theo các tài liệu, chứng cứ chứng
       minh cho yêu cầu hủy phán quyết trọng tài là có căn cứ và hợp pháp.
   - clause: '2'
@@ -2543,56 +2595,60 @@ articles:
       kiện bất khả kháng không được tính vào thời hạn yêu cầu hủy phán quyết trọng
       tài.
 - article: '70'
-  title: Đơn yêu cầu huỷ phán quyết trọng tài
+  title: Đơn yêu cầu hủy phán quyết trọng tài
   chapter: XI
-  text: '1. Đơn yêu cầu huỷ phán quyết trọng tài phải có các nội dung chủ yếu sau
+  text: '1. Đơn yêu cầu hủy phán quyết trọng tài phải có các nội dung chủ yếu sau
     đây:
 
     a) Ngày, tháng, năm làm đơn;
 
     b) Tên và địa chỉ của bên có yêu cầu;
 
-    c) Yêu cầu và căn cứ huỷ phán quyết trọng tài.
+    c) Yêu cầu và căn cứ hủy phán quyết trọng tài.
 
     2. Kèm theo đơn yêu cầu phải có các giấy tờ sau đây:
 
     a) Bản chính hoặc bản sao phán quyết trọng tài đã được chứng thực hợp lệ;
 
-    b) Bản chính hoặc bản sao thoả thuận trọng tài đã được chứng thực hợp lệ. Giấy
-    tờ kèm theo đơn yêu cầu bằng tiếng nước ngoài phải được dịch ra tiếng Việt và
-    bản dịch phải được chứng thực hợp lệ.'
+    b) Bản chính hoặc bản sao thỏa thuận trọng tài đã được chứng thực hợp lệ.
+
+    Giấy tờ kèm theo đơn yêu cầu bằng tiếng nước ngoài phải được dịch ra tiếng Việt
+    và bản dịch phải được chứng thực hợp lệ.'
   clauses:
   - clause: '1'
-    text: 'Đơn yêu cầu huỷ phán quyết trọng tài phải có các nội dung chủ yếu sau đây:
+    text: 'Đơn yêu cầu hủy phán quyết trọng tài phải có các nội dung chủ yếu sau đây:
 
       a) Ngày, tháng, năm làm đơn;
 
       b) Tên và địa chỉ của bên có yêu cầu;
 
-      c) Yêu cầu và căn cứ huỷ phán quyết trọng tài.'
+      c) Yêu cầu và căn cứ hủy phán quyết trọng tài.'
   - clause: '2'
     text: 'Kèm theo đơn yêu cầu phải có các giấy tờ sau đây:
 
       a) Bản chính hoặc bản sao phán quyết trọng tài đã được chứng thực hợp lệ;
 
-      b) Bản chính hoặc bản sao thoả thuận trọng tài đã được chứng thực hợp lệ. Giấy
-      tờ kèm theo đơn yêu cầu bằng tiếng nước ngoài phải được dịch ra tiếng Việt và
-      bản dịch phải được chứng thực hợp lệ.'
+      b) Bản chính hoặc bản sao thỏa thuận trọng tài đã được chứng thực hợp lệ.
+
+      Giấy tờ kèm theo đơn yêu cầu bằng tiếng nước ngoài phải được dịch ra tiếng Việt
+      và bản dịch phải được chứng thực hợp lệ.'
 - article: '71'
-  title: Toà án xét đơn yêu cầu huỷ phán quyết trọng tài
+  title: Tòa án xét đơn yêu cầu hủy phán quyết trọng tài
   chapter: XI
-  text: '1. Sau khi thụ lý đơn yêu cầu huỷ phán quyết trọng tài, Toà án có thẩm quyền
+  text: '1. Sau khi thụ lý đơn yêu cầu hủy phán quyết trọng tài, Tòa án có thẩm quyền
     thông báo ngay cho Trung tâm trọng tài hoặc các Trọng tài viên của Hội đồng trọng
     tài vụ việc, các bên tranh chấp và Viện kiểm sát cùng cấp.
 
-    2. Trong thời hạn 07 ngày làm việc, kể từ ngày thụ lý, Chánh án Toà án chỉ định
+    2. Trong thời hạn 07 ngày làm việc, kể từ ngày thụ lý, Chánh án Tòa án chỉ định
     một Hội đồng xét đơn yêu cầu gồm ba Thẩm phán, trong đó có một Thẩm phán làm chủ
-    tọa theo sự phân công của Chánh án Tòa án. Trong thời hạn 30 ngày, kể từ ngày
-    được chỉ định, Hội đồng xét đơn yêu cầu phải phải mở phiên họp để xét đơn yêu
-    cầu huỷ phán quyết trọng tài. Tòa án phải chuyển hồ sơ cho Viện kiểm sát cùng
-    cấp nghiên cứu trong thời hạn 07 ngày làm việc trước ngày mở phiên họp để tham
-    dự phiên họp của Tòa án xét đơn yêu cầu. Hết thời hạn này, Viện kiểm sát phải
-    gửi trả lại hồ sơ cho Tòa án để mở phiên họp xem xét đơn yêu cầu.
+    tọa theo sự phân công của Chánh án Tòa án.
+
+    Trong thời hạn 30 ngày, kể từ ngày được chỉ định, Hội đồng xét đơn yêu cầu phải
+    phải mở phiên họp để xét đơn yêu cầu hủy phán quyết trọng tài. Tòa án phải chuyển
+    hồ sơ cho Viện kiểm sát cùng cấp nghiên cứu trong thời hạn 07 ngày làm việc trước
+    ngày mở phiên họp để tham dự phiên họp của Tòa án xét đơn yêu cầu. Hết thời hạn
+    này, Viện kiểm sát phải gửi trả lại hồ sơ cho Tòa án để mở phiên họp xem xét đơn
+    yêu cầu.
 
     3. Phiên họp được tiến hành với sự có mặt của các bên tranh chấp, luật sư của
     các bên, nếu có, Kiểm sát viên Viện kiểm sát cùng cấp. Trường hợp một trong các
@@ -2607,8 +2663,8 @@ articles:
     có, Kiểm sát viên trình bày ý kiến của Viện kiểm sát, Hội đồng thảo luận và quyết
     định theo đa số.
 
-    5. Hội đồng xét đơn yêu cầu có quyền ra quyết định huỷ hoặc không huỷ phán quyết
-    trọng tài. Trong trường hợp bên yêu cầu huỷ phán quyết trọng tài rút đơn hoặc
+    5. Hội đồng xét đơn yêu cầu có quyền ra quyết định hủy hoặc không hủy phán quyết
+    trọng tài. Trong trường hợp bên yêu cầu hủy phán quyết trọng tài rút đơn hoặc
     đã được triệu tập hợp lệ mà vắng mặt không có lý do chính đáng hoặc rời phiên
     họp mà không được Hội đồng chấp thuận thì Hội đồng ra quyết định đình chỉ việc
     xét đơn yêu cầu.
@@ -2635,21 +2691,23 @@ articles:
     tiến hành thủ tục hủy phán quyết trọng tài tại Tòa án không tính vào thời hiệu
     khởi kiện.
 
-    10. Quyết định của Toà án là quyết định cuối cùng và có hiệu lực thi hành.'
+    10. Quyết định của Tòa án là quyết định cuối cùng và có hiệu lực thi hành.'
   clauses:
   - clause: '1'
-    text: Sau khi thụ lý đơn yêu cầu huỷ phán quyết trọng tài, Toà án có thẩm quyền
+    text: Sau khi thụ lý đơn yêu cầu hủy phán quyết trọng tài, Tòa án có thẩm quyền
       thông báo ngay cho Trung tâm trọng tài hoặc các Trọng tài viên của Hội đồng
       trọng tài vụ việc, các bên tranh chấp và Viện kiểm sát cùng cấp.
   - clause: '2'
-    text: Trong thời hạn 07 ngày làm việc, kể từ ngày thụ lý, Chánh án Toà án chỉ
+    text: 'Trong thời hạn 07 ngày làm việc, kể từ ngày thụ lý, Chánh án Tòa án chỉ
       định một Hội đồng xét đơn yêu cầu gồm ba Thẩm phán, trong đó có một Thẩm phán
-      làm chủ tọa theo sự phân công của Chánh án Tòa án. Trong thời hạn 30 ngày, kể
-      từ ngày được chỉ định, Hội đồng xét đơn yêu cầu phải phải mở phiên họp để xét
-      đơn yêu cầu huỷ phán quyết trọng tài. Tòa án phải chuyển hồ sơ cho Viện kiểm
-      sát cùng cấp nghiên cứu trong thời hạn 07 ngày làm việc trước ngày mở phiên
-      họp để tham dự phiên họp của Tòa án xét đơn yêu cầu. Hết thời hạn này, Viện
-      kiểm sát phải gửi trả lại hồ sơ cho Tòa án để mở phiên họp xem xét đơn yêu cầu.
+      làm chủ tọa theo sự phân công của Chánh án Tòa án.
+
+      Trong thời hạn 30 ngày, kể từ ngày được chỉ định, Hội đồng xét đơn yêu cầu phải
+      phải mở phiên họp để xét đơn yêu cầu hủy phán quyết trọng tài. Tòa án phải chuyển
+      hồ sơ cho Viện kiểm sát cùng cấp nghiên cứu trong thời hạn 07 ngày làm việc
+      trước ngày mở phiên họp để tham dự phiên họp của Tòa án xét đơn yêu cầu. Hết
+      thời hạn này, Viện kiểm sát phải gửi trả lại hồ sơ cho Tòa án để mở phiên họp
+      xem xét đơn yêu cầu.'
   - clause: '3'
     text: Phiên họp được tiến hành với sự có mặt của các bên tranh chấp, luật sư của
       các bên, nếu có, Kiểm sát viên Viện kiểm sát cùng cấp. Trường hợp một trong
@@ -2664,8 +2722,8 @@ articles:
       tập, nếu có, Kiểm sát viên trình bày ý kiến của Viện kiểm sát, Hội đồng thảo
       luận và quyết định theo đa số.
   - clause: '5'
-    text: Hội đồng xét đơn yêu cầu có quyền ra quyết định huỷ hoặc không huỷ phán
-      quyết trọng tài. Trong trường hợp bên yêu cầu huỷ phán quyết trọng tài rút đơn
+    text: Hội đồng xét đơn yêu cầu có quyền ra quyết định hủy hoặc không hủy phán
+      quyết trọng tài. Trong trường hợp bên yêu cầu hủy phán quyết trọng tài rút đơn
       hoặc đã được triệu tập hợp lệ mà vắng mặt không có lý do chính đáng hoặc rời
       phiên họp mà không được Hội đồng chấp thuận thì Hội đồng ra quyết định đình
       chỉ việc xét đơn yêu cầu.
@@ -2692,20 +2750,20 @@ articles:
       gian tiến hành thủ tục hủy phán quyết trọng tài tại Tòa án không tính vào thời
       hiệu khởi kiện.
   - clause: '10'
-    text: Quyết định của Toà án là quyết định cuối cùng và có hiệu lực thi hành.
+    text: Quyết định của Tòa án là quyết định cuối cùng và có hiệu lực thi hành.
 - article: '72'
-  title: Lệ phí toà án liên quan đến Trọng tài
+  title: Lệ phí tòa án liên quan đến Trọng tài
   chapter: XI
-  text: Lệ phí về yêu cầu Toà án chỉ định Trọng tài viên, áp dụng biện pháp khẩn cấp
-    tạm thời, yêu cầu huỷ phán quyết trọng tài, đăng ký phán quyết trọng tài và những
-    lệ phí khác được thực hiện theo quy định của pháp luật về án phí và lệ phí toà
+  text: Lệ phí về yêu cầu Tòa án chỉ định Trọng tài viên, áp dụng biện pháp khẩn cấp
+    tạm thời, yêu cầu hủy phán quyết trọng tài, đăng ký phán quyết trọng tài và những
+    lệ phí khác được thực hiện theo quy định của pháp luật về án phí và lệ phí tòa
     án.
   clauses: []
 - article: '73'
   title: Điều kiện hoạt động của Tổ chức trọng tài nước ngoài tại Việt Nam
   chapter: XII
   text: Tổ chức trọng tài nước ngoài đã được thành lập và đang hoạt động hợp pháp
-    tại nước ngoài, tôn trọng Hiến pháp và pháp luật của Cộng hoà xã hội chủ nghĩa
+    tại nước ngoài, tôn trọng Hiến pháp và pháp luật của Cộng hòa xã hội chủ nghĩa
     Việt Nam thì được phép hoạt động tại Việt Nam theo quy định của Luật này.
   clauses: []
 - article: '74'
@@ -2734,7 +2792,7 @@ articles:
     động của Chi nhánh trước pháp luật Việt Nam.
 
     3. Tổ chức trọng tài nước ngoài cử một Trọng tài viên làm Trưởng Chi nhánh. Trưởng
-    Chi nhánh là người đại diện theo uỷ quyền của Tổ chức trọng tài nước ngoài tại
+    Chi nhánh là người đại diện theo ủy quyền của Tổ chức trọng tài nước ngoài tại
     Việt Nam.'
   clauses:
   - clause: '1'
@@ -2745,7 +2803,7 @@ articles:
       động của Chi nhánh trước pháp luật Việt Nam.
   - clause: '3'
     text: Tổ chức trọng tài nước ngoài cử một Trọng tài viên làm Trưởng Chi nhánh.
-      Trưởng Chi nhánh là người đại diện theo uỷ quyền của Tổ chức trọng tài nước
+      Trưởng Chi nhánh là người đại diện theo ủy quyền của Tổ chức trọng tài nước
       ngoài tại Việt Nam.
 - article: '76'
   title: Quyền và nghĩa vụ của Chi nhánh của Tổ chức trọng tài nước ngoài tại Việt
@@ -2768,7 +2826,7 @@ articles:
     6. Chỉ định Trọng tài viên để thành lập Hội đồng trọng tài theo ủy quyền của tổ
     chức trọng tài nước ngoài.
 
-    7. Cung cấp dịch vụ trọng tài, hoà giải và các phương thức giải quyết tranh chấp
+    7. Cung cấp dịch vụ trọng tài, hòa giải và các phương thức giải quyết tranh chấp
     thương mại khác theo quy định của pháp luật.
 
     8. Cung cấp các dịch vụ hành chính, văn phòng và các dịch vụ khác cho việc giải
@@ -2811,7 +2869,7 @@ articles:
     text: Chỉ định Trọng tài viên để thành lập Hội đồng trọng tài theo ủy quyền của
       tổ chức trọng tài nước ngoài.
   - clause: '7'
-    text: Cung cấp dịch vụ trọng tài, hoà giải và các phương thức giải quyết tranh
+    text: Cung cấp dịch vụ trọng tài, hòa giải và các phương thức giải quyết tranh
       chấp thương mại khác theo quy định của pháp luật.
   - clause: '8'
     text: Cung cấp các dịch vụ hành chính, văn phòng và các dịch vụ khác cho việc
@@ -2942,7 +3000,7 @@ articles:
   chapter: XIII
   text: '1. Luật này có hiệu lực thi hành từ ngày 01 tháng 01 năm 2011.
 
-    2. Pháp lệnh Trọng tài thương mại số 08/2003/PL-UBTVQH11 hết hiệu lực kể từ ngày
+    2. Pháp lệnh Trọng tài thương mại số 03/2003/PL-UBTVQH11 hết hiệu lực kể từ ngày
     Luật này có hiệu lực.
 
     3. Các thỏa thuận trọng tài được ký kết trước ngày Luật này có hiệu lực được thực
@@ -2951,7 +3009,7 @@ articles:
   - clause: '1'
     text: Luật này có hiệu lực thi hành từ ngày 01 tháng 01 năm 2011.
   - clause: '2'
-    text: Pháp lệnh Trọng tài thương mại số 08/2003/PL-UBTVQH11 hết hiệu lực kể từ
+    text: Pháp lệnh Trọng tài thương mại số 03/2003/PL-UBTVQH11 hết hiệu lực kể từ
       ngày Luật này có hiệu lực.
   - clause: '3'
     text: Các thỏa thuận trọng tài được ký kết trước ngày Luật này có hiệu lực được
@@ -2960,18 +3018,9 @@ articles:
 - article: '82'
   title: Quy định chi tiết và hướng dẫn thi hành
   chapter: XIII
-  text: 'Chính phủ, Toà án nhân dân tối cao, Viện kiểm sát nhân dân tối cao trong
-    phạm vi nhiệm vụ, quyền hạn của mình quy định chi tiết và hướng dẫn thi hành các
-    điều, khoản được giao trong Luật; hướng dẫn những nội dung cần thiết khác của
-    Luật này để đáp ứng yêu cầu quản lý nhà nước.
-
-    Luật này đã được Quốc hội nước Cộng hòa xã hội chủ nghĩa Việt Nam khóa XII, kỳ
-    họp thứ 7 thông qua ngày 17 tháng 6 năm 2010.
-
-    CHỦ TỊCH QUỐC HỘI
-
-    (Đã ký)
-
-    Nguyễn Phú Trọng'
+  text: Chính phủ, Tòa án nhân dân tối cao, Viện kiểm sát nhân dân tối cao trong phạm
+    vi nhiệm vụ, quyền hạn của mình quy định chi tiết và hướng dẫn thi hành các điều,
+    khoản được giao trong Luật; hướng dẫn những nội dung cần thiết khác của Luật này
+    để đáp ứng yêu cầu quản lý nhà nước./.
   clauses: []
 notes: []
