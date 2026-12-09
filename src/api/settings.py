@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     runs_per_ip_per_day: int = 30
     runs_global_per_day: int = 150
     requests_per_client_per_minute: int = 60
+    langfuse_sample_rate: float = 1.0
     samples_path: Path = Path("samples/samples.yaml")
     llm_config_path: Path = Path("config/llm.yaml")
     laws_path: Path = Path("tests/fixtures/laws/fake_laws.yaml")

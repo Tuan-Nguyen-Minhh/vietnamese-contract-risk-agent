@@ -31,8 +31,14 @@ from src.agent.budget import Budget, BudgetConfig
 from src.agent.cancel import CancelToken
 from src.agent.context import AgentConfig, AgentDeps, AgentError, ContractSource, RunInput
 from src.agent.events import AgentEvent, EventSink, JsonlSink
+from src.agent.langfuse_sink import LangfuseTraceSink, make_langfuse_factory
 from src.agent.runner import run_agent
-from src.agent.trace import JsonlTraceSink, MemoryTraceSink, TraceSink
+from src.agent.trace import (
+    JsonlTraceSink,
+    MemoryTraceSink,
+    TraceSink,
+    build_trace_sinks,
+)
 from src.domain.codes import Codes, load_codes
 from src.domain.types import ContentOrigin, RoleCode
 from src.guardrails.text import nfc
@@ -42,6 +48,7 @@ from src.llm.client import LLMClient, LLMLike
 from src.llm.config import load_llm_config
 from src.llm.embeddings import EmbeddingClient, OpenAICompatEmbeddingClient
 from src.llm.fake import FakeLLM
+from src.llm.langfuse_client import langfuse_from_env
 from src.llm.types import LLMResponse, Message, ToolCallRequest
 from src.prompts.loader import PromptSet
 from src.quota.usage import PostgresUsageStore
@@ -224,6 +231,14 @@ def _build_postgres_law_store(
 # ---------------------------------------------------------------------------
 
 
+def _langfuse_sample_rate() -> float:
+    """`LANGFUSE_SAMPLE_RATE` từ môi trường; hỏng/không đặt thì 1.0."""
+    try:
+        return float(os.environ.get("LANGFUSE_SAMPLE_RATE", "") or 1.0)
+    except ValueError:
+        return 1.0
+
+
 def _parse_upload_date(value: str | None) -> date:
     if value is None or not value.strip():
         return date.today()
@@ -296,6 +311,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     run.add_argument("--trace", default=None, help="Ghi trace JSONL vào PATH.")
     run.add_argument("--out", default=None, help="Ghi sự kiện JSONL vào PATH (vẫn in stdout).")
+    run.add_argument(
+        "--langfuse",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Gửi trace lên Langfuse (mặc định bật khi đủ biến môi trường LANGFUSE_*).",
+    )
     return parser
 
 
@@ -340,13 +361,29 @@ async def _run(args: argparse.Namespace) -> int:
         report_version=args.version,
     )
 
-    trace: TraceSink
+    base_trace: TraceSink
     if args.trace:
         trace_path = Path(str(args.trace))
         _clear_file(trace_path)
-        trace = JsonlTraceSink(trace_path)
+        base_trace = JsonlTraceSink(trace_path)
     else:
-        trace = MemoryTraceSink()
+        base_trace = MemoryTraceSink()
+
+    # `--no-langfuse` tắt hẳn; mặc định (None) và `--langfuse` bật khi env đủ khóa.
+    lf_client = None if args.langfuse is False else langfuse_from_env()
+    lf_factory = (
+        make_langfuse_factory(lf_client, sample_rate=_langfuse_sample_rate())
+        if lf_client is not None
+        else None
+    )
+    trace = build_trace_sinks(
+        entry="cli",
+        content_origin=origin,
+        trace_content=False,
+        run_id=inp.run_id,
+        base=[base_trace],
+        langfuse=lf_factory,
+    )
 
     llm: LLMLike
     if args.fake_llm:
@@ -397,6 +434,13 @@ async def _run(args: argparse.Namespace) -> int:
         result = await run_agent(inp, _MultiSink(sinks), deps)
         return 1 if result.status == "error" else 0
     finally:
+        # Đóng sink Langfuse (nếu có) để hàng đợi gửi xong trước khi thoát.
+        for sub in trace.sinks:
+            if isinstance(sub, LangfuseTraceSink):
+                try:
+                    await asyncio.to_thread(sub.close)
+                except Exception:
+                    pass
         if engine is not None:
             await engine.dispose()
 

@@ -9,7 +9,8 @@ import pytest
 from src.agent.cancel import CancelToken
 from src.agent.cli import load_fake_llm
 from src.agent.context import AgentConfig, AgentDeps, ContractSource, RunInput
-from src.agent.trace import TraceSink
+from src.agent.langfuse_sink import LangfuseTraceSink
+from src.agent.trace import LangfuseFactory, TraceSink
 from src.domain.codes import load_codes
 from src.domain.types import RunKind
 from src.llm.client import LLMLike
@@ -21,6 +22,7 @@ from src.runs.manager import RunManager
 from src.runs.trace import BufferedTraceSink
 from src.storage.memory import InMemoryStore
 from src.storage.models import EventRow, RunRow, SessionRow
+from tests.fakes.langfuse import FakeLangfuse
 
 CONTRACT = Path("tests/fixtures/contracts/mua_ban_gia.txt").read_text(encoding="utf-8")
 FAKE = Path("tests/fixtures/fake_llm/mua_ban_gia.yaml")
@@ -72,7 +74,10 @@ def make_deps(cancel: CancelToken, trace: TraceSink, wrap: bool = False) -> Agen
 
 
 async def setup(
-    store: InMemoryStore, kind: RunKind = "initial", wrap: bool = False
+    store: InMemoryStore,
+    kind: RunKind = "initial",
+    wrap: bool = False,
+    langfuse_factory: LangfuseFactory | None = None,
 ) -> tuple[RunManager, RunRow, RunInput]:
     await store.create_session(
         SessionRow(
@@ -87,7 +92,10 @@ async def setup(
         report_version=1, started_at=NOW, finished_at=None,
     )
     assert await store.create_run_if_idle(run)
-    mgr = RunManager(store, lambda c, t: make_deps(c, t, wrap), lambda: NOW)
+    mgr = RunManager(
+        store, lambda c, t: make_deps(c, t, wrap), lambda: NOW,
+        langfuse_factory=langfuse_factory,
+    )
     inp = RunInput(
         run_id="r1", kind="initial", contract=ContractSource(text=CONTRACT),
         content_origin="sample", upload_date=date(2026, 3, 20), report_version=1,
@@ -190,6 +198,32 @@ async def test_trace_buffer_rejects_forbidden_and_flushes() -> None:
     mgr, run, _ = await setup(store)
     await t.flush(store, "r1")
     assert store._traces["r1"] == [{"kind": "llm_call", "purpose": "b1", "tokens_in": 3}]
+
+
+async def test_run_with_langfuse_factory_content_false_tag_and_close() -> None:
+    fake = FakeLangfuse()
+    created: list[tuple[bool, dict[str, str]]] = []
+
+    def factory(run_id: str, content: bool, tags: dict[str, str]) -> LangfuseTraceSink:
+        created.append((content, tags))
+        return LangfuseTraceSink(fake, run_id, content, tags)
+
+    store = InMemoryStore()
+    mgr, run, inp = await setup(store, langfuse_factory=factory)
+    b = await mgr.start(run, inp, None)
+    await collect(b.subscribe(), store)
+    await wait_done(mgr)
+
+    assert created, "RunManager phải dựng sink Langfuse qua factory"
+    content, tags = created[0]
+    assert content is False
+    assert tags["entry"] == "api"
+    traces = [c for c in fake.calls if c["method"] == "trace"]
+    assert traces and "entry:api" in traces[0]["tags"]
+    # close() được gọi khi run xong -> flush tới client.
+    assert any(c["method"] == "flush" for c in fake.calls)
+    # Trace vào DB vẫn qua BufferedTraceSink (base sink), không mất.
+    assert store._traces.get("r1")
 
 
 async def test_shutdown_cancels_tasks() -> None:

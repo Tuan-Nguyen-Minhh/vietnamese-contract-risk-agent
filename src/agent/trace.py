@@ -102,10 +102,11 @@ class CompositeTraceSink:
     def __init__(self, sinks: list[TraceSink]) -> None:
         self.sinks: list[TraceSink] = list(sinks)
         self.errors: int = 0
-
-    @property
-    def wants_content(self) -> bool:
-        return any(getattr(sink, "wants_content", False) for sink in self.sinks)
+        # Thuộc tính (không phải property) để thỏa `TraceSink`; danh sách sink cố
+        # định từ lúc tạo nên giá trị này không đổi trong vòng đời của composite.
+        self.wants_content: bool = any(
+            getattr(sink, "wants_content", False) for sink in self.sinks
+        )
 
     def record(self, kind: str, **fields: Any) -> None:
         for sink in self.sinks:

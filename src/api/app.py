@@ -26,7 +26,10 @@ def create_app(settings: Settings, services: Services) -> FastAPI:
     configure_logging()
     if services.run_manager is None:
         services.run_manager = RunManager(
-            services.store, lambda c, t: build_deps(services, settings, c, t), services.clock
+            services.store,
+            lambda c, t: build_deps(services, settings, c, t),
+            services.clock,
+            langfuse_factory=services.langfuse_factory,
         )
     if services.capacity_fn is None:
         services.capacity_fn = make_capacity_fn(services, settings)

@@ -10,8 +10,9 @@ from pathlib import Path
 
 from src.agent.cancel import CancelToken
 from src.agent.context import AgentDeps, RunInput, RunResult
+from src.agent.langfuse_sink import LangfuseTraceSink
 from src.agent.runner import run_agent
-from src.agent.trace import TraceSink
+from src.agent.trace import CompositeTraceSink, LangfuseFactory, TraceSink, build_trace_sinks
 from src.runs.broadcast import Broadcaster
 from src.runs.sink import PersistingSink
 from src.runs.trace import BufferedTraceSink
@@ -36,10 +37,12 @@ class RunManager:
         store: Store,
         deps_factory: Callable[[CancelToken, TraceSink], AgentDeps],
         clock: Callable[[], datetime],
+        langfuse_factory: LangfuseFactory | None = None,
     ) -> None:
         self._store = store
         self._deps_factory = deps_factory
         self._clock = clock
+        self._langfuse_factory = langfuse_factory
         self._runs: dict[str, _Handle] = {}
 
     def broadcaster(self, run_id: str) -> Broadcaster | None:
@@ -49,12 +52,20 @@ class RunManager:
     async def start(self, run: RunRow, inp: RunInput, temp_path: Path | None) -> Broadcaster:
         try:
             cancel = CancelToken()
-            trace = BufferedTraceSink()
+            buffered = BufferedTraceSink()
+            trace = build_trace_sinks(
+                entry="api",
+                content_origin=inp.content_origin,
+                trace_content=False,
+                run_id=run.id,
+                base=[buffered],
+                langfuse=self._langfuse_factory,
+            )
             deps = self._deps_factory(cancel, trace)
             broadcaster = Broadcaster()
             sink = PersistingSink(run.id, run.session_id, self._store, broadcaster, cancel.cancel)
             task = asyncio.get_running_loop().create_task(
-                self._execute(run, inp, deps, sink, trace, broadcaster, temp_path)
+                self._execute(run, inp, deps, sink, trace, buffered, broadcaster, temp_path)
             )
         except BaseException:
             _unlink(temp_path)
@@ -86,7 +97,8 @@ class RunManager:
         inp: RunInput,
         deps: AgentDeps,
         sink: PersistingSink,
-        trace: BufferedTraceSink,
+        trace: CompositeTraceSink,
+        buffered: BufferedTraceSink,
         broadcaster: Broadcaster,
         temp_path: Path | None,
     ) -> None:
@@ -102,7 +114,7 @@ class RunManager:
                 sink.abort()
                 logger.error("drain failed run_id=%s type=%s", run.id, type(exc).__name__)
                 sink.failed = True
-            await self._finalize(run, result, sink, trace, broadcaster)
+            await self._finalize(run, result, sink, trace, buffered, broadcaster)
         finally:
             _unlink(temp_path)
             broadcaster.close()
@@ -113,7 +125,8 @@ class RunManager:
         run: RunRow,
         result: RunResult | None,
         sink: PersistingSink,
-        trace: BufferedTraceSink,
+        trace: CompositeTraceSink,
+        buffered: BufferedTraceSink,
         broadcaster: Broadcaster,
     ) -> None:
         crashed = result is None or sink.failed
@@ -129,7 +142,14 @@ class RunManager:
                 "save_snapshot",
                 self._store.save_snapshot(run.id, snapshot.model_dump(mode="json")),
             )
-        await self._best_effort("trace", trace.flush(self._store, run.id))
+        await self._best_effort("trace", buffered.flush(self._store, run.id))
+        # Đóng sink Langfuse sau khi flush trace vào DB (best-effort, không làm run fail).
+        for sub in trace.sinks:
+            if isinstance(sub, LangfuseTraceSink):
+                try:
+                    await asyncio.to_thread(sub.close)
+                except Exception as exc:
+                    logger.error("langfuse close failed type=%s", type(exc).__name__)
         if crashed:
             row = EventRow(
                 run_id=run.id, seq=sink.last_seq + 1, event="error", data=dict(INTERNAL_ERROR)

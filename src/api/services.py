@@ -12,12 +12,14 @@ from typing import TYPE_CHECKING, Any
 
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from src.agent.trace import TraceSink, check_trace_fields
+from src.agent.langfuse_sink import make_langfuse_factory
+from src.agent.trace import LangfuseFactory, TraceSink, check_trace_fields
 from src.api.samples import SampleCatalog
 from src.api.settings import Settings
 from src.domain.types import ContentOrigin
 from src.llm.config import LLMConfig, load_llm_config
 from src.llm.embeddings import EmbeddingClient, OpenAICompatEmbeddingClient
+from src.llm.langfuse_client import langfuse_from_env
 from src.llm.ratelimit import InMemoryUsageStore, UsageStore
 from src.quota.usage import PostgresUsageStore
 from src.retrieval.hybrid import HybridLawStore
@@ -51,6 +53,8 @@ class Services:
     samples: SampleCatalog | None = None
     # Số lời gọi LLM còn lại hôm nay cho các `purpose`; `None` = dùng `LLMClient.capacity` thật.
     capacity_fn: CapacityFn | None = None
+    # Factory sink Langfuse (metadata) cho mỗi run; `None` khi chưa cấu hình khóa.
+    langfuse_factory: LangfuseFactory | None = None
     clock: Callable[[], datetime] = field(default=_utcnow)
     engine: AsyncEngine | None = None  # đóng khi tắt app
 
@@ -116,11 +120,20 @@ def build_services(settings: Settings) -> Services:
         store = InMemoryStore()
         usage = InMemoryUsageStore()
         law_store = InMemoryLawStore.load(settings.laws_path)
+    # Backend không bao giờ bật nội dung trace (spec eval 9.4): factory chỉ dựng
+    # sink metadata; tham số bật nội dung không tồn tại ở đây.
+    lf_client = langfuse_from_env()
+    lf_factory = (
+        make_langfuse_factory(lf_client, sample_rate=settings.langfuse_sample_rate)
+        if lf_client is not None
+        else None
+    )
     return Services(
         store=store,
         usage=usage,
         law_store=law_store,
         llm_cfg=llm_cfg,
         samples=SampleCatalog.load(settings.samples_path),
+        langfuse_factory=lf_factory,
         engine=engine,
     )
