@@ -30,6 +30,11 @@ SkipReason = Literal["number_unconfirmed", "not_reviewed"]
 
 _DELETE_SLICE = 1000
 
+# Ngân sách ký tự cho một request embed. Đo thật trên Cloudflare bge-m3 (2026-12-09):
+# giới hạn tổng 60.000 token/request và tiếng Việt có dấu tốn ~1 token/ký tự,
+# nên batch 64 đoạn dài vượt mức và bị trả 400. 24.000 ký tự giữ dư địa lớn.
+MAX_BATCH_CHARS = 24_000
+
 
 class SyncAborted(Exception):
     """Kho có lỗi ở văn bản đã qua cổng; dừng trước mọi thao tác DB."""
@@ -82,6 +87,24 @@ def _split_issues(issues: list[Issue], sources: list[LawSource]) -> tuple[list[I
 
 def _batches[T](items: list[T], size: int) -> list[list[T]]:
     return [items[i : i + size] for i in range(0, len(items), size)]
+
+
+def _embed_batches(chunks: list[Chunk], batch_size: int) -> list[list[Chunk]]:
+    """Chia lô embed theo cả số đoạn và tổng ký tự; đoạn đơn lẻ quá dài đi một mình."""
+    batches: list[list[Chunk]] = []
+    current: list[Chunk] = []
+    current_chars = 0
+    for chunk in chunks:
+        n_chars = len(chunk.embed_text)
+        if current and (len(current) >= batch_size or current_chars + n_chars > MAX_BATCH_CHARS):
+            batches.append(current)
+            current = []
+            current_chars = 0
+        current.append(chunk)
+        current_chars += n_chars
+    if current:
+        batches.append(current)
+    return batches
 
 
 async def _read_hashes(engine: AsyncEngine) -> tuple[set[str], str | None]:
@@ -241,7 +264,7 @@ async def sync_corpus(
 
     existing, meta_tokenizer = await _read_hashes(engine)
     plan = plan_sync(chunks, existing)
-    batches = _batches(plan.to_embed, batch_size)
+    batches = _embed_batches(plan.to_embed, batch_size)
     estimated = sum(estimate_tokens([c.embed_text for c in b]) for b in batches)
     base: dict[str, Any] = {
         "added": len(plan.to_embed),

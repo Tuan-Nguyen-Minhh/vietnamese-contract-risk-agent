@@ -52,6 +52,28 @@ def test_plan_sync_is_pure_set_arithmetic() -> None:
     assert plan.to_delete == ["c" * 20]
 
 
+def test_embed_batches_respect_char_budget_and_count() -> None:
+    """Batch embed không vượt ngân sách ký tự (provider giới hạn tổng token/request)."""
+    from src.retrieval.sync import MAX_BATCH_CHARS, _embed_batches
+
+    chunks = [_chunk("a" * 15000), _chunk("b" * 15000), _chunk("c" * 1000)]
+    batches = _embed_batches(chunks, batch_size=64)
+    assert [[len(c.embed_text) for c in b] for b in batches] == [[15000], [15000, 1000]]
+    assert all(
+        sum(len(c.embed_text) for c in b) <= MAX_BATCH_CHARS or len(b) == 1 for b in batches
+    )
+    tiny = [_chunk(ch * 10) for ch in "abcde"]
+    assert [len(b) for b in _embed_batches(tiny, batch_size=2)] == [2, 2, 1]
+
+
+def test_embed_batches_single_oversize_chunk_goes_alone() -> None:
+    from src.retrieval.sync import _embed_batches
+
+    chunks = [_chunk("a" * 30000), _chunk("b" * 10)]
+    batches = _embed_batches(chunks, batch_size=64)
+    assert [[len(c.embed_text) for c in b] for b in batches] == [[30000], [10]]
+
+
 @pytest.fixture
 def laws_dir(tmp_path: Path) -> Path:
     dst = tmp_path / "laws"
@@ -350,6 +372,23 @@ def test_script_requires_embeddings_config(
     missing = tmp_path / "nope.yaml"
     assert sync_db.main(["--config", str(missing)]) == 1
     assert "llm.example.yaml" in capsys.readouterr().err
+
+
+def test_default_embedder_uses_long_timeout_for_indexing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Đồng bộ embed batch dài: timeout lập chỉ mục phải lớn hơn timeout truy vấn (3 giây)."""
+    from unittest.mock import MagicMock
+
+    from scripts.laws import sync_db
+    from src.llm.config import load_llm_config
+
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "test-account")
+    cfg_path = Path(__file__).parent.parent.parent / "config" / "llm.example.yaml"
+    cfg = load_llm_config(cfg_path)
+    assert cfg.embeddings is not None
+    emb = sync_db._default_embedder(cfg.embeddings, MagicMock(), dry_run=False)  # type: ignore[arg-type]
+    assert emb._timeout_s >= 30  # type: ignore[attr-defined]
 
 
 async def test_script_prints_one_line_report(

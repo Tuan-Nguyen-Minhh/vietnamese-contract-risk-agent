@@ -43,11 +43,18 @@ class _ModelOnlyEmbedder:
         raise RuntimeError("dry-run không được gọi embedding")
 
 
+# Lập chỉ mục embed batch dài (64 đoạn/lần) nên cần timeout lớn hơn hẳn đường truy vấn
+# (mặc định 3 giây ở src/llm/embeddings.py, để lỗi thì lùi về BM25 ngay).
+INDEX_TIMEOUT_S = 60.0
+
+
 def _default_embedder(cfg: EmbeddingConfig, engine: AsyncEngine, dry_run: bool) -> EmbeddingClient:
     if dry_run:
         by_name = {p.name: p for p in cfg.providers}
         return _ModelOnlyEmbedder(by_name[cfg.routes["retrieval.index"][0]].model, EMBED_DIM)
-    return OpenAICompatEmbeddingClient(cfg, PostgresUsageStore(engine), MemoryTraceSink())
+    return OpenAICompatEmbeddingClient(
+        cfg, PostgresUsageStore(engine), MemoryTraceSink(), timeout_s=INDEX_TIMEOUT_S
+    )
 
 
 def format_report(r: SyncReport) -> str:
