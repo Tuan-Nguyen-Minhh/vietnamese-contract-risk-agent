@@ -1,7 +1,9 @@
 """Test `LangfuseTraceSink` (plan eval Task 6): ánh xạ, nội dung, mẫu, lỗi nền, độ trễ."""
 
+import hashlib
 import inspect
 import time
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -145,11 +147,139 @@ def test_langfuse_from_env_missing_returns_none(monkeypatch: pytest.MonkeyPatch)
     assert langfuse_from_env() is None
 
 
+class _StubObservation:
+    """Observation giả theo bề mặt SDK v5: có `id`, `update()`, `end(end_time=)`."""
+
+    def __init__(self, obs_id: str) -> None:
+        self.id = obs_id
+        self.updates: list[dict[str, Any]] = []
+        self.end_time: int | None = -1
+        self.ended = False
+
+    def update(self, **kwargs: Any) -> None:
+        self.updates.append(kwargs)
+
+    def end(self, *, end_time: int | None = None) -> None:
+        self.end_time = end_time
+        self.ended = True
+
+
+class _StubSdkClient:
+    """Stub đúng các phương thức SDK v5 mà `SdkLangfuse` gọi (kiểm bằng inspect, Task 11)."""
+
+    def __init__(self) -> None:
+        self.started: list[dict[str, Any]] = []
+        self.events: list[dict[str, Any]] = []
+        self.scores: list[dict[str, Any]] = []
+        self.dataset_items: list[dict[str, Any]] = []
+        self.flushed = False
+        self._counter = 0
+
+    def _next_id(self) -> str:
+        self._counter += 1
+        return f"{self._counter:016x}"
+
+    def create_trace_id(self, *, seed: str | None = None) -> str:
+        assert seed is not None
+        return hashlib.sha256(seed.encode("utf-8")).hexdigest()[:32]
+
+    def start_observation(self, **kwargs: Any) -> _StubObservation:
+        obs = _StubObservation(self._next_id())
+        self.started.append({"observation": obs, **kwargs})
+        return obs
+
+    def create_event(self, **kwargs: Any) -> _StubObservation:
+        obs = _StubObservation(self._next_id())
+        self.events.append({"observation": obs, **kwargs})
+        return obs
+
+    def create_score(self, **kwargs: Any) -> None:
+        self.scores.append(kwargs)
+
+    def create_dataset_item(self, **kwargs: Any) -> None:
+        self.dataset_items.append(kwargs)
+
+    def flush(self) -> None:
+        self.flushed = True
+
+
 def test_sdk_langfuse_delegates_to_injected_client() -> None:
-    stub = FakeLangfuse()
-    client: Any = SdkLangfuse(stub)
-    client.trace(id="run-1", name="run", tags=["entry:cli"], metadata={})
-    assert stub.calls[0]["method"] == "trace"
+    stub = _StubSdkClient()
+    client_any: Any = SdkLangfuse(stub)
+    now = datetime.now(UTC)
+    sdk_trace_id = stub.create_trace_id(seed="eval-x-mb-01-0")
+
+    client_any.trace(
+        id="eval-x-mb-01-0", name="run", tags=["entry:eval"], metadata={"entry": "eval"}
+    )
+    client_any.observation(
+        trace_id="eval-x-mb-01-0", id="a" * 32, parent_id=None, kind="span", name="B1",
+        start=now, end=None, metadata={"step": "B1"},
+    )
+    client_any.observation(
+        trace_id="eval-x-mb-01-0", id="b" * 32, parent_id="a" * 32, kind="generation",
+        name="b1.metadata", start=now, end=now, metadata={}, model="model-x",
+        usage={"input": 3, "output": 2},
+    )
+    # llm_io: sink phát lại cùng id generation để gắn input/output.
+    client_any.observation(
+        trace_id="eval-x-mb-01-0", id="b" * 32, parent_id="a" * 32, kind="generation",
+        name="b1.metadata", start=now, end=now, metadata={}, model="model-x",
+        usage={"input": 3, "output": 2}, input=[{"role": "user"}], output="ok",
+    )
+    client_any.observation(
+        trace_id="eval-x-mb-01-0", id="c" * 32, parent_id="a" * 32, kind="event",
+        name="guardrail", start=now, end=now, metadata={"check": "quote_match"},
+    )
+    client_any.score(trace_id="eval-x-mb-01-0", name="recall_illegal", value=0.5)
+    client_any.upsert_dataset_item(
+        dataset="contract-eval", item_id="mb-01", input={"contract_id": "mb-01"}, expected_output={}
+    )
+    client_any.link_dataset_run(
+        dataset="contract-eval", run_name="eval-x", item_id="mb-01", trace_id="eval-x-mb-01-0"
+    )
+    client_any.flush(5.0)
+
+    assert len(stub.started) == 2
+    span_call, gen_call = stub.started
+    assert span_call["trace_context"] == {"trace_id": sdk_trace_id}
+    assert span_call["as_type"] == "span"
+    assert span_call["metadata"]["entry"] == "eval"
+    assert span_call["metadata"]["tags"] == ["entry:eval"]
+    assert gen_call["trace_context"] == {
+        "trace_id": sdk_trace_id,
+        "parent_span_id": span_call["observation"].id,
+    }
+    assert gen_call["as_type"] == "generation"
+    assert gen_call["model"] == "model-x"
+    assert gen_call["usage_details"] == {"input": 3, "output": 2}
+    gen_obs: _StubObservation = gen_call["observation"]
+    assert gen_obs.updates[0]["input"] == [{"role": "user"}]
+    assert gen_obs.ended and isinstance(gen_obs.end_time, int)
+    assert span_call["observation"].ended
+    assert stub.events[0]["name"] == "guardrail"
+    assert stub.events[0]["observation"].ended
+    assert stub.scores == [
+        {"trace_id": sdk_trace_id, "name": "recall_illegal", "value": 0.5, "comment": None}
+    ]
+    assert stub.dataset_items == [
+        {
+            "dataset_name": "contract-eval",
+            "id": "mb-01",
+            "input": {"contract_id": "mb-01"},
+            "expected_output": {},
+        }
+    ]
+    # SDK v5 không có API liên kết dataset run công khai: chỉ ghi tại adapter.
+    assert client_any.dataset_links == [
+        {
+            "dataset": "contract-eval",
+            "run_name": "eval-x",
+            "item_id": "mb-01",
+            "trace_id": "eval-x-mb-01-0",
+        }
+    ]
+    assert stub.flushed
 
 
 def test_build_services_has_no_trace_content_param() -> None:
