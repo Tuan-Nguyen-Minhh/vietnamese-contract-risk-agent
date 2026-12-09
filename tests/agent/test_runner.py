@@ -482,3 +482,73 @@ class TestRunAgentErrors:
         kinds = [e.event for e in sink.events]
         assert kinds[-1] == "error"
         assert "run_finished" not in kinds[kinds.index("error") + 1 :]
+
+
+class _AdvancingClock:
+    """Đồng hồ giả: mỗi lần gọi tiến thêm `step` giây (mô phỏng lượt chạy tốn thời gian)."""
+
+    def __init__(self, step: float) -> None:
+        self._t = -step
+        self._step = step
+
+    def __call__(self) -> float:
+        self._t += self._step
+        return self._t
+
+
+class TestRunAgentBudget:
+    @pytest.mark.asyncio
+    async def test_budget_exhausted_before_b2_still_reports_incomplete(self) -> None:
+        """Hết ngân sách thời gian sau B1: bỏ B2-B4, B5 vẫn chạy, báo cáo incomplete.
+
+        Spec agent §14: hết ngân sách -> báo cáo có incomplete:true và lý do
+        `budget_exhausted`, không rơi vào lỗi `internal`.
+        """
+        from src.agent.budget import BudgetConfig
+
+        clock = _AdvancingClock(100.0)
+        deps = _make_deps(
+            FakeLLM(_initial_script()),
+            clock=clock,
+            config=AgentConfig(budget=BudgetConfig(run_timeout_s=250.0)),
+        )
+        inp = RunInput(
+            run_id="run-1",
+            kind="initial",
+            contract=ContractSource(text=CONTRACT_TEXT),
+            content_origin="sample",
+            role="ben_mua",
+            upload_date=SIGNED_DATE,
+        )
+        sink = ListSink()
+
+        result = await run_agent(inp, sink, deps)
+
+        assert result.status == "incomplete"
+        assert result.report is not None
+        assert result.report.incomplete is True
+        assert "budget_exhausted" in result.report.incomplete_reasons
+        assert not any(e.event == "error" for e in sink.events)
+        assert sink.events[-1].event == "run_finished"
+
+    @pytest.mark.asyncio
+    async def test_budget_exhausted_before_b1_is_budget_error_not_internal(self) -> None:
+        """Hết ngân sách ngay trước B1 (chưa có snapshot) -> error `budget_exhausted`."""
+        clock = _AdvancingClock(100_000.0)
+        deps = _make_deps(FakeLLM(_initial_script()), clock=clock)
+        inp = RunInput(
+            run_id="run-1",
+            kind="initial",
+            contract=ContractSource(text=CONTRACT_TEXT),
+            content_origin="sample",
+            role="ben_mua",
+            upload_date=SIGNED_DATE,
+        )
+        sink = ListSink()
+
+        result = await run_agent(inp, sink, deps)
+
+        assert result.status == "error"
+        error_events = [e for e in sink.events if e.event == "error"]
+        assert len(error_events) == 1
+        assert error_events[0].data["code"] == "budget_exhausted"

@@ -24,7 +24,7 @@ from typing import Literal, cast
 
 from pydantic import BaseModel
 
-from src.agent.budget import Budget
+from src.agent.budget import Budget, BudgetExhausted
 from src.agent.cancel import Cancelled
 from src.agent.context import (
     AgentDeps,
@@ -222,6 +222,12 @@ async def _checkpoint(ctx: RunContext) -> None:
     ctx.budget.check_time()
 
 
+def _mark_budget_exhausted(ctx: RunContext) -> None:
+    """Ghi lý do `budget_exhausted` một lần (spec agent §14: bỏ lô còn lại, B5 vẫn chạy)."""
+    if "budget_exhausted" not in ctx.incomplete_reasons:
+        ctx.incomplete_reasons.append("budget_exhausted")
+
+
 # ---------------------------------------------------------------------------
 # `initial`
 # ---------------------------------------------------------------------------
@@ -239,21 +245,37 @@ def _snapshot_from_b1(b1: B1Result, report: Report | None) -> PreviousRun:
 
 
 async def _run_initial(ctx: RunContext, state: _RunState) -> Report:
-    """B1→B5; `snapshot` set sau B1 (kể cả khi lỗi sau đó)."""
+    """B1→B5; `snapshot` set sau B1 (kể cả khi lỗi sau đó).
+
+    Hết ngân sách ở checkpoint/đầu bước B2–B4: bỏ các bước còn lại, ghi lý do
+    `budget_exhausted`, vẫn chạy B5 để có báo cáo incomplete (spec §14).
+    """
     await _checkpoint(ctx)
     b1 = await run_b1(ctx)
     state.snapshot = _snapshot_from_b1(b1, report=None)
 
-    await _checkpoint(ctx)
-    plan = await run_b2(ctx, b1)
+    plan = None
+    try:
+        await _checkpoint(ctx)
+        plan = await run_b2(ctx, b1)
+    except BudgetExhausted:
+        _mark_budget_exhausted(ctx)
 
-    await _checkpoint(ctx)
-    await run_b3(ctx, b1, plan)
+    if plan is not None:
+        try:
+            await _checkpoint(ctx)
+            await run_b3(ctx, b1, plan)
+        except BudgetExhausted:
+            _mark_budget_exhausted(ctx)
+            plan = None
 
-    await _checkpoint(ctx)
-    await run_b4(ctx, b1, plan)
+    if plan is not None:
+        try:
+            await _checkpoint(ctx)
+            await run_b4(ctx, b1, plan)
+        except BudgetExhausted:
+            _mark_budget_exhausted(ctx)
 
-    await _checkpoint(ctx)
     report = await run_b5(ctx, b1)
 
     state.snapshot = _snapshot_from_b1(b1, report=report)
@@ -373,16 +395,28 @@ async def _run_rerun(ctx: RunContext, state: _RunState) -> Report:
         report=None,
     )
 
-    await _checkpoint(ctx)
-    plan = await run_b2(ctx, b1)
+    plan = None
+    try:
+        await _checkpoint(ctx)
+        plan = await run_b2(ctx, b1)
+    except BudgetExhausted:
+        _mark_budget_exhausted(ctx)
 
-    await _checkpoint(ctx)
-    await run_b3(ctx, b1, plan)
+    if plan is not None:
+        try:
+            await _checkpoint(ctx)
+            await run_b3(ctx, b1, plan)
+        except BudgetExhausted:
+            _mark_budget_exhausted(ctx)
+            plan = None
 
-    await _checkpoint(ctx)
-    await run_b4(ctx, b1, plan)
+    if plan is not None:
+        try:
+            await _checkpoint(ctx)
+            await run_b4(ctx, b1, plan)
+        except BudgetExhausted:
+            _mark_budget_exhausted(ctx)
 
-    await _checkpoint(ctx)
     report = await run_b5(ctx, b1)
 
     state.snapshot = PreviousRun(
@@ -511,6 +545,18 @@ async def run_agent(inp: RunInput, sink: EventSink, deps: AgentDeps) -> RunResul
 
     except AgentError as e:
         ctx.emitter.emit("error", ErrorData(code=e.code, message=e.message, retryable=e.retryable))
+        stats = _make_stats(
+            ctx, counting, llm_stats, int((time.monotonic() - started) * 1000), incomplete=True
+        )
+        return RunResult(status="error", report=None, stats=stats, snapshot=state.snapshot)
+
+    except BudgetExhausted as e:
+        # Hết ngân sách trước khi có báo cáo (vd ngay trước B1): mã riêng, không phải `internal`.
+        wrapped.trace.record("error", error_type=type(e).__name__, step="agent")
+        ctx.emitter.emit(
+            "error",
+            ErrorData(code="budget_exhausted", message=str(e), retryable=True),
+        )
         stats = _make_stats(
             ctx, counting, llm_stats, int((time.monotonic() - started) * 1000), incomplete=True
         )
