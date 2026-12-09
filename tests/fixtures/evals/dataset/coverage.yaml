@@ -1,0 +1,45 @@
+items:
+  - id: tst-01-l1-coverage
+    contract_id: tst-01
+    category: illegal
+    group: L1
+    rule_id: TEST-PENALTY
+    law: 01/2026/TEST
+    article: "1"
+    number_form: null
+    near_miss: false
+    cross_doc: false
+    status: planned
+  - id: tst-01-l2-coverage
+    contract_id: tst-01
+    category: illegal
+    group: L2
+    rule_id: null
+    law: 01/2026/TEST
+    article: "1"
+    number_form: null
+    near_miss: false
+    cross_doc: false
+    status: planned
+  - id: tst-01-b1-coverage
+    contract_id: tst-01
+    category: unfavorable
+    group: B1
+    rule_id: null
+    law: null
+    article: null
+    number_form: null
+    near_miss: false
+    cross_doc: false
+    status: planned
+  - id: tst-01-b2-coverage
+    contract_id: tst-01
+    category: unfavorable
+    group: B2
+    rule_id: null
+    law: null
+    article: null
+    number_form: null
+    near_miss: false
+    cross_doc: false
+    status: planned
