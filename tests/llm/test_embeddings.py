@@ -39,7 +39,7 @@ def _write_cfg(tmp_path: Path, emb: dict[str, object] | None) -> Path:
             {
                 "name": "a", "base_url": "https://a/v1", "model": "m", "api_key_env": "K",
                 "supports_tools": True, "supports_json": True, "rpm": 1, "rpd": 1,
-                "trains_on_data": False,
+                "trains_on_data": False, "family": "fam_a",
             }
         ],
         "routes": {"b1.metadata": ["a"]},

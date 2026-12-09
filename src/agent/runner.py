@@ -412,6 +412,23 @@ async def _run_followup(ctx: RunContext) -> None:
 # ---------------------------------------------------------------------------
 
 
+def _trace_export_errors(trace: object) -> int:
+    """Số lỗi ghi trace: `errors` của composite cộng `errors` từng sink con (nếu có).
+
+    Sink Langfuse ghi nền không ném lỗi ra ngoài nên lỗi của nó chỉ nằm ở thuộc
+    tính `errors` của chính nó; cộng cả hai nguồn để `stats` phản ánh đủ.
+    """
+    total = 0
+    errors = getattr(trace, "errors", None)
+    if isinstance(errors, int):
+        total += errors
+    for sink in getattr(trace, "sinks", []) or []:
+        sink_errors = getattr(sink, "errors", None)
+        if isinstance(sink_errors, int):
+            total += sink_errors
+    return total
+
+
 def _make_stats(
     ctx: RunContext,
     counting: _CountingSink,
@@ -428,6 +445,7 @@ def _make_stats(
         duration_ms=duration_ms,
         models=sorted(llm_stats.models),
         incomplete=incomplete,
+        trace_export_errors=_trace_export_errors(ctx.deps.trace),
     )
 
 

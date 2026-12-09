@@ -187,12 +187,19 @@ class RunContext:
 
     @asynccontextmanager
     async def step(self, step: AgentStep) -> AsyncIterator[None]:
-        """Phát `step_started`, rồi khi ra khỏi phát `step_finished` với `self.step_summary`."""
+        """Phát `step_started`, rồi khi ra khỏi phát `step_finished` với `self.step_summary`.
+
+        Ghi thêm cặp trace `step` start/end quanh thân bước (plan eval Task 5):
+        đây là điểm trung tâm duy nhất của mọi ranh giới bước, kể cả B1 phát lại
+        của `rerun` trong runner.
+        """
         self.step_summary = ""
         self.emitter.emit("step_started", StepData(step=step, title=STEP_TITLES[step]))
+        self.deps.trace.record("step", step=step, phase="start")
         try:
             yield
         finally:
+            self.deps.trace.record("step", step=step, phase="end")
             self.emitter.emit(
                 "step_finished", StepFinishedData(step=step, summary=self.step_summary)
             )

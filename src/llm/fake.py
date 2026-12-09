@@ -7,6 +7,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from src.agent.budget import Budget
+from src.agent.trace import TraceSink
 from src.domain.types import ContentOrigin
 from src.llm.types import LLMResponse, Message, ToolCallRequest, ToolDef
 
@@ -17,10 +18,13 @@ class FakeLLM:
     def __init__(
         self,
         script: dict[str, list[LLMResponse | Exception | Callable[[list[Message]], LLMResponse]]],
+        trace: TraceSink | None = None,
     ) -> None:
         self._script = script
         self._indices: dict[str, int] = {}
         self.calls: list[tuple[str, list[Message]]] = []
+        # Phản chiếu LLMClient thật: ghi `llm_io` khi trace muốn nhận nội dung.
+        self._trace = trace
 
     async def call(
         self,
@@ -64,6 +68,17 @@ class FakeLLM:
             except Exception:
                 # Leave parsed as None if parsing fails
                 pass
+
+        if self._trace is not None and getattr(self._trace, "wants_content", False):
+            self._trace.record_content(
+                "llm_io",
+                purpose=purpose,
+                provider=resp.provider,
+                model=resp.model,
+                messages=[m.model_dump(mode="json") for m in messages],
+                output=resp.content,
+                tool_calls=[tc.model_dump(mode="json") for tc in resp.tool_calls or []],
+            )
 
         return resp
 

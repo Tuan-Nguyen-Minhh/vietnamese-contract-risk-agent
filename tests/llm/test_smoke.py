@@ -23,6 +23,7 @@ def make_provider(key_env: str = "SMOKE_TEST_KEY") -> ProviderConfig:
         rpm=1,
         rpd=1,
         trains_on_data=True,
+        family="fam_p",
     )
 
 
@@ -60,7 +61,9 @@ class ScriptedAdapter:
 def test_example_config_loads() -> None:
     cfg = load_llm_config(REPO / "config" / "llm.example.yaml")
     names = {p.name for p in cfg.providers}
-    assert names == {"groq", "zai", "gemini", "openrouter", "cohere"}
+    assert names == {"groq", "zai", "gemini", "openrouter", "cohere", "paid_example"}
+    assert {p.name for p in cfg.providers if p.paid} == {"paid_example"}
+    assert all(p.family for p in cfg.providers)
     assert cfg.allow_training_providers_for_upload is False
     assert cfg.embeddings is not None
     assert cfg.embeddings.routes["retrieval.query"] == ["cloudflare"]

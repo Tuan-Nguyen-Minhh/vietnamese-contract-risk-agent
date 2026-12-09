@@ -6,4 +6,4 @@
 {"event":"message_delta","run_id":"r_sales_followup","seq":6,"data":{"text":"> “Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 8% giá trị phần hàng hóa giao chậm hoặc không giao, cho mỗi lần vi phạm.”\n\n"}}
 {"event":"message_delta","run_id":"r_sales_followup","seq":7,"data":{"text":"Lưu ý: nếu hợp đồng được ký từ 01/01/2028, trần 8% không còn áp dụng và mức phạt do hai bên tự thỏa thuận."}}
 {"event":"step_finished","run_id":"r_sales_followup","seq":8,"data":{"step":"QA","summary":"Đã trả lời kèm căn cứ"}}
-{"event":"run_finished","run_id":"r_sales_followup","seq":9,"data":{"stats":{"steps":1,"tool_calls":1,"duration_ms":900,"llm_calls":1,"tokens_in":6210,"tokens_out":880,"models":["mock/fixture-a"],"incomplete":false}}}
+{"event":"run_finished","run_id":"r_sales_followup","seq":9,"data":{"stats":{"steps":1,"tool_calls":1,"duration_ms":900,"llm_calls":1,"tokens_in":6210,"tokens_out":880,"models":["mock/fixture-a"],"incomplete":false,"trace_export_errors":0}}}

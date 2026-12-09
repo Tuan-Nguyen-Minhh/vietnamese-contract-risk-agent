@@ -328,6 +328,7 @@ function buildSeedRun(runId: string, input: SeedRunInput): StoredRun {
         tokens_out: 1_800,
         models: ['mock/seed'],
         incomplete: false,
+        trace_export_errors: 0,
       },
     })
   } else {

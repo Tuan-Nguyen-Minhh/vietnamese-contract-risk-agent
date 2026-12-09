@@ -49,6 +49,7 @@ def _write_config(
     )
     text = """providers:
   - name: fake
+    family: fake
     base_url: "https://example.invalid/v1"
     model: "fake-model"
     api_key_env: "FAKE_KEY"

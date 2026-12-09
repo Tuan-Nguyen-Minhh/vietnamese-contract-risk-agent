@@ -201,6 +201,7 @@ async def test_checklist_missing_topic_creates_b2_finding_without_quote() -> Non
     assert finding.category == "unfavorable"
     assert finding.group == "B2"
     assert finding.source == "checklist"
+    assert finding.rule_id == "checklist:bat_kha_khang"
     assert finding.confidence == "medium"
     assert finding.clause_id is None
     assert finding.quote is None

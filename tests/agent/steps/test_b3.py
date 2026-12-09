@@ -264,7 +264,10 @@ async def test_llm_candidate_l1_is_dropped_with_trace() -> None:
     assert [f for f in ctx.findings.values() if f.source == "llm"] == []
     assert not any(e.event == "finding" and e.data.get("source") == "llm" for e in sink.events)
     assert any(
-        r.get("kind") == "guardrail" and r.get("check") == "llm_l1" for r in trace.records
+        r.get("kind") == "guardrail"
+        and r.get("check") == "llm_l1"
+        and r.get("clause_id") == "c1"
+        for r in trace.records
     )
 
 

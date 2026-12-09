@@ -66,12 +66,18 @@ def load_llm_config_with_fallback(path: Path) -> LLMConfig:
 class LogTraceSink:
     """Trace của kho luật dùng chung nhiều lượt chạy: chỉ log metadata, không giữ trong RAM."""
 
+    wants_content = False
+
     def __init__(self) -> None:
         self._log = logging.getLogger("api.law_trace")
 
     def record(self, kind: str, **fields: Any) -> None:
         check_trace_fields(fields)
         self._log.info(json.dumps({"kind": kind, **fields}, ensure_ascii=False, default=str))
+
+    def record_content(self, kind: str, **fields: Any) -> None:
+        """Sink không nhận nội dung: bỏ qua mọi lời gọi (không ghi gì)."""
+        return None
 
 
 def build_embedder(

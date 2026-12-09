@@ -178,7 +178,7 @@ async def _checklist_findings(
                     suggestion=item.suggestion,
                     confidence="medium",
                     source="checklist",
-                    rule_id=None,
+                    rule_id=f"checklist:{item.topic}",
                 )
             )
     return findings

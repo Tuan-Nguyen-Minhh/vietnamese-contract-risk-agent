@@ -43,6 +43,7 @@ const stats: RunStats = {
   tokens_out: 200,
   models: ['provider/model'],
   incomplete: false,
+  trace_export_errors: 0,
 }
 
 const metadata: Metadata = {

@@ -23,6 +23,8 @@ class ProviderConfig(BaseModel):
     trains_on_data: bool
     price_in_per_mtok: float = 0.0
     price_out_per_mtok: float = 0.0
+    family: str
+    paid: bool = False
 
 
 class EmbeddingProviderConfig(BaseModel):
@@ -86,11 +88,18 @@ class LLMConfig(BaseModel):
     def validate_routes(self) -> "LLMConfig":
         """Ensure all providers in routes exist in providers list."""
         provider_names = {p.name for p in self.providers}
+        by_name = {p.name: p for p in self.providers}
         for purpose, route in self.routes.items():
             for provider_name in route:
                 if provider_name not in provider_names:
                     raise ValueError(
                         f"Route '{purpose}' references unknown provider '{provider_name}'"
+                    )
+                # Provider trả phí chỉ được nằm trong `eval.judge` (plan eval Task 5).
+                if purpose != "eval.judge" and by_name[provider_name].paid:
+                    raise ValueError(
+                        f"Paid provider '{provider_name}' cannot be in route '{purpose}'; "
+                        "paid providers are only allowed in 'eval.judge'"
                     )
         return self
 
