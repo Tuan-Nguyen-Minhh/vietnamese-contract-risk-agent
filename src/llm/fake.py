@@ -23,6 +23,7 @@ class FakeLLM:
         self._script = script
         self._indices: dict[str, int] = {}
         self.calls: list[tuple[str, list[Message]]] = []
+        self.exclude_families_calls: list[frozenset[str]] = []
         # Phản chiếu LLMClient thật: ghi `llm_io` khi trace muốn nhận nội dung.
         self._trace = trace
 
@@ -35,8 +36,11 @@ class FakeLLM:
         content_origin: ContentOrigin = "upload",
         prompt_versions: dict[str, int] | None = None,
         budget: Budget | None = None,
+        *,
+        exclude_families: frozenset[str] = frozenset(),
     ) -> LLMResponse:
         """Return next scripted response for the given purpose."""
+        self.exclude_families_calls.append(frozenset(exclude_families))
         if purpose not in self._script:
             raise IndexError(f"No script for purpose: {purpose}")
 

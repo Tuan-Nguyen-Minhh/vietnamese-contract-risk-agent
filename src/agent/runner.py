@@ -117,6 +117,8 @@ class _StatsLLM:
         response_model: type[BaseModel] | None = None,
         content_origin: ContentOrigin = "upload",
         prompt_versions: dict[str, int] | None = None,
+        *,
+        exclude_families: frozenset[str] = frozenset(),
     ) -> LLMResponse:
         response = await self._inner.call(
             purpose,
@@ -125,6 +127,7 @@ class _StatsLLM:
             response_model=response_model,
             content_origin=content_origin,
             prompt_versions=prompt_versions,
+            exclude_families=exclude_families,
         )
         self._stats.llm_calls += 1
         self._stats.tokens_in += response.tokens_in

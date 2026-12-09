@@ -40,6 +40,8 @@ class LLMLike(Protocol):
         response_model: type[BaseModel] | None = None,
         content_origin: ContentOrigin = "upload",
         prompt_versions: dict[str, int] | None = None,
+        *,
+        exclude_families: frozenset[str] = frozenset(),
     ) -> LLMResponse:
         ...
 
@@ -107,6 +109,8 @@ class LLMClient:
         response_model: type[BaseModel] | None = None,
         content_origin: ContentOrigin = "upload",
         prompt_versions: dict[str, int] | None = None,
+        *,
+        exclude_families: frozenset[str] = frozenset(),
     ) -> LLMResponse:
         """Call LLM with provider fallback and JSON validation retry."""
         # Get candidate providers
@@ -118,6 +122,7 @@ class LLMClient:
             need_tools=need_tools,
             need_json=need_json,
             origin=content_origin,
+            exclude_families=exclude_families,
         )
 
         if not cands:

@@ -1,9 +1,10 @@
-"""CLI kiểm chứng dataset eval và bộ chạy eval (`validate`, `run`)."""
+"""CLI eval: `validate`, `run`, `judge`, `calibrate`."""
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+import inspect
 import os
 import sys
 import time
@@ -29,9 +30,11 @@ from src.agent.context import AgentConfig, AgentDeps
 from src.agent.trace import MemoryTraceSink, TraceSink
 from src.domain.codes import load_codes
 from src.evals.dataset import DATASET_ROOT, load_dataset
+from src.evals.judge import _slug, calibrate, judge_eval
 from src.evals.runner import RunOptions, RunSplit, run_eval
 from src.evals.validate import Issue, validate_dataset
 from src.llm.client import LLMLike
+from src.llm.config import LLMConfig, load_llm_config
 from src.llm.langfuse_client import langfuse_from_env
 from src.prompts.loader import PromptSet
 from src.retrieval.store import InMemoryLawStore, LawStore
@@ -144,8 +147,81 @@ async def _run_eval_command(args: argparse.Namespace) -> int:
     finally:
         if engine is not None:
             await engine.dispose()
-    # Task 8/9 (score/judge/report) chưa có: không --no-score cũng chỉ in eval_id.
+    # Task 9 (score/report) chưa có: không --no-score cũng chỉ in eval_id;
+    # judge chạy bằng lệnh `judge` riêng (Task 8).
     print(eval_id)
+    return 0
+
+
+def _resolve_llm_config(args: argparse.Namespace) -> Path:
+    llm_config = Path(str(args.llm_config))
+    if not llm_config.exists():
+        llm_config = Path(FALLBACK_LLM_CONFIG)
+    return llm_config
+
+
+def _build_judge_llm(
+    llm_config: Path, fake_llm: Path | None
+) -> tuple[LLMLike, LLMConfig]:
+    """LLM cho judge/calibrate; trace bộ nhớ để đọc `cost_usd` của `llm_call`."""
+    cfg = load_llm_config(llm_config)
+    if fake_llm is not None:
+        return load_fake_llm(fake_llm), cfg
+    return _build_llm_client(llm_config, MemoryTraceSink()), cfg
+
+
+async def _judge_command(args: argparse.Namespace) -> int:
+    database_url = os.environ.get("DATABASE_URL", "")
+    if args.law_store == "postgres" and not database_url:
+        print("Thiếu DATABASE_URL (đặt trong .env)", file=sys.stderr)
+        return 2
+    llm_config = _resolve_llm_config(args)
+    engine: AsyncEngine | None = None
+    law_store: LawStore
+    if args.law_store == "postgres":
+        law_store, engine = _build_postgres_law_store(
+            database_url, llm_config, MemoryTraceSink()
+        )
+    else:
+        law_store = InMemoryLawStore.load(Path(str(args.laws)))
+    results_root = Path(str(args.results_root))
+    try:
+        start = getattr(law_store, "start", None)
+        if callable(start):
+            started = start()
+            if inspect.isawaitable(started):
+                await started
+        llm, llm_cfg = _build_judge_llm(
+            llm_config, Path(str(args.fake_llm)) if args.fake_llm else None
+        )
+        rules_engine = build_rules_engine(Path(str(args.rules)), load_codes())
+        await judge_eval(
+            str(args.eval_id),
+            results_root=results_root,
+            cases=load_dataset(Path(str(args.root))),
+            llm=llm,
+            llm_cfg=llm_cfg,
+            engine=rules_engine,
+            laws=law_store,
+            max_cost_usd=float(args.max_cost),
+        )
+    finally:
+        if engine is not None:
+            await engine.dispose()
+    print(results_root / "runs" / str(args.eval_id) / "judge.json")
+    return 0
+
+
+async def _calibrate_command(args: argparse.Namespace) -> int:
+    llm_config = _resolve_llm_config(args)
+    llm, llm_cfg = _build_judge_llm(
+        llm_config, Path(str(args.fake_llm)) if args.fake_llm else None
+    )
+    results_root = Path(str(args.results_root))
+    result = await calibrate(
+        llm, llm_cfg, Path(str(args.path)), results_dir=results_root
+    )
+    print(results_root / f"calibration-{_slug(result.model)}-v{result.prompt_version}.json")
     return 0
 
 
@@ -215,6 +291,55 @@ def main(argv: list[str] | None = None) -> int:
         "--results-root", type=Path, default=Path("evals/results"), help="Thư mục kết quả eval."
     )
 
+    judge_parser = subparsers.add_parser(
+        "judge", help="Chấm giải thích/đề xuất của một đợt eval bằng LLM giám khảo"
+    )
+    judge_parser.add_argument("eval_id", help="Mã đợt eval trong runs/<eval_id>.")
+    judge_parser.add_argument(
+        "--max-cost", type=float, default=2.0, help="Trần chi phí giám khảo (USD)."
+    )
+    judge_parser.add_argument("--root", type=Path, default=DATASET_ROOT)
+    judge_parser.add_argument(
+        "--results-root", type=Path, default=Path("evals/results"), help="Thư mục kết quả eval."
+    )
+    judge_parser.add_argument(
+        "--llm-config", default="config/llm.yaml", help="File cấu hình LLM YAML."
+    )
+    judge_parser.add_argument(
+        "--fake-llm", default=None, help="Kịch bản FakeLLM YAML (không gọi mạng)."
+    )
+    judge_parser.add_argument(
+        "--rules", default="rules", help="Thư mục quy tắc thật hoặc file quy tắc giả."
+    )
+    judge_parser.add_argument(
+        "--laws", default=DEFAULT_LAWS, help="Kho luật YAML khi --law-store fixture."
+    )
+    judge_parser.add_argument(
+        "--law-store",
+        default="fixture",
+        choices=["fixture", "postgres"],
+        help="Kho luật: `fixture` dùng --laws; `postgres` dùng DATABASE_URL như backend.",
+    )
+
+    calibrate_parser = subparsers.add_parser(
+        "calibrate", help="Hiệu chỉnh giám khảo trên evals/judge/calibration.yaml"
+    )
+    calibrate_parser.add_argument(
+        "--path",
+        type=Path,
+        default=Path("evals/judge/calibration.yaml"),
+        help="File bộ hiệu chỉnh YAML.",
+    )
+    calibrate_parser.add_argument(
+        "--results-root", type=Path, default=Path("evals/results"), help="Thư mục kết quả eval."
+    )
+    calibrate_parser.add_argument(
+        "--llm-config", default="config/llm.yaml", help="File cấu hình LLM YAML."
+    )
+    calibrate_parser.add_argument(
+        "--fake-llm", default=None, help="Kịch bản FakeLLM YAML (không gọi mạng)."
+    )
+
     args = parser.parse_args(argv)
     if args.command == "validate":
         issues = validate_dataset(
@@ -233,6 +358,12 @@ def main(argv: list[str] | None = None) -> int:
         # giữ hermetic như trước và không làm ô nhiễm môi trường của tiến trình.
         load_dotenv()
         return asyncio.run(_run_eval_command(args))
+    if args.command == "judge":
+        load_dotenv()
+        return asyncio.run(_judge_command(args))
+    if args.command == "calibrate":
+        load_dotenv()
+        return asyncio.run(_calibrate_command(args))
 
     return 0
 

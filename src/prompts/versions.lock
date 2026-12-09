@@ -31,6 +31,10 @@
     "version": 1,
     "sha256": "ed641acae4da555547f5ea7d02ec92db07f86ac4ff9b1eee5059e2fefc0650bc"
   },
+  "eval_judge": {
+    "version": 1,
+    "sha256": "8ac94ccc96dd8d3c73c76f3da10e8438919412ae7cf6114f7103548f7d671f87"
+  },
   "qa": {
     "version": 1,
     "sha256": "cec0c95f7495a756acc703db2edcaba7d45df16a33b0c04464365b8b184a0890"
