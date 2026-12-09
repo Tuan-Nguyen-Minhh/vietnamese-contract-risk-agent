@@ -71,6 +71,14 @@ class GroupAgg(BaseModel):
     precision: Agg
 
 
+class SummaryEntry(BaseModel):
+    """Một mục của danh sách mục 10 báo cáo: chỉ `id` và vị trí, không nguyên văn."""
+
+    id: str
+    contract_id: str | None = None
+    location: str | None = None
+
+
 class Summary(BaseModel):
     eval_id: str
     config: dict[str, Any]
@@ -95,6 +103,9 @@ class Summary(BaseModel):
     demo_samples: dict[str, Agg]
     judge: dict[str, Any] | None = None
     retrieval: dict[str, Any] | None = None
+    # Danh sách mục 10 của báo cáo (spec eval 10.2); chỉ id + location, xem SummaryEntry.
+    unmatched_labels: list[SummaryEntry] = Field(default_factory=list)
+    false_positives: list[SummaryEntry] = Field(default_factory=list)
 
 
 def _agg(values: Iterable[float | None]) -> Agg:
@@ -535,6 +546,7 @@ __all__ = [
     "MatchResult",
     "RunScore",
     "Summary",
+    "SummaryEntry",
     "match_findings",
     "score_run",
     "summarize",
