@@ -1,0 +1,27 @@
+id: bad-01
+split: dev
+kind: seeded
+contract_type: mua_ban_hang_hoa
+run_role: ben_mua
+signed_date: 2026-09-15
+upload_date: 2026-10-01
+frame: {kind: llm_frame, ref: Khung kiểm thử}
+parties:
+  - {key: A, role_code: ben_ban}
+  - {key: B, role_code: ben_mua}
+labels:
+  - id: bad-b1
+    category: unfavorable
+    group: B1
+    anchor: Điều khoản kiểm tra
+    checklist_topic: null
+    legal_basis: []
+    rule_id: NO-SUCH-RULE
+    disadvantaged: [B]
+    severity: medium
+    rationale: Rule id không tồn tại.
+    origin: seeded
+    status: reviewed
+acceptable: []
+negatives: []
+expect_basis_out_of_window: false

@@ -284,6 +284,7 @@ class ToolRunner:
                 by=by,
                 started=started,
                 output=output,
+                args=validated,
             )
         except (BudgetExhausted, Cancelled):
             self._emit_result(
@@ -393,10 +394,20 @@ class ToolRunner:
         by: CallerKind,
         started: float,
         output: BaseModel,
+        args: BaseModel | None = None,
     ) -> ToolOutcome:
         summary = self._safe_summarize_result(spec, output)
         self._emit_result(call_id=call_id, ok=True, summary=summary, started=started)
         self._record_trace(
             tool=spec.name, by=by, step=step, started=started, ok=True, n_results=_n_results(output)
         )
+        # Nội dung tool chỉ ghi khi sink thực sự muốn nhận (eval trên hợp đồng mẫu).
+        if args is not None and getattr(self.trace, "wants_content", False):
+            self.trace.record_content(
+                "tool_io",
+                call_id=call_id,
+                tool=spec.name,
+                args=args.model_dump(mode="json"),
+                result=output.model_dump(mode="json"),
+            )
         return ToolOutcome(ok=True, output=output, error=None)

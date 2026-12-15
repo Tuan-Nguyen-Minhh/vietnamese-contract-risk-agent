@@ -14,8 +14,10 @@ class RateLimited(Exception):
 class UsageStore(Protocol):
     """Protocol for storing and retrieving usage counts."""
 
-    async def incr(self, provider: str, window: Literal["minute", "day"], start: int) -> int:
-        """Increment counter and return new value."""
+    async def incr(
+        self, provider: str, window: Literal["minute", "day"], start: int, amount: int = 1
+    ) -> int:
+        """Increment counter by `amount` and return new value."""
         ...
 
     async def get(self, provider: str, window: Literal["minute", "day"], start: int) -> int:
@@ -29,9 +31,11 @@ class InMemoryUsageStore:
     def __init__(self) -> None:
         self._counts: dict[tuple[str, Literal["minute", "day"], int], int] = defaultdict(int)
 
-    async def incr(self, provider: str, window: Literal["minute", "day"], start: int) -> int:
+    async def incr(
+        self, provider: str, window: Literal["minute", "day"], start: int, amount: int = 1
+    ) -> int:
         key = (provider, window, start)
-        self._counts[key] += 1
+        self._counts[key] += amount
         return self._counts[key]
 
     async def get(self, provider: str, window: Literal["minute", "day"], start: int) -> int:

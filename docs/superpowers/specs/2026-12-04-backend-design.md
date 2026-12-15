@@ -238,9 +238,16 @@ Giá trị khởi đầu, đặt bằng biến môi trường **(Claude đề xu
 | `REQUESTS_PER_CLIENT_PER_MINUTE` | 60 | mọi request `/api/*` trừ `/health`, đếm trong bộ nhớ |
 
 - Đếm theo ngày lưu trong bảng `quota_usage(scope, key, day, count)`; tăng bằng `INSERT ... ON CONFLICT DO UPDATE ... RETURNING count` trong cùng transaction với tạo run, để hai request đồng thời không cùng lọt.
-- IP lấy từ `X-Forwarded-For` (phần tử đầu) chỉ khi `TRUST_PROXY=true`; lưu dưới dạng HMAC-SHA256 với `IP_HASH_SECRET`, không lưu IP gốc.
+- IP lấy từ `X-Forwarded-For` chỉ khi `TRUST_PROXY=true` (lấy phần tử bên phải nhất, xem mục 9.1); lưu dưới dạng HMAC-SHA256 với `IP_HASH_SECRET`, không lưu IP gốc.
 - **Dung lượng provider:** spec agent giữ bộ đếm RPM/RPD trong bộ nhớ; trên máy free, bộ đếm về 0 mỗi lần máy thức và gửi vượt quota thật. Spec này yêu cầu `RateLimiter` đọc ghi qua một `UsageStore` (mục 15). Backend cài `PostgresUsageStore`: bảng `llm_usage(provider, window, window_start, count)` với cửa sổ phút và ngày. Kiểm tra ở bước 5 mục 8.1 dùng cùng store: ước tính một run cần `max_llm_calls_per_run` lời gọi; nếu tổng RPD còn lại của các provider phù hợp ít hơn số đó, từ chối.
 - Hết quota giữa chừng: agent xử lý theo spec agent mục 14 (bỏ lô, `incomplete`, hoặc `llm_unavailable`).
+
+### 9.1. Địa chỉ IP và giới hạn body (bổ sung 2026-12-06)
+
+1. **`X-Forwarded-For` khi `TRUST_PROXY=true`:** giả định đúng một proxy tin cậy đứng trước backend và proxy đó **nối** IP thật của client vào cuối header. Backend lấy phần tử không rỗng **bên phải nhất**. Phần bên trái do client tự chèn nên bỏ qua; lấy phần tử đầu thì client chỉ cần gửi `X-Forwarded-For: <IP giả>` là lách được trần theo IP. Khi `TRUST_PROXY=false` header bị bỏ qua. Nếu sau này có thêm một tầng proxy, phải sửa luật chọn phần tử (đếm từ phải theo số tầng).
+2. **Trần body tính trên byte thật nhận được:** ngoài kiểm `Content-Length` sớm, một middleware ASGI thuần bọc `receive`, cộng dồn byte của các message `http.request`. Vượt `UPLOAD_MAX_BYTES + 65536` thì dừng đọc và trả `413 too_large` (cùng nội dung với kiểm `Content-Length`). Nhờ vậy request chunked, không có `Content-Length`, không làm bộ parse form ghi tạm lên đĩa quá trần. Middleware nằm trong cùng (trong log và CORS) nên dòng log vẫn ghi status 413 và response vẫn có header CORS.
+
+Hai việc dưới đây chưa làm; chúng nằm ở mục 18 (câu hỏi 3 và 4) và **phải xong trước khi bật `UPLOAD_ENABLED=true`**.
 
 ## 10. Lưu trữ (Postgres)
 
@@ -367,3 +374,5 @@ Sửa trong cùng một thay đổi (`CLAUDE.md` mục 9, 14):
 
 1. Danh sách provider free cụ thể và cờ `trains_on_data` của từng cái (vẫn mở từ spec agent mục 19).
 2. Nội dung hợp đồng mẫu chính thức: đề xuất thuộc spec Eval, cùng chỗ soạn hợp đồng có đáp án. Schema `samples.yaml` đã chốt ở mục 15.1.
+3. **Việc mở, phải làm trước khi bật `UPLOAD_ENABLED=true`: chống zip bomb với DOCX.** Trước khi `python-docx` đọc file, kiểm tổng dung lượng giải nén, tỉ lệ nén và số entry của gói zip; vượt ngưỡng thì từ chối (`413` hoặc `415`). Hiện chỉ giới hạn dung lượng file nén (2 MB).
+4. **Việc mở, phải làm trước khi bật `UPLOAD_ENABLED=true`: quota upload theo IP và trần upload toàn hệ thống mỗi ngày.** Hiện `UPLOADS_PER_CLIENT_PER_DAY` chỉ đếm theo id trình duyệt, mà id do client tự khai, đổi UUID là có lượt mới. Cần thêm trần upload theo `ip_hash` và trần toàn hệ thống mỗi ngày. Bộ giới hạn theo phút (`REQUESTS_PER_CLIENT_PER_MINUTE`) cũng phải đếm thêm theo `ip_hash`, không chỉ theo id.

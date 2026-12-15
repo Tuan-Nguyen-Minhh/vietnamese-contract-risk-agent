@@ -292,3 +292,10 @@ class TestRateLimiter:
         # Check day counter - should be exactly 2 (one per acquire)
         day_count = await store.get("provider_a", "day", 0)
         assert day_count == 2, f"Day count should be 2, got {day_count}"
+
+
+async def test_incr_amount() -> None:
+    """incr cộng theo amount; chữ ký cũ vẫn cộng 1."""
+    store = InMemoryUsageStore()
+    assert await store.incr("p", "day", 0, amount=5) == 5
+    assert await store.incr("p", "day", 0) == 6

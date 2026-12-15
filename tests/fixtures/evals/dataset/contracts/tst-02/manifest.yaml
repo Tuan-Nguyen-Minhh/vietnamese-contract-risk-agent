@@ -1,0 +1,23 @@
+id: tst-02
+split: holdout
+kind: clean
+contract_type: mua_ban_hang_hoa
+run_role: ben_mua
+signed_date: 2026-09-20
+upload_date: 2026-10-02
+frame:
+  kind: llm_frame
+  ref: Hợp đồng mẫu sạch tự soạn
+  url: null
+parties:
+  - key: A
+    role_code: ben_ban
+    name: Công ty TNHH Thử Nghiệm C
+  - key: B
+    role_code: ben_mua
+    name: Công ty TNHH Thử Nghiệm D
+expected_assumptions: []
+labels: []
+acceptable: []
+negatives: []
+expect_basis_out_of_window: false

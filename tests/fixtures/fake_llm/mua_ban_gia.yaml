@@ -89,3 +89,8 @@ purposes:
           - finding_id: f2
             verdict: supported
             reason: "Có căn cứ đã đọc (nội dung giả)."
+
+  # Hỏi tiếp (`followup`): dùng cho test đầu-cuối của API.
+  qa.loop:
+    - json:
+        answer: "Có thể viết lại điều khoản theo hướng đối xứng giữa hai bên (nội dung giả)."

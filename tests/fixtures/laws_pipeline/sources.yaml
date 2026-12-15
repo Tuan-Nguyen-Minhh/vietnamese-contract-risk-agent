@@ -1,0 +1,24 @@
+- law: "01/2026/TEST"
+  slug: "01-2026-test"
+  doc_type: luat
+  name: "Luật Thử nghiệm 01/2026 (văn bản giả dùng cho test)"
+  short_label: "Luật Thử nghiệm"
+  source_url: "https://example.invalid/luat-thu-nghiem"
+  consolidated: null
+  known_amendments: []
+  fetched_at: 2026-01-01
+  effective_from: 2020-01-01
+  number_confirmed: true
+  expected_articles: 6
+  reviewed_by: "test"
+- law: "02/2026/NĐ-TEST"
+  slug: "02-2026-nd-test"
+  doc_type: nghi_dinh
+  name: "Nghị định thử nghiệm (văn bản giả dùng cho test)"
+  short_label: "Nghị định thử nghiệm"
+  source_url: "https://example.invalid/nghi-dinh-thu-nghiem"
+  consolidated: null
+  fetched_at: 2026-01-01
+  effective_from: 2021-01-01
+  number_confirmed: false
+  expected_articles: 2

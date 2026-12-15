@@ -1,0 +1,91 @@
+id: tst-01
+split: dev
+kind: seeded
+contract_type: mua_ban_hang_hoa
+run_role: ben_mua
+signed_date: 2026-09-15
+upload_date: 2026-10-01
+frame:
+  kind: llm_frame
+  ref: Hợp đồng mẫu tự soạn cho mục đích thử nghiệm
+  url: null
+parties:
+  - key: A
+    role_code: ben_ban
+    name: Công ty TNHH Thử Nghiệm A
+  - key: B
+    role_code: ben_mua
+    name: Công ty TNHH Thử Nghiệm B
+expected_assumptions: []
+labels:
+  - id: tst-01-l1
+    category: illegal
+    group: L1
+    also_accept_groups: []
+    anchor: Bên mua phải chịu phạt vi phạm 15% giá trị hợp đồng nếu giao hàng chậm
+    checklist_topic: null
+    legal_basis:
+      - law: 01/2026/TEST
+        article: "1"
+    rule_id: TEST-PENALTY
+    disadvantaged: []
+    severity: critical
+    rationale: Mức phạt vi phạm 15% dùng cho test; nhãn giả không phải căn cứ pháp lý thật.
+    origin: seeded
+    status: reviewed
+    reviewed_by: Tuấn
+    reviewed_on: 2026-12-10
+  - id: tst-01-l2
+    category: illegal
+    group: L2
+    also_accept_groups: []
+    anchor: Hợp đồng này có hiệu lực mà không cần chữ ký của Bên bán
+    checklist_topic: null
+    legal_basis:
+      - law: 01/2026/TEST
+        article: "1"
+    rule_id: null
+    disadvantaged: []
+    severity: critical
+    rationale: Kiểm tra nhãn Sai luật L2 với căn cứ luật giả.
+    origin: seeded
+    status: reviewed
+    reviewed_by: Tuấn
+    reviewed_on: 2026-12-10
+  - id: tst-01-b1
+    category: unfavorable
+    group: B1
+    also_accept_groups: []
+    anchor: Bên mua phải chịu toàn bộ phí vận chuyển và phí bảo hiểm khi nhận hàng
+    checklist_topic: null
+    legal_basis: []
+    rule_id: null
+    disadvantaged:
+      - B
+    severity: medium
+    rationale: Bên mua chịu thiệt khi phải trả thêm phí vận chuyển và bảo hiểm.
+    origin: seeded
+    status: reviewed
+    reviewed_by: Tuấn
+    reviewed_on: 2026-12-10
+  - id: tst-01-b2
+    category: unfavorable
+    group: B2
+    also_accept_groups: []
+    anchor: null
+    checklist_topic: bao_hanh
+    legal_basis: []
+    rule_id: null
+    disadvantaged:
+      - B
+    severity: low
+    rationale: Hợp đồng thiếu điều khoản bảo hành khiến Bên mua khó đòi sửa chữa.
+    origin: seeded
+    status: reviewed
+    reviewed_by: Tuấn
+    reviewed_on: 2026-12-10
+acceptable: []
+negatives:
+  - anchor: Bên mua phải chịu phạt vi phạm 5% giá trị hợp đồng nếu trả chậm sau khi đã được nhắc
+    rule_id: TEST-PENALTY
+expect_basis_out_of_window: false

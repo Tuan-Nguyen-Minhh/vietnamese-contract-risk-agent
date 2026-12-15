@@ -11,8 +11,13 @@ def candidates(
     need_tools: bool,
     need_json: bool,
     origin: ContentOrigin,
+    exclude_families: frozenset[str] = frozenset(),
 ) -> list[ProviderConfig]:
-    """Get candidate providers for a purpose, filtered by capabilities and origin."""
+    """Get candidate providers for a purpose, filtered by capabilities and origin.
+
+    `exclude_families` loại provider có `family` thuộc tập đã cho (giám khảo eval
+    phải khác họ model với agent đã chạy).
+    """
     route = cfg.routes.get(purpose, [])
     provider_map = {p.name: p for p in cfg.providers}
 
@@ -26,6 +31,10 @@ def candidates(
 
         # Filter by JSON capability
         if need_json and not provider.supports_json:
+            continue
+
+        # Filter by excluded model families (eval judge must differ from agent)
+        if provider.family in exclude_families:
             continue
 
         # Filter by trains_on_data for upload origin

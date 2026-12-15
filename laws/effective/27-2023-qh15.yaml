@@ -1,0 +1,9 @@
+law: "27/2023/QH15"
+overrides:
+  - articles: "*"
+    effective_from: 2024-08-01
+    reason: "Luật sửa đổi, bổ sung 43/2024/QH15 có hiệu lực 01/8/2024; effFrom=2024-08-01T00:00:00 đã kiểm"
+    source: "43/2024/QH15; effFrom=2024-08-01T00:00:00; Điều 5. Hiệu lực thi hành; Luật này có hiệu lực thi hành từ ngày 01 tháng 8 năm 2024./.; congbao.chinhphu.vn/van-ban/luat-so-43-2024-qh15-42578.htm"
+    origin: manual
+    reviewed_by: "tuan"
+versions: []

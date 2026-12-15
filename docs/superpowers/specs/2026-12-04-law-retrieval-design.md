@@ -341,7 +341,7 @@ Bản quyền: văn bản quy phạm pháp luật không thuộc đối tượng
 
 ```sql
 SELECT c.id, c.law, c.article, c.version_id
-FROM law_chunks c JOIN law_article_versions v ON v.id = c.version_id
+FROM law_chunks c JOIN law_article_versions v ON v.version_id = c.version_id
 WHERE v.effective_from <= :on_date
   AND (v.effective_to IS NULL OR :on_date <= v.effective_to)
   AND c.embedding_model = :model
@@ -357,7 +357,7 @@ LIMIT 50;
 
 - Chữ thường, giữ dấu, NFC, bỏ dấu câu.
 - Ba cách tách từ được so bằng recall@k (mục 11), chọn một cho bản chạy thật **(Claude đề xuất)**: (a) âm tiết + bigram âm tiết, không cần thư viện; (b) `pyvi`; (c) `underthesea`. Ưu tiên (a) nếu chênh lệch nhỏ, vì không thêm phụ thuộc nặng vào image.
-- Token của từng đoạn tính lúc đồng bộ, lưu ở cột `tokens text[]` của `law_chunks`.
+- Token của từng đoạn tính lúc đồng bộ, lưu ở cột `tokens text[]` của `law_chunks`. `law_index_meta.tokenizer` ghi dạng `tên@phiên bản` (ví dụ `syllable_bigram@1`); đổi hành vi một bộ tách từ thì tăng phiên bản trong `TOKENIZER_VERSIONS`. Đồng bộ tách lại token của đoạn được giữ khi chuỗi này đổi; `HybridLawStore` coi phiên bản lệch hoặc thiếu gói như bộ tách từ không dùng được: không dựng BM25, `search` chỉ chạy dense, `get` vẫn chạy.
 - BM25 tự cài trong Python (k1 = 1,5, b = 0,75), không cần thư viện ngoài. Khi khởi động, `HybridLawStore` đọc `tokens` của mọi đoạn từ Postgres và dựng chỉ mục ngược trong RAM.
 - **Chỉ mục gọn cho kho đầy đủ (Claude đề xuất).** 10.000–15.000 đoạn cho khoảng 1–2 triệu cặp (từ, đoạn). Lưu mỗi posting thành tuple Python sẽ tốn hàng trăm MB trên máy 512 MB. Vì vậy danh sách posting của mỗi từ lưu bằng `array` (id đoạn kiểu số nguyên, tần suất), không dùng dict hay tuple cho từng posting. Mục tiêu: chỉ mục dưới 64 MB, dựng dưới 3 giây; test đo kích thước trên kho giả cùng cỡ, Task nạp thật đo lại trên kho thật.
 - Không dùng full-text search của Postgres: không có BM25, không có bộ tách từ tiếng Việt. Extension `pg_search` **không có** trên Neon ([danh sách extension](https://neon.com/docs/extensions/pg-extensions), tra ngày 2026-12-04).
@@ -369,20 +369,20 @@ Thêm bằng một migration Alembic trong `migrations/` của backend (`CREATE 
 | Bảng | Cột chính |
 |---|---|
 | `law_documents` | `law` (khóa), `doc_type`, `name`, `short_label`, `effective_from`, `source_url`, `consolidated` |
-| `law_article_versions` | `id`, `law`, `article`, `version_id`, `title`, `text`, `effective_from`, `effective_to` (null được); duy nhất `(law, article, version_id)` |
-| `law_chunks` | `id`, `version_id` (khóa ngoại, xóa theo), `law`, `article`, `clause`, `embed_text`, `content_hash` (duy nhất), `tokens text[]`, `embedding vector(1024)`, `embedding_model` |
+| `law_article_versions` | `id`, `law`, `article`, `version_id` (chuỗi `law:article:effective_from`, **duy nhất**), `title`, `text`, `effective_from`, `effective_to` (null được); duy nhất `(law, article, effective_from)` |
+| `law_chunks` | `id`, `version_id` (khóa ngoại tới `law_article_versions.version_id`, `ON DELETE CASCADE`), `law`, `article`, `clause`, `embed_text`, `content_hash` (duy nhất), `tokens text[]`, `embedding vector(1024)`, `embedding_model` |
 | `law_index_meta` | Một dòng: `corpus_hash` (SHA-256 của `parsed/` + `effective/`), `embedding_model`, `dim`, `tokenizer`, `chunk_count`, `synced_at` |
 
 - Index B-tree: `law_article_versions (law, article, effective_from)` cho `get`; `law_chunks (version_id)` cho phép nối; `law_chunks (content_hash)` duy nhất cho đồng bộ. Cột `embedding` không có index ANN (mục 8.2).
 - Job dọn dữ liệu 7 ngày của backend (spec backend mục 11) **không** đụng tới các bảng `law_*`. Test kiểm điều này.
-- `content_hash` = SHA-256 của `embedding_model` + `embed_text`. Đổi model thì mọi hash đổi, nên đồng bộ lại sẽ embed lại toàn bộ.
+- `content_hash` = SHA-256 của `embedding_model` + `version_id` + khoản + `embed_text`, nên duy nhất theo từng phiên bản và khoản (hai khoản cùng nguyên văn, hoặc cùng một khoản không đổi ở hai phiên bản, không trùng hash). Đổi model thì mọi hash đổi, nên đồng bộ lại sẽ embed lại toàn bộ; đổi `effective_from` của một phiên bản (đổi `version_id`) thì các đoạn của nó cũng embed lại.
 
 ### 8.5. Đồng bộ (`sync_db.py`)
 
-1. Chạy `validate.py`; lỗi thì dừng.
+1. Chạy `validate.py`. Chỉ lỗi có `law` thuộc văn bản đã qua cổng (mục 6.1) làm dừng đồng bộ (`SyncAborted`, trước mọi thao tác DB). Lỗi của văn bản chưa qua cổng chỉ được đếm vào báo cáo (`ungated_issues`), không chặn: văn bản đó vốn không được ghi.
 2. Dựng phiên bản điều luật và đoạn từ YAML **của các văn bản đã qua cổng** (mục 6.1), tính `content_hash` từng đoạn. Văn bản chưa qua cổng coi như không có: đoạn cũ của nó (nếu có) bị xóa ở bước 4.
 3. Đọc các `content_hash` đã có trong DB. Chỉ embed đoạn có hash chưa có (`purpose="retrieval.index"`), theo lô, ngoài transaction.
-4. Một transaction: ghi đè `law_documents` và `law_article_versions`; upsert `law_chunks` theo `content_hash`; xóa đoạn không còn trong YAML; cập nhật `law_index_meta`.
+4. Một transaction: upsert `law_documents` theo `law` và `law_article_versions` theo `version_id`; xóa những dòng `law_documents` và phiên bản không còn trong tập văn bản đã qua cổng, kể cả văn bản vừa bị bỏ cổng (đoạn của chúng xóa theo `ON DELETE CASCADE`); insert đoạn mới; xóa đoạn trong `to_delete`; cập nhật `law_index_meta`. Không xóa rồi ghi lại hai bảng đầu: `ON DELETE CASCADE` sẽ xóa luôn các đoạn được giữ (kèm vector đã embed), làm mất tính đồng bộ tăng dần.
 5. In số văn bản đồng bộ và bỏ qua (kèm lý do: chưa xác nhận số hiệu, chưa duyệt), số đoạn thêm, giữ, xóa, số token đã embed. Cờ `--dry-run` chỉ in, kèm số token ước lượng sẽ embed; không gọi embedding, không ghi.
 
 - Người dùng chạy từ máy dev với `DATABASE_URL` trỏ tới Neon. Không chạy khi container khởi động, để đánh thức máy không bao giờ kéo theo việc embed.
@@ -588,14 +588,15 @@ Claude đề xuất trong bản sửa bỏ chia đợt, chờ duyệt:
 
 ## 16. Còn mở
 
-Kết quả đã kiểm (tra ngày 2026-12-04): Neon free có 1 GB/project, 100 CU-giờ/tháng; danh sách extension của Neon ghi pgvector 0.8.7 (có `halfvec`) và không có `pg_search`; giá `bge-m3` trên Cloudflare không đổi (mục 3, 4, 8).
+Kết quả đã kiểm (tra ngày 2026-12-04): Neon free có 1 GB/project, 100 CU-giờ/tháng; danh sách extension của Neon ghi pgvector 0.8.7 (có `halfvec`) và không có `pg_search`; giá `bge-m3` trên Cloudflare không đổi (mục 3, 4, 8). Kiểm lại trên database dự án ngày 2026-12-09: `pg_available_extensions` có `pg_search` (chưa cài) — quyết định giữ BM25 tự cài trong RAM (mục 8.3) không đổi; `pg_extension` cho pgvector `0.8.7` và kiểu `halfvec` tồn tại.
 
 - Ngày hiệu lực của từng văn bản chưa ghi ở mục 2.1 (gồm 91/2015/QH13, 45/2019/QH14, Nghị định 145/2020/NĐ-CP, Nghị định 210/2026/NĐ-CP); dùng văn bản gốc hay văn bản hợp nhất cho từng văn bản; văn bản hợp nhất đã cập nhật tới lần sửa mới nhất chưa (kiểm khi nạp, người dùng duyệt).
 - Số hiệu gốc của Luật Sở hữu trí tuệ 2005; số hiệu các luật năm 2024–2025 sửa Luật Đất đai (lấy từ chú thích văn bản hợp nhất, người dùng xác nhận).
-- Cấu trúc HTML vbpl.vn cho luật, nghị định, văn bản hợp nhất; định dạng chú thích sửa đổi; vbpl.vn có chặn tải tự động không.
-- Số chiều vector và số văn bản tối đa mỗi request của `bge-m3` qua `/v1/embeddings` (trang model không ghi).
-- Phiên bản pgvector thật trên database Neon của dự án (kiểm bằng `pg_extension` sau `CREATE EXTENSION`).
-- Độ trễ quét tuần tự nhánh dense trên kho đầy đủ (mục 8.2); dung lượng thật của bảng `law_*`.
-- Điều 15 Luật Sở hữu trí tuệ về văn bản quy phạm pháp luật.
+- Cấu trúc HTML vbpl.vn **(đã kiểm 2026-12-07):** nội dung trong chunk `self.__next_f.push` dạng escape, lớp `prov-article`, `prov-content`, `prov-chapter`. Định dạng chú thích sửa đổi trên văn bản hợp nhất thật vẫn cần kiểm; vbpl.vn có chặn tải tự động không.
+- Số chiều vector của `bge-m3` **(đã kiểm 2026-12-09):** 1024 (đồng bộ thật vào `law_index_meta`: model `@cf/baai/bge-m3`, dim 1024). Giới hạn mỗi request **(đo thật 2026-12-09):** tổng 60.000 token/request — batch 64 đoạn dài bị trả 400, nên `sync` chia lô theo ngân sách 24.000 ký tự (xem `MAX_BATCH_CHARS` trong `src/retrieval/sync.py`).
+- Phiên bản pgvector thật trên database Neon của dự án **(đã kiểm 2026-12-09):** `extversion` 0.8.7; có kiểu `halfvec`.
+- Độ trễ quét tuần tự nhánh dense trên kho đầy đủ (mục 8.2): chưa đo (đo ở plan Task 12 Step 7). Dung lượng thật của bảng `law_*` **(đo 2026-12-09):** 73 MB cho 9.398 đoạn (`law_chunks`), 2.811 phiên bản điều (`law_article_versions`); kho đã đồng bộ đủ 18 văn bản (`law_index_meta.synced_at` 2026-12-09 04:41 UTC, tokenizer `syllable_bigram@1`), dry-run sau đó thêm 0/xóa 0.
+- Bộ nhớ chỉ mục BM25 trên kho thật **(đo 2026-12-09):** 9.398 đoạn, từ vựng 62.586, dựng chỉ mục 0,72 giây; working set của tiến trình sau khi dựng và dọn rác là 228 MB (trước khi dựng 67 MB) — dưới ngân sách 512 MB, không phải đổi `halfvec` hay cắt bigram. Lần lấy đoạn đầu tiên mất 112 giây vì compute Neon có thể đang ngủ (đo lại khi ấm sẽ thấp hơn); kho giả 15.000 đoạn phân bố Zipf trước đó đo khoảng 150 MB (2026-12-06) vẫn là mốc so sánh thận trọng.
+- Điều 15 Luật Sở hữu trí tuệ (50/2005/QH11) khoản 2 nguyên văn **(đã kiểm 2026-12-07 trên `laws/raw/50-2005-qh11.html`):** "Văn bản quy phạm pháp luật, văn bản hành chính, văn bản khác thuộc lĩnh vực tư pháp và bản dịch chính thức của văn bản đó."
 - Số hiệu và nội dung luật sửa đổi Luật Thương mại (13/11/2026) và luật sửa đổi Bộ luật Lao động (21/11/2026); điều khoản chuyển tiếp về trần 8% (README §4). Khi có, thay override cắt cả văn bản bằng ngoại lệ theo từng điều.
 - Luật Đất đai (sửa đổi) trong chương trình Kỳ họp 2 khóa XVI: theo dõi; khi được thông qua thì thêm override cắt hiệu lực như mục 6.3.

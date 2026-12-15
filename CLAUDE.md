@@ -22,14 +22,14 @@ Cập nhật mục này mỗi khi trạng thái thay đổi.
 | Sản phẩm, phạm vi kiểm tra, luật nền | Đã viết | [`README.md`](README.md) |
 | Frontend | **Xong**: Task 1–11 của plan, đã merge vào `main` (PR #1, #2 ngày 2026-12-05); chạy trên mock MSW, chưa nối backend thật | [spec](docs/superpowers/specs/2026-12-03-frontend-chat-design.md), [plan](docs/superpowers/plans/2026-12-03-frontend-chat.md), [mockup](docs/design/mockup.html) |
 | Agent (harness: H1–H4, H7, H10, H12) | **Xong**: Task 1–19 của plan, đã merge vào `main` (PR #3 ngày 2026-12-05), 420 test; luật, quy tắc, checklist còn bản giả; chưa chạy với provider thật | [spec](docs/superpowers/specs/2026-12-03-agent-design.md), [plan](docs/superpowers/plans/2026-12-03-agent.md) |
-| Backend (H8, H9, H13, H7 vận hành) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-backend-design.md), [plan](docs/superpowers/plans/2026-12-04-backend.md) |
-| Kho luật `laws/`, retrieval (H5) | Spec **đã duyệt** (2026-12-04, bản sửa: nạp đủ 18 văn bản README §4, không chia đợt), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-law-retrieval-design.md), [plan](docs/superpowers/plans/2026-12-04-law-retrieval.md) |
-| Quy tắc `rules/`, `checklists/` (H6) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-rules-design.md), [plan](docs/superpowers/plans/2026-12-04-rules.md) |
+| Backend (H8, H9, H13, H7 vận hành) | **Đã có code (chưa triển khai)**: Task 1–9 của plan xong (API, SSE, Postgres/InMemoryStore, quota, jobs, Dockerfile, test đầu-cuối và rò rỉ). Backend chọn engine như CLI: `RULES_PATH`/`CHECKLISTS_PATH` là **thư mục** thì nạp `YamlRulesEngine`/`YamlChecklists`, là **file** thì dùng bản giả; mặc định vẫn trỏ fixture giả, luật thật vẫn là bản giả nên chưa chạy được ca thật; chưa triển khai lên nền tảng thật | [spec](docs/superpowers/specs/2026-12-04-backend-design.md), [plan](docs/superpowers/plans/2026-12-04-backend.md) |
+| Kho luật `laws/`, retrieval (H5) | Spec **đã duyệt** (2026-12-04, bản sửa: nạp đủ 18 văn bản README §4, không chia đợt). **Đã nạp đủ 18/18 văn bản** trên `feat/law-retrieval`: Task 1–11 (pipeline nạp, kiểm tra, phiếu đối chiếu, chia đoạn/BM25/RRF, `EmbeddingClient`, bảng `law_*` + `LawRepo`, `sync_db`, `HybridLawStore` và bản sửa nạp lại khi snapshot cũ rỗng, nối backend/CLI/Dockerfile ở Task 10, bộ đo recall ở Task 11) + Task 12 Step 2–4 a–d (sources từ vbpl đã duyệt, parsed + effective + phiếu đối chiếu từng văn bản, `scripts.laws.validate` 0 lỗi); Step 1 (kiểm Cloudflare/Neon), Step 4e đồng bộ Postgres (xong 2026-12-09: 9.398 đoạn, `law_*` 73 MB) và Step 5 đo kho (BM25 dựng 0,72 giây, working set 228 MB) đã làm; Step 6 (duyệt câu recall) và Step 7 đo recall/tokenizer chưa làm | [spec](docs/superpowers/specs/2026-12-04-law-retrieval-design.md), [plan](docs/superpowers/plans/2026-12-04-law-retrieval.md) |
+| Quy tắc `rules/`, `checklists/` (H6) | Spec **đã duyệt** (2026-12-04). **Đã có code**: engine, checklist, validator, nối `b3.extract` vào agent (Task 1–9 của plan) và 3 quy tắc đợt 1; đợt 2 và checklist chờ phiếu duyệt pháp lý (Task 10–11) | [spec](docs/superpowers/specs/2026-12-04-rules-design.md), [plan](docs/superpowers/plans/2026-12-04-rules.md) |
 | Eval (H11, exporter Langfuse của H12, mẫu demo của H13) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-eval-design.md), [plan](docs/superpowers/plans/2026-12-04-eval.md) |
 | Harness của agent (tổng) | Bản đồ đã có, phần lớn chưa chốt | Mục 5 của file này |
 | Kiến trúc tổng thể, công nghệ | Tổng hợp từ spec, bản nháp chờ duyệt | [`docs/architecture.md`](docs/architecture.md), [`docs/tech-stack.md`](docs/tech-stack.md) |
 
-Repo có code frontend (`frontend/`) và agent (`src/`, kho luật/quy tắc/checklist bản giả); backend chưa có code. Toàn bộ cây thư mục ở mục 4 đã dựng sẵn (`.gitkeep`). Các lệnh và thư mục còn lại là dự kiến theo spec; chỗ nào chưa chốt thì ghi rõ "chưa chốt".
+Repo có code frontend (`frontend/`), agent và backend (`src/`, kho luật/quy tắc/checklist bản giả). Toàn bộ cây thư mục ở mục 4 đã dựng sẵn (`.gitkeep`). Các lệnh và thư mục còn lại là dự kiến theo spec; chỗ nào chưa chốt thì ghi rõ "chưa chốt".
 
 Đã chốt (2026-12-03): demo công khai chạy **agent thật**, dùng LLM API có gói miễn phí. Spec kiến trúc tách làm hai: **Agent** (làm trước) và **Backend**.
 
@@ -108,7 +108,7 @@ Frontend phát triển độc lập với backend nhờ MSW phát lại `fronten
 
 | # | Thành phần | Vị trí | Spec quyết định | Trạng thái |
 |---|---|---|---|---|
-| H1 | LLM client, cấu hình model | `src/llm/` | Agent | Đã chốt; danh sách provider cụ thể chưa |
+| H1 | LLM client, cấu hình model | `src/llm/` | Agent | Đã chốt (provider chốt 2026-12-06) |
 | H2 | Vòng lặp agent | `src/agent/` | Agent | Đã chốt (cách lai) |
 | H3 | Prompt | `src/prompts/` | Agent | Đã chốt |
 | H4 | Tools | `src/tools/` | Agent | Đã chốt; OCR chưa |
@@ -144,7 +144,8 @@ mọi lời gọi LLM/tool ─► tracing, chi phí (H12)          eval (H11) ch
 **H1. LLM client, cấu hình model** (`src/llm/`)
 - Đã chốt: mọi lời gọi LLM đi qua một lớp client duy nhất, để đổi model, đếm token, ghi trace và đặt trần chi phí ở một chỗ.
 - Đã chốt ([spec agent](docs/superpowers/specs/2026-12-03-agent-design.md) mục 10): adapter API tương thích OpenAI; định tuyến provider theo `purpose` từng lời gọi; tự chuyển provider khi 429/5xx; giới hạn RPM/RPD phía client; cờ `trains_on_data` chặn nội dung upload.
-- Chưa chốt: danh sách provider cụ thể và cờ của từng provider; model nội bộ (để ngỏ qua interface adapter).
+- Đã chốt (2026-12-06): 5 provider free trong [`config/llm.example.yaml`](config/llm.example.yaml): Groq (`gpt-oss-120b`, `trains_on_data: false`), Z.ai (`glm-4.5-flash`; `glm-4.7-flash` hay báo quá tải, `glm-5.x` cần nạp tiền), Gemini (`gemini-3-flash-preview`), OpenRouter (`nvidia/nemotron-3-ultra-550b-a55b:free`), Cohere (`command-a-03-2025`, khóa trial, 1.000 lời gọi/tháng); cả 5 qua `scripts.llm.smoke` (chat, tool, JSON) ngày 2026-12-06; bốn bên sau đặt `trains_on_data: true` vì chính sách dữ liệu chưa rõ hoặc cho train. Bỏ NVIDIA (lỗi OTP khi đăng ký), Cerebras, Mistral, GitHub Models (hết hoặc chỉ dùng thử). Giới hạn RPM/RPD trong file là ước lượng thận trọng, kiểm lại trong console từng provider.
+- Chưa chốt: model nội bộ (để ngỏ qua interface adapter); trường `tpm` (Groq free khoảng 8K token/phút, có thể chặn lời gọi gửi cả hợp đồng dài).
 
 **H2. Vòng lặp agent** (`src/agent/`)
 - Đã chốt: tự chạy B1→B5 đến hết, không dừng hỏi người dùng; thiếu thông tin thì đặt giả định. Hỏi tiếp trả lời trong chat; sửa giả định hoặc vai trò tạo phiên bản báo cáo mới.
@@ -314,9 +315,42 @@ uv run python -m src.prompts.lock        # ghi lại src/prompts/versions.lock s
 uv run python -m src.agent.cli run tests/fixtures/contracts/mua_ban_gia.txt --text-file --role ben_mua --origin sample --fake-llm tests/fixtures/fake_llm/mua_ban_gia.yaml
 ```
 
-Chạy với provider thật: bỏ `--fake-llm`, cần `.env` (khóa API) và `config/llm.yaml` (chép từ `config/llm.example.yaml`).
+Thêm `--rules rules --checklists checklists` để chạy engine YAML thay bản giả (cần provider thật cho `b3.extract`). Chạy với provider thật: bỏ `--fake-llm`, cần `.env` (khóa API) và `config/llm.yaml` (chép từ `config/llm.example.yaml`).
 
-Backend: chưa chốt. Nạp luật: `scripts/laws/` theo spec kho luật mục 7 (lệnh cụ thể ghi khi có code).
+Quy tắc (chạy ở gốc repo):
+
+```powershell
+uv run python scripts/rules/validate.py [--strict]   # kiểm rules/, checklists/ (in từng issue, mã 1 khi có error)
+```
+
+```powershell
+uv run python -m scripts.llm.smoke                    # gọi thử chat, tool, JSON từng provider có khóa
+uv run python -m scripts.llm.smoke --list-models zai  # liệt kê model ID provider trả về
+```
+
+Backend (chạy ở gốc repo):
+
+```powershell
+uv run uvicorn src.api.app:app --reload          # API local, không DATABASE_URL thì dùng InMemoryStore
+uv run alembic upgrade head                      # tạo bảng trên DATABASE_URL
+$env:TEST_DATABASE_URL = "postgresql+asyncpg://..."; uv run pytest tests/storage   # test Postgres
+```
+
+Nạp luật (spec kho luật mục 7):
+
+```powershell
+uv run python -m scripts.laws.fetch <slug>          # tải trang nguồn vào laws/raw/
+uv run python -m scripts.laws.parse <slug>          # raw -> laws/parsed/, nháp override từ chú thích
+uv run python -m scripts.laws.validate              # thoát 1 nếu kho có lỗi
+uv run python -m scripts.laws.review_sheet <slug>   # phiếu đối chiếu laws/review/<slug>.md
+uv run alembic upgrade head                         # tạo bảng (cần DATABASE_URL)
+uv run python -m scripts.laws.sync_db --dry-run     # ước lượng token embed, không ghi DB
+uv run python -m scripts.laws.sync_db               # đồng bộ văn bản đã qua cổng vào Postgres
+```
+
+Test Postgres chạy khi đặt `TEST_DATABASE_URL` trỏ tới Postgres có pgvector, ví dụ container `docker run -d --name law-pgvector-test -e POSTGRES_PASSWORD=test -e POSTGRES_DB=lawtest -p 55433:5432 pgvector/pgvector:pg16` rồi `$env:TEST_DATABASE_URL = "postgresql+asyncpg://postgres:test@localhost:55433/lawtest"; uv run pytest`.
+
+Nạp `config/llm.yaml` có khối `embeddings` không cần `CLOUDFLARE_ACCOUNT_ID`; biến này chỉ bắt buộc khi dựng `OpenAICompatEmbeddingClient`.
 
 ## 11. Test và kiểm chứng
 

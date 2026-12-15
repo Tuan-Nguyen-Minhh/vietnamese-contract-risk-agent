@@ -1,0 +1,15 @@
+law: "36/2005/QH11"
+overrides:
+  - articles: "*"
+    effective_to: 2027-06-30
+    reason: "Luật sửa đổi Luật Thương mại có hiệu lực chung từ 01/7/2027, chưa nạp (README §4)"
+    source: "Luật sửa đổi Luật Thương mại thông qua 13/11/2026, số hiệu chưa xác nhận"
+    origin: manual
+    reviewed_by: "tuan"
+  - articles: "292-319"
+    effective_to: 2027-12-31
+    reason: "Chương VII bị bãi bỏ từ 01/01/2028 (README §4)"
+    source: "Luật sửa đổi Luật Thương mại thông qua 13/11/2026, số hiệu chưa xác nhận"
+    origin: manual
+    reviewed_by: "tuan"
+versions: []

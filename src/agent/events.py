@@ -92,6 +92,7 @@ class RunStats(BaseModel):
     duration_ms: int
     models: list[str]
     incomplete: bool
+    trace_export_errors: int = 0
 
 
 class ErrorData(BaseModel):

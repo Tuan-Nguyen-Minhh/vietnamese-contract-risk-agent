@@ -163,6 +163,7 @@ def test_jsonl_sink_keeps_vietnamese_diacritics_unescaped(tmp_path: Path) -> Non
                 "duration_ms",
                 "models",
                 "incomplete",
+                "trace_export_errors",
             ],
         ),
         (ErrorData, ["code", "message", "retryable"]),

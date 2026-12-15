@@ -1,0 +1,9 @@
+law: "20/2023/QH15"
+overrides:
+  - articles: "*"
+    effective_from: 2025-07-01
+    reason: "Luật sửa đổi, bổ sung 60/2024/QH15 có hiệu lực 2025-07-01 chưa nạp text sửa đổi"
+    source: "60/2024/QH15; effFrom=2025-07-01T00:00:00; https://vbpl.vn/van-ban/chi-tiet/luat-du-lieu-so-60-2024-qh15--174877 (initialDoc, kiểm 2026-12-07); Luật Dữ liệu số 60/2024/QH15"
+    origin: manual
+    reviewed_by: "tuan"
+versions: []

@@ -1,0 +1,18 @@
+law: "01/2026/TEST"
+overrides:
+  - articles: "3-4"
+    effective_to: 2025-12-31
+    reason: "Điều giả bị bãi bỏ (test)"
+    source: "văn bản giả"
+    reviewed_by: "test"
+  - articles: "5"
+    effective_from: 2024-07-01
+    reason: "Điều giả bị sửa đổi (test)"
+    source: "văn bản giả"
+    reviewed_by: "test"
+  - articles: "*"
+    effective_to: 2030-06-30
+    reason: "Cắt hiệu lực cả văn bản (test)"
+    source: "văn bản giả"
+    reviewed_by: "test"
+versions: []

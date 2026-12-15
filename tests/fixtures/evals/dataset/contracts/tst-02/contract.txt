@@ -1,0 +1,8 @@
+Hợp đồng mẫu tự soạn cho mục đích thử nghiệm. Các bên, số liệu là giả.
+
+HỢP ĐỒNG MUA BÁN HÀNG HÓA KHÔNG CÓ LỖI CỐ Ý
+
+Bên Bán: Công ty TNHH Thử Nghiệm C
+Bên Mua: Công ty TNHH Thử Nghiệm D
+
+Bên bán giao hàng hóa đúng số lượng và chất lượng. Bên mua thanh toán sau khi nghiệm thu. Hai bên chịu trách nhiệm theo quy định pháp luật hiện hành.

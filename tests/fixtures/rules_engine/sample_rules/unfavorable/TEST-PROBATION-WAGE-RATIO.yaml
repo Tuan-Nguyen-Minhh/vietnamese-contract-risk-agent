@@ -1,0 +1,37 @@
+# FIXTURE CHỈ DÙNG CHO TEST ENGINE: không phải quy tắc thật, không có giá trị pháp lý.
+# Dùng để kiểm dữ kiện scope: contract (lương thử việc và lương chính thức ở hai điều khoản).
+# Con số 0,85 lấy từ README §4 (lương thử việc dưới 85%) chỉ để ví dụ.
+id: TEST-PROBATION-WAGE-RATIO
+category: unfavorable
+group: B1
+title: "Lương thử việc thấp hơn tỷ lệ so với lương chính thức (fixture)"
+contract_types: [lao_dong]
+topics: [tien_luong]
+severity: medium
+confidence: high
+basis_kind: none
+effective_from: 2000-01-01
+disadvantaged_role: nguoi_lao_dong
+params:
+  ratio: 0.85
+facts:
+  probation_wage:
+    kind: money
+    near: ["thử việc"]
+  official_wage:
+    kind: money
+    scope: contract
+    near: ["chính thức"]
+anchor: probation_wage
+condition: "probation_wage.amount < official_wage.amount * params.ratio"
+explanation: "Lương thử việc {probation_wage.amount} đ thấp hơn {params.ratio} lần lương chính thức {official_wage.amount} đ."
+suggestion: "Nâng lương thử việc."
+tests:
+  - clauses:
+      - {text: "Lương thử việc là 4.000.000 đ mỗi tháng.", topics: [tien_luong]}
+      - {text: "Lương chính thức là 5.000.000 đ mỗi tháng.", topics: [tien_luong]}
+    expect: {hit: true, measured: {probation_wage: "4.000.000 đ", official_wage: "Điều 2"}}
+  - clauses:
+      - {text: "Lương thử việc là 4.500.000 đ mỗi tháng.", topics: [tien_luong]}
+      - {text: "Lương chính thức là 5.000.000 đ mỗi tháng.", topics: [tien_luong]}
+    expect: {hit: false}

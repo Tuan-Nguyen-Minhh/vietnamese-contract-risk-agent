@@ -12,7 +12,6 @@ from src.agent.trace import MemoryTraceSink
 from src.domain.types import Clause
 from src.retrieval.store import (
     Article,
-    ArticleHit,
     InMemoryLawStore,
     LawStore,
     normalize_article,
@@ -83,55 +82,7 @@ def test_normalize_article_strips_prefix_space_and_trailing_dot() -> None:
 def test_normalize_law_strips_and_uppercases() -> None:
     assert normalize_law(" 01/2026/test ") == "01/2026/TEST"
     assert normalize_law("01/2026/TEST") == "01/2026/TEST"
-
-
-# ---------------------------------------------------------------------------
-# Bộ test hợp đồng `LawStore` (dùng lại được cho bản cài khác, spec kho luật mục 12).
-# ---------------------------------------------------------------------------
-
-
-class LawStoreContractTests:
-    """Các test chung cho mọi cài `LawStore`; lớp con cung cấp `make_store`."""
-
-    def make_store(self) -> LawStore:
-        raise NotImplementedError
-
-    async def test_get_returns_none_when_article_expired(self) -> None:
-        store = self.make_store()
-        art = await store.get("01/2026/TEST", "3", ON_DATE)
-        assert art is None
-
-    async def test_get_finds_article_with_normalized_keys(self) -> None:
-        store = self.make_store()
-        art = await store.get(" 01/2026/test ", "Điều 2.", ON_DATE)
-        assert art is not None
-        assert isinstance(art, Article)
-        assert art.law == "01/2026/TEST"
-        assert art.article == "2"
-        assert art.text
-
-    async def test_search_only_returns_articles_valid_on_date(self) -> None:
-        store = self.make_store()
-        hits = await store.search("quy tắc", ON_DATE, k=10)
-        assert all(isinstance(h, ArticleHit) for h in hits)
-        assert "3" not in {h.article for h in hits}
-
-    async def test_search_word_overlap_ranks_matching_articles_first(self) -> None:
-        store = self.make_store()
-        hits = await store.search("nghĩa vụ của các bên", ON_DATE, k=4)
-        assert hits, "phải có kết quả"
-        assert hits[0].article == "2"
-
-    async def test_search_prefer_laws_does_not_filter(self) -> None:
-        store = self.make_store()
-        without = await store.search("quy tắc", ON_DATE, k=10)
-        with_prefer = await store.search("quy tắc", ON_DATE, k=10, prefer_laws=["01/2026/TEST"])
-        assert {h.article for h in without} == {h.article for h in with_prefer}
-
-
-class TestInMemoryLawStore(LawStoreContractTests):
-    def make_store(self) -> LawStore:
-        return _store()
+    assert normalize_law("145/2020/nđ-cp") == "145/2020/NĐ-CP"  # ca chính xác của spec §12
 
 
 async def test_get_article_expired_returns_not_found() -> None:

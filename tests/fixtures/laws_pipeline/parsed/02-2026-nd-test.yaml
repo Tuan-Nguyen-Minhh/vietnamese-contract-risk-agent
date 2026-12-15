@@ -1,0 +1,12 @@
+law: "02/2026/NĐ-TEST"
+articles:
+  - article: "1"
+    title: "Điều giả số một"
+    chapter: null
+    text: "Nội dung giả của nghị định, điều một."
+    clauses: []
+  - article: "2"
+    title: "Điều giả số hai"
+    chapter: null
+    text: "Nội dung giả của nghị định, điều hai."
+    clauses: []

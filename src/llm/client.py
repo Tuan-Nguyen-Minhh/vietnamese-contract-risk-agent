@@ -40,6 +40,8 @@ class LLMLike(Protocol):
         response_model: type[BaseModel] | None = None,
         content_origin: ContentOrigin = "upload",
         prompt_versions: dict[str, int] | None = None,
+        *,
+        exclude_families: frozenset[str] = frozenset(),
     ) -> LLMResponse:
         ...
 
@@ -107,6 +109,8 @@ class LLMClient:
         response_model: type[BaseModel] | None = None,
         content_origin: ContentOrigin = "upload",
         prompt_versions: dict[str, int] | None = None,
+        *,
+        exclude_families: frozenset[str] = frozenset(),
     ) -> LLMResponse:
         """Call LLM with provider fallback and JSON validation retry."""
         # Get candidate providers
@@ -118,6 +122,7 @@ class LLMClient:
             need_tools=need_tools,
             need_json=need_json,
             origin=content_origin,
+            exclude_families=exclude_families,
         )
 
         if not cands:
@@ -192,6 +197,10 @@ class LLMClient:
                                 raise LLMBadOutput("JSON validation failed after retry") from e
 
                     # Success - record trace
+                    cost_usd = (
+                        response.tokens_in * provider.price_in_per_mtok / 1e6
+                        + response.tokens_out * provider.price_out_per_mtok / 1e6
+                    )
                     self.trace.record(
                         "llm_call",
                         purpose=purpose,
@@ -204,7 +213,21 @@ class LLMClient:
                         fallback_from=fallback_from,
                         retries=retries,
                         prompt_versions=prompt_versions or {},
+                        cost_usd=cost_usd,
                     )
+                    # Nội dung chỉ ghi khi sink thực sự muốn nhận (eval trên hợp đồng mẫu).
+                    if getattr(self.trace, "wants_content", False):
+                        self.trace.record_content(
+                            "llm_io",
+                            purpose=purpose,
+                            provider=provider.name,
+                            model=provider.model,
+                            messages=[m.model_dump(mode="json") for m in messages],
+                            output=response.content,
+                            tool_calls=[
+                                tc.model_dump(mode="json") for tc in response.tool_calls or []
+                            ],
+                        )
                     return response
 
                 except LLMBadOutput:

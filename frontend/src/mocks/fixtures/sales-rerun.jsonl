@@ -42,4 +42,4 @@
 {"event":"message_delta","run_id":"r_sales_v2","seq":42,"data":{"text":"Tôi tìm thấy **2 điều khoản sai luật** và **3 điểm bất lợi** cho Bên mua. "}}
 {"event":"message_delta","run_id":"r_sales_v2","seq":43,"data":{"text":"Nghiêm trọng nhất là mức phạt 15% ở Điều 8.2: phần vượt 8% sẽ không được tòa án chấp nhận.\n\n"}}
 {"event":"message_delta","run_id":"r_sales_v2","seq":44,"data":{"text":"Bạn có thể bấm vào từng mục bên phải để xem căn cứ và cách viết lại, hoặc hỏi tôi tiếp."}}
-{"event":"run_finished","run_id":"r_sales_v2","seq":45,"data":{"stats":{"steps":5,"tool_calls":10,"duration_ms":38000,"llm_calls":6,"tokens_in":48210,"tokens_out":5310,"models":["mock/fixture-a"],"incomplete":false}}}
+{"event":"run_finished","run_id":"r_sales_v2","seq":45,"data":{"stats":{"steps":5,"tool_calls":10,"duration_ms":38000,"llm_calls":6,"tokens_in":48210,"tokens_out":5310,"models":["mock/fixture-a"],"incomplete":false,"trace_export_errors":0}}}

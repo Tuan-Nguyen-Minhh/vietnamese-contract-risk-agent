@@ -62,6 +62,12 @@ class Finding(BaseModel):
             raise ValueError("quote chỉ được null khi source = 'checklist'")
         if self.source == "rule" and self.rule_id is None:
             raise ValueError("source = 'rule' phải có rule_id")
+        if (
+            self.source == "checklist"
+            and self.rule_id is not None
+            and not self.rule_id.startswith("checklist:")
+        ):
+            raise ValueError("rule_id của finding checklist phải bắt đầu bằng 'checklist:'")
         return self
 
 

@@ -1,0 +1,4 @@
+Hợp đồng mẫu tự soạn cho mục đích thử nghiệm. Các bên, số liệu là giả.
+
+Điều khoản kiểm tra.
+Bên mua phải thực hiện nghĩa vụ.

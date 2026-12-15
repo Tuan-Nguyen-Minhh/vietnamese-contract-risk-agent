@@ -126,6 +126,8 @@ export type RunStats = {
   /** danh sách `provider/model` đã dùng */
   models: string[]
   incomplete: boolean
+  /** số lỗi ghi trace ra sink ngoài (Langfuse...); mặc định 0 */
+  trace_export_errors: number
 }
 
 export type ErrorData = {

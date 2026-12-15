@@ -341,7 +341,7 @@ routes:
 - Hết provider: ném `LLMUnavailable`. Bước gọi xử lý theo mục 14.
 - JSON có cấu trúc: dùng `response_format` hoặc tool khi provider hỗ trợ, validate bằng Pydantic. Sai schema thì gọi sửa đúng 1 lần, kèm thông báo lỗi validate; vẫn sai thì coi như lời gọi lỗi.
 - Đếm token từ `usage` của phản hồi. Chi phí tính theo giá trong cấu hình (0 với gói free).
-- Danh sách provider cụ thể và cờ `trains_on_data` của từng provider: người dùng chốt khi cấu hình (mục 19).
+- Danh sách provider cụ thể và cờ `trains_on_data` của từng provider: đã chốt 2026-12-06 trong `config/llm.example.yaml` (mục 19).
 
 ## 11. Prompt (H3)
 
@@ -513,7 +513,7 @@ Python, async (`asyncio`). Công cụ quản lý gói, lint, type check: chốt 
 
 ## 19. Câu hỏi còn mở
 
-1. **Provider:** dùng những provider free nào, và provider nào được nhận hợp đồng người dùng upload (cờ `trains_on_data`)? Chính sách có cho upload trên demo công khai hay không thuộc spec Backend (H13); spec này chỉ cung cấp cơ chế chặn.
+1. **Provider:** đã chốt (2026-12-06). Groq, Z.ai, Gemini, OpenRouter, Cohere (khóa trial), cấu hình trong `config/llm.example.yaml`. Chỉ Groq có `trains_on_data: false`, nên chỉ Groq được nhận nội dung upload; bốn bên còn lại đặt `true` vì chính sách dữ liệu chưa rõ hoặc cho train. Cả 5 đã qua `scripts.llm.smoke` (chat, tool, JSON). Chính sách có cho upload trên demo công khai hay không vẫn thuộc spec Backend (H13).
 2. **`role = auto`:** README §1 nói bỏ qua vai trò thì nhóm Bất lợi theo từng bên. Plan frontend có `user_party_guessed` và nhãn "Để agent đoán", tức agent đoán bên của người dùng. Spec này đang theo README. Cần chốt một hướng.
 3. **OCR:** Tesseract `vie` hay VietOCR, cài thế nào trên Windows và server (vẫn mở từ H4).
 

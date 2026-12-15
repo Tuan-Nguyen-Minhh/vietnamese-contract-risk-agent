@@ -7,6 +7,9 @@ và nội dung điều khoản trong thẻ dữ liệu `wrap_clauses`. Code ki�
 - bỏ `clause_ids` không tồn tại;
 - bỏ mục rỗng sau khi lọc;
 - cắt tối đa `plan_max_items`;
+- điều khoản LLM bỏ sót được thêm mục soi mặc định (cả hai loại kiểm tra) cho tới
+  khi đủ `plan_max_items`: model free hay chọn thiếu điều khoản, code bảo đảm độ phủ
+  để B3/B4 không bỏ sót điều khoản nào chỉ vì LLM lập kế hoạch thiếu;
 - `reason` do LLM viết, có thể chứa nội dung hợp đồng: KHÔNG đưa vào
   `step_finished.summary`, trace hay log. `step_finished.summary` chỉ ghi số liệu.
 
@@ -139,6 +142,32 @@ def _filter_items(out: PlanLLMOut, known_clause_ids: set[str], max_items: int) -
     return items[:max_items]
 
 
+def _ensure_coverage(
+    items: list[PlanItem], clauses: list[Clause], max_items: int, group_size: int
+) -> list[PlanItem]:
+    """Thêm mục soi mặc định cho điều khoản chưa có trong kế hoạch của LLM.
+
+    Gộp điều khoản thiếu thành nhóm `group_size` id/mục, kiểm tra cả sai luật lẫn
+    bất lợi, chỉ thêm khi còn chỗ trong `plan_max_items`. Điều khoản vẫn thiếu sau
+    khi hết chỗ chỉ được quy tắc/checklist quét (spec §7.2).
+    """
+    covered = {clause_id for item in items for clause_id in item.clause_ids}
+    missing = [clause.id for clause in clauses if clause.id not in covered]
+    result = list(items)
+    step = max(1, group_size)
+    for i in range(0, len(missing), step):
+        if len(result) >= max_items:
+            break
+        result.append(
+            PlanItem(
+                clause_ids=missing[i : i + step],
+                checks=["illegal", "unfavorable"],
+                reason="Soi mặc định: điều khoản chưa có trong kế hoạch do LLM lập.",
+            )
+        )
+    return result
+
+
 # ---------------------------------------------------------------------------
 # B2
 # ---------------------------------------------------------------------------
@@ -184,6 +213,7 @@ async def run_b2(ctx: RunContext, b1: B1Result) -> Plan:
 
         known_clause_ids = {clause.id for clause in b1.clauses}
         items = _filter_items(parsed, known_clause_ids, max_items)
+        items = _ensure_coverage(items, b1.clauses, max_items, ctx.budget.cfg.batch_size)
         prefer_laws = prefer_laws_for(meta.contract_type)
 
         n_clauses = len({clause_id for item in items for clause_id in item.clause_ids})

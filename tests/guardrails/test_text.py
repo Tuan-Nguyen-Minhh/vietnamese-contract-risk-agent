@@ -4,7 +4,13 @@ import unicodedata
 
 import pytest
 
-from src.guardrails.text import contains_verbatim, nfc, normalize_for_match, shares_ngram
+from src.guardrails.text import (
+    contains_verbatim,
+    locate_verbatim,
+    nfc,
+    normalize_for_match,
+    shares_ngram,
+)
 
 CLAUSE = (
     "Điều 8. Phạt vi phạm\n"
@@ -186,3 +192,61 @@ def test_shares_ngram_supports_other_n() -> None:
 def test_shares_ngram_rejects_non_positive_n() -> None:
     with pytest.raises(ValueError):
         shares_ngram("a b", "a b", n=0)
+
+
+def test_locate_verbatim_plan_example() -> None:
+    haystack = "Bên  A\nphạt “15%”"
+    span = locate_verbatim(haystack, 'Bên A phạt "15%"')
+    assert span is not None
+    s, e = span
+    assert haystack[s:e].startswith("Bên")
+    assert haystack[s:e].endswith("”")
+
+
+def test_locate_verbatim_at_start_and_end() -> None:
+    h = "  abc def ghi  "
+    assert locate_verbatim(h, "abc") == (2, 5)
+    assert locate_verbatim(h, "ghi") == (10, 13)
+    assert locate_verbatim("abc", "abc") == (0, 3)
+
+
+def test_locate_verbatim_collapses_whitespace_runs() -> None:
+    h = "x \n\t y\n\n\nz tail"
+    span = locate_verbatim(h, "y z")
+    assert span is not None
+    assert h[span[0] : span[1]] == "y\n\n\nz"
+
+
+def test_locate_verbatim_nfd_haystack_maps_to_original_offsets() -> None:
+    h = unicodedata.normalize("NFD", "Điều 8: phạt 15% giá trị")
+    needle = "phạt 15%"
+    span = locate_verbatim(h, needle)
+    assert span is not None
+    assert unicodedata.normalize("NFC", h[span[0] : span[1]]) == needle
+
+
+def test_locate_verbatim_not_found_and_empty() -> None:
+    assert locate_verbatim("abc def", "xyz") is None
+    assert locate_verbatim("abc def", "   ") is None
+    assert locate_verbatim("abc def", "") is None
+
+
+@pytest.mark.parametrize(
+    ("haystack", "needle"),
+    [
+        ("Bên  A\nphạt “15%”", 'Bên A phạt "15%"'),
+        ("a  b", "a b"),
+        ("a b", "a  b"),
+        ("abc", "abd"),
+        (unicodedata.normalize("NFD", "phạt 15%"), "phạt 15%"),
+        ("«x»  y", '"x" y'),
+        ("abc", ""),
+        ("", "a"),
+        ("  lead", "lead  "),
+    ],
+)
+def test_locate_verbatim_consistent_with_contains_verbatim(haystack: str, needle: str) -> None:
+    span = locate_verbatim(haystack, needle)
+    assert (span is not None) == contains_verbatim(haystack, needle)
+    if span is not None:
+        assert normalize_for_match(haystack[span[0] : span[1]]) == normalize_for_match(needle)

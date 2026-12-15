@@ -1,0 +1,16 @@
+Hợp đồng mẫu tự soạn cho mục đích thử nghiệm. Các bên, số liệu là giả.
+
+HỢP ĐỒNG MUA BÁN HÀNG HÓA
+
+Hợp đồng này được lập ngày 15 tháng 9 năm 2026 giữa:
+Bên Bán: Công ty TNHH Thử Nghiệm A
+Bên Mua: Công ty TNHH Thử Nghiệm B
+
+Điều 1. Giao hàng và thanh toán
+Bên bán giao hàng hóa cho Bên mua trước ngày 30 tháng 9 năm 2026. Bên mua thanh toán đúng hạn sau khi nghiệm thu.
+
+Điều 2. Phạt vi phạm
+Bên mua phải chịu phạt vi phạm 15% giá trị hợp đồng nếu giao hàng chậm.
+Bên mua phải chịu phạt vi phạm 5% giá trị hợp đồng nếu trả chậm sau khi đã được nhắc.
+Bên mua phải chịu toàn bộ phí vận chuyển và phí bảo hiểm khi nhận hàng.
+Hợp đồng này có hiệu lực mà không cần chữ ký của Bên bán.

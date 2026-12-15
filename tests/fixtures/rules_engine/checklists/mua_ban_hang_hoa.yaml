@@ -1,0 +1,20 @@
+# Fixture giả cho test, không phải nội dung pháp lý.
+contract_type: mua_ban_hang_hoa
+items:
+  - topic: bao_hanh
+    roles: [ben_mua]
+    title: "Bảo hành"
+    severity: low
+    why: "Thiếu điều khoản bảo hành thì bên mua khó đòi sửa chữa."
+    suggestion: "Ghi rõ thời hạn và phạm vi bảo hành."
+    legal_basis: []
+    effective_from: 2006-01-01
+    effective_to: null
+  - topic: nghiem_thu
+    roles: [ben_mua, ben_ban]
+    title: "Nghiệm thu (đã hết hiệu lực)"
+    severity: medium
+    why: "Mục giả đã hết hiệu lực."
+    suggestion: "Không dùng."
+    effective_from: 2006-01-01
+    effective_to: 2025-12-31

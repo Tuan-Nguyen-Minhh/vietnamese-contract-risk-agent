@@ -1,0 +1,8 @@
+{"kind":"guardrail","check":"llm_l1","clause_id":"c1","action":"retract","finding_id":"f-retract"}
+{"kind":"guardrail","check":"quote","action":"retract","finding_id":"f-retract"}
+{"kind":"guardrail","check":"legal_basis","action":"downgrade","finding_id":"f-downgrade-old"}
+{"kind":"guardrail","check":"ok","action":"keep","finding_id":"f-keep"}
+{"kind":"retrieval_search","mode":"bm25_only","k":5,"n_hits":1}
+{"kind":"retrieval.search","mode":"bm25_only","k":5,"n_hits":1}
+{"kind":"retrieval_search","mode":"hybrid","k":5,"n_hits":2}
+{"kind":"tool_call","name":"x"}

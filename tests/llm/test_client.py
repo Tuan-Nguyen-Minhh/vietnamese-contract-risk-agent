@@ -56,6 +56,7 @@ def make_test_config() -> LLMConfig:
                 trains_on_data=True,
                 price_in_per_mtok=0.0,
                 price_out_per_mtok=0.0,
+                family="fam_a",
             ),
             ProviderConfig(
                 name="provider_b",
@@ -69,6 +70,7 @@ def make_test_config() -> LLMConfig:
                 trains_on_data=False,
                 price_in_per_mtok=0.0,
                 price_out_per_mtok=0.0,
+                family="fam_b",
             ),
         ],
         routes={
@@ -305,6 +307,7 @@ class TestLLMClient:
                     rpm=30,
                     rpd=1000,
                     trains_on_data=False,
+                    family="fam_a",
                 ),
                 ProviderConfig(
                     name="provider_b",
@@ -316,6 +319,7 @@ class TestLLMClient:
                     rpm=20,
                     rpd=500,
                     trains_on_data=False,
+                    family="fam_b",
                 ),
             ],
             routes={

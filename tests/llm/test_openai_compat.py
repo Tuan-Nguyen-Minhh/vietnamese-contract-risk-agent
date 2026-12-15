@@ -25,6 +25,7 @@ def make_provider_config() -> ProviderConfig:
         trains_on_data=False,
         price_in_per_mtok=0.0,
         price_out_per_mtok=0.0,
+        family="fam_test",
     )
 
 

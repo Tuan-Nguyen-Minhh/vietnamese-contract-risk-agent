@@ -165,10 +165,11 @@ async def test_unknown_clause_ids_are_dropped() -> None:
     ctx, _sink = make_ctx(llm)
     plan = await run_b2(ctx, _b1())
 
-    assert len(plan.items) == 1
+    # mục của LLM giữ nguyên; điều khoản thiếu (c2, c3) được thêm mục soi mặc định
     assert plan.items[0].clause_ids == ["c1"]
     assert plan.items[0].checks == ["unfavorable"]
     assert plan.items[0].reason == "có c1"
+    assert plan.items[1].clause_ids == ["c2", "c3"]
 
 
 async def test_items_empty_after_filtering_are_dropped() -> None:
@@ -184,8 +185,8 @@ async def test_items_empty_after_filtering_are_dropped() -> None:
     ctx, _sink = make_ctx(llm)
     plan = await run_b2(ctx, _b1())
 
-    assert len(plan.items) == 1
     assert plan.items[0].clause_ids == ["c2"]
+    assert plan.items[1].clause_ids == ["c1", "c3"]
 
 
 async def test_twenty_items_truncated_to_plan_max_items() -> None:
@@ -212,9 +213,9 @@ async def test_items_with_empty_checks_are_dropped_and_checks_deduped() -> None:
     ctx, _sink = make_ctx(llm)
     plan = await run_b2(ctx, _b1())
 
-    assert len(plan.items) == 1
     assert plan.items[0].clause_ids == ["c2"]
     assert plan.items[0].checks == ["illegal"]
+    assert plan.items[1].clause_ids == ["c1", "c3"]
 
 
 async def test_grouped_clauses_stay_in_one_item() -> None:
@@ -226,9 +227,9 @@ async def test_grouped_clauses_stay_in_one_item() -> None:
     ctx, _sink = make_ctx(llm)
     plan = await run_b2(ctx, _b1())
 
-    assert len(plan.items) == 1
     assert plan.items[0].clause_ids == ["c1", "c3"]
     assert sorted(plan.items[0].checks) == ["illegal", "unfavorable"]
+    assert plan.items[1].clause_ids == ["c2"]
 
 
 # ---------------------------------------------------------------------------
@@ -253,14 +254,15 @@ async def test_summary_has_only_counts_not_reason() -> None:
     assert len(finished) == 1
     summary = finished[0].data["summary"]
     assert finished[0].data["step"] == "B2"
-    # 2 điều khoản khác nhau (c1, c2) — c2 không đếm trùng
-    assert summary.startswith("Sẽ soi 2 điều khoản,")
+    # 3 điều khoản: c1, c2 do LLM chọn (c2 không đếm trùng) + c3 từ mục soi mặc định
+    assert summary.startswith("Sẽ soi 3 điều khoản,")
     assert secret_reason not in summary
     # không reason nào trong toàn bộ sự kiện
     for ev in sink.events:
         assert secret_reason not in str(ev.data)
-    # reason vẫn giữ trong Plan trả về
-    assert all(item.reason == secret_reason for item in plan.items)
+    # reason của LLM vẫn giữ trong Plan trả về (mục mặc định có reason riêng)
+    assert plan.items[0].reason == secret_reason
+    assert plan.items[1].reason == secret_reason
 
 
 async def test_step_events_wrap_b2() -> None:
@@ -272,6 +274,50 @@ async def test_step_events_wrap_b2() -> None:
     assert sink.events[0].data["step"] == "B2"
     assert sink.events[-1].event == "step_finished"
     assert sink.events[-1].data["step"] == "B2"
+
+
+# ---------------------------------------------------------------------------
+# Độ phủ: điều khoản LLM bỏ sót được code thêm mục soi mặc định
+# ---------------------------------------------------------------------------
+
+
+async def test_clauses_missing_from_llm_plan_get_default_items() -> None:
+    """LLM chỉ chọn c1 -> code thêm mục mặc định cho c2, c3 (cả hai loại kiểm tra)."""
+    llm = FakeLLM(
+        script=_script([{"clause_ids": ["c1"], "checks": ["illegal"], "reason": "chỉ c1"}])
+    )
+    ctx, sink = make_ctx(llm)
+    plan = await run_b2(ctx, _b1())
+
+    covered = {cid for item in plan.items for cid in item.clause_ids}
+    assert covered == {"c1", "c2", "c3"}
+    default_items = [item for item in plan.items if item.clause_ids != ["c1"]]
+    assert default_items
+    assert all(sorted(item.checks) == ["illegal", "unfavorable"] for item in default_items)
+    finished = [ev for ev in sink.events if ev.event == "step_finished"]
+    assert finished[0].data["summary"].startswith("Sẽ soi 3 điều khoản,")
+
+
+async def test_empty_llm_plan_still_covers_all_clauses() -> None:
+    """LLM trả [] -> mọi điều khoản vẫn vào kế hoạch nhờ mục mặc định."""
+    llm = FakeLLM(script=_script([]))
+    ctx, _sink = make_ctx(llm)
+    plan = await run_b2(ctx, _b1())
+
+    covered = {cid for item in plan.items for cid in item.clause_ids}
+    assert covered == {"c1", "c2", "c3"}
+
+
+async def test_coverage_fill_respects_plan_max_items() -> None:
+    """Còn chỗ trong plan_max_items mới thêm mục mặc định; hết chỗ thì giữ nguyên."""
+    llm = FakeLLM(
+        script=_script([{"clause_ids": ["c1"], "checks": ["illegal"], "reason": "chỉ c1"}])
+    )
+    ctx, _sink = make_ctx(llm, plan_max_items=1)
+    plan = await run_b2(ctx, _b1())
+
+    assert len(plan.items) == 1
+    assert plan.items[0].clause_ids == ["c1"]
 
 
 # ---------------------------------------------------------------------------

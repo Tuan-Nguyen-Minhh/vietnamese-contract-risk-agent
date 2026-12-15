@@ -16,6 +16,7 @@ const STATS = {
   tokens_out: 5310,
   models: ['mock/fixture-a'],
   incomplete: false,
+  trace_export_errors: 0,
 }
 
 function makeRun(partial: Partial<RunState>): RunState {

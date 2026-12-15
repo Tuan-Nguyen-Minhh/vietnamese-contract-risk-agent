@@ -59,6 +59,7 @@ const STATS: RunStats = {
   tokens_out: 50,
   models: ['mock/test'],
   incomplete: false,
+  trace_export_errors: 0,
 }
 
 function syntheticRun(runId: string, kind: RunRequest['kind'] = 'initial'): AgentEvent[] {

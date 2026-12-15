@@ -146,7 +146,8 @@ function sseResponse(
 }
 
 export const handlers = [
-  http.get('*/api/health', () => HttpResponse.json({ status: 'ok' })),
+  // Backend thật kèm trạng thái kho luật (plan kho luật Task 10); mock chạy kho giả.
+  http.get('*/api/health', () => HttpResponse.json({ status: 'ok', laws: 'fixture' })),
 
   http.get('*/api/config', ({ request }) => {
     const denied = guardClient(request)
