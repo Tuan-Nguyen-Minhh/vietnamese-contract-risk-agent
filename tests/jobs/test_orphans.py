@@ -65,6 +65,7 @@ async def test_startup_marks_orphans_before_serving() -> None:
     services = build_services(settings)
     assert isinstance(services.store, InMemoryStore)
     await _seed(services.store)
+    services.clock = lambda: NOW  # đồng hồ cố định để cleanup không xóa session vừa tạo
     app = create_app(settings, services)
     async with app.router.lifespan_context(app):
         runs = await services.store.list_runs("s1")
