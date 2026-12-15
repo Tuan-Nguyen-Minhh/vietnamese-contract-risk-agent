@@ -432,6 +432,8 @@ def _triage_command(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="src.evals.cli")
     subparsers = parser.add_subparsers(dest="command", required=True)
 

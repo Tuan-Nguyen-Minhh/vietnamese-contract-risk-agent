@@ -447,6 +447,8 @@ async def _run(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     """Điểm vào CLI. Trả mã thoát."""
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     load_dotenv()
     parser = build_arg_parser()
     args = parser.parse_args(argv)
