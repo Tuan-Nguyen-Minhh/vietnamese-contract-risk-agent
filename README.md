@@ -58,7 +58,7 @@ Agent chỉ kết luận "sai luật" khi tìm được điều luật cụ th�
 
 | Nhóm | Ví dụ |
 |---|---|
-| **L1. Vượt ngưỡng luật định** | Phạt vi phạm hợp đồng thương mại vượt 8% (Đ.301 Luật Thương mại, áp dụng đến 31/12/2027); lãi suất vay vượt 20%/năm (Đ.468 BLDS); thử việc quá thời hạn hoặc lương thử việc dưới 85% (Đ.25–26 BLLĐ); lương thấp hơn lương tối thiểu vùng; cọc nhà hình thành trong tương lai vượt 5% giá bán (Đ.23 Luật KDBĐS) |
+| **L1. Vượt ngưỡng luật định** | Phạt vi phạm hợp đồng thương mại vượt 8% (Đ.301 Luật Thương mại thuộc Chương VII bị bãi bỏ từ 01/01/2028; kho luật cắt hiệu lực đến 30/6/2027 — xem mục dưới); lãi suất vay vượt 20%/năm (Đ.468 BLDS); thử việc quá thời hạn hoặc lương thử việc dưới 85% (Đ.25–26 BLLĐ); lương thấp hơn lương tối thiểu vùng; cọc nhà hình thành trong tương lai vượt 5% giá bán (Đ.23 Luật KDBĐS) |
 | **L2. Điều khoản bị luật cấm** | Người sử dụng lao động giữ giấy tờ gốc hoặc buộc người lao động đặt cọc (Đ.17 BLLĐ); điều khoản không có hiệu lực trong hợp đồng theo mẫu với người tiêu dùng (Luật BVQLNTD 2023); xử lý dữ liệu cá nhân không có sự đồng ý (Luật BVDLCN 2025) |
 | **L3. Sai hình thức** | Thiếu công chứng/chứng thực khi luật bắt buộc, ví dụ mua bán nhà ở; sai loại hợp đồng lao động (Đ.20 BLLĐ) |
 | **L4. Sai chủ thể / thẩm quyền** | Người ký không phải người đại diện theo pháp luật và không có giấy ủy quyền; chủ thể không đủ điều kiện kinh doanh BĐS |
@@ -217,7 +217,7 @@ Vì vậy, mỗi văn bản luật và mỗi quy tắc đều phải có **kho�
 | Văn bản | Số hiệu | Tình trạng | Nội dung trọng tâm |
 |---|---|---|---|
 | Bộ luật Dân sự 2015 | 91/2015/QH13 | Còn hiệu lực, chưa thấy sửa đổi | Giao dịch vô hiệu (Đ.117–133), bất khả kháng (Đ.156), đặt cọc (Đ.328), lãi chậm trả (Đ.357), hợp đồng theo mẫu (Đ.405), phạt vi phạm (Đ.418), thời hiệu khởi kiện (Đ.429), lãi suất vay tối đa 20%/năm (Đ.468) |
-| Luật Thương mại 2005 | 36/2005/QH11 | Còn hiệu lực. Chương VII bị bãi bỏ từ 01/01/2028 | Phạt vi phạm tối đa 8% (Đ.301), bồi thường thiệt hại (Đ.302–303), miễn trách nhiệm (Đ.294), thời hiệu 2 năm (Đ.319). Các điều này **chỉ áp dụng đến hết 31/12/2027** |
+| Luật Thương mại 2005 | 36/2005/QH11 | Còn hiệu lực. Chương VII bị bãi bỏ từ 01/01/2028 | Phạt vi phạm tối đa 8% (Đ.301), bồi thường thiệt hại (Đ.302–303), miễn trách nhiệm (Đ.294), thời hiệu 2 năm (Đ.319). Các điều này bị bãi bỏ cùng Chương VII từ 01/01/2028; **kho luật cắt hiệu lực toàn văn bản đến 30/6/2027** do luật sửa đổi chưa xác nhận số hiệu và chưa nạp |
 | Luật Trọng tài thương mại 2010 | 54/2010/QH12 | Còn hiệu lực. Luật 81/2025/QH15 sửa đổi một phần; dùng văn bản hợp nhất 60/VBHN-VPQH (2025) | Hiệu lực thỏa thuận trọng tài, điều khoản giải quyết tranh chấp |
 | Luật Giao dịch điện tử 2023 | 20/2023/QH15 | Còn hiệu lực. Luật Dữ liệu 60/2024/QH15 sửa một phần | Hợp đồng điện tử, chữ ký điện tử |
 
@@ -320,7 +320,7 @@ topics: [phat_vi_pham]
 legal_basis:
   - {law: "36/2005/QH11", article: "301"}
 effective_from: 2006-01-01
-effective_to: 2027-12-31   # Chương VII bị bãi bỏ từ 01/01/2028
+effective_to: 2027-06-30   # Theo mốc cắt cả văn bản trong kho (luật sửa đổi chưa xác nhận số hiệu); Chương VII bị bãi bỏ từ 01/01/2028
 params: {cap: 8}
 facts:
   penalty_rate: {kind: percent, near: ["phạt"], llm_fallback: true}

@@ -85,6 +85,11 @@ def build_versions(
             if ov.effective_to is not None:
                 ends[art].append(ov.effective_to)
 
+    # Gộp override theo spec kho luật §6.3: effective_from muộn nhất,
+    # effective_to sớm nhất (min) — mỗi override chỉ thu hẹp khoảng hiệu lực.
+    # Hệ quả: override Chương VII 292-319 → 2027-12-31 của 36/2005/QH11 không
+    # kéo dài Điều 301 qua mốc cắt toàn văn bản 2027-06-30; override chương chỉ
+    # còn đúng khi mốc cắt toàn văn bản được thay bằng ngoại lệ từng điều.
     versions: list[ArticleVersion] = []
     for pa in parsed.articles:
         art = normalize_article(pa.article)
