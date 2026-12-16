@@ -28,6 +28,18 @@ def test_value_string_and_null_unchanged() -> None:
     assert MetadataLLMOut.model_validate_json("{}").value is None
 
 
+def test_null_list_and_dict_fields_become_empty() -> None:
+    # Live 2026-12-16: groq gpt-oss-20b trả `uncertain: null` cho payload B1
+    # thật; các model khác cũng hay trả null cho parties/clause_topics.
+    # Field đặt default_factory nhưng Pydantic không nhận null tường minh.
+    out = MetadataOut.model_validate_json(
+        '{"parties": null, "uncertain": null, "clause_topics": null}'
+    )
+    assert out.parties == []
+    assert out.uncertain == []
+    assert out.clause_topics == {}
+
+
 def test_full_payload_with_numeric_value_validates() -> None:
     payload = (
         '{"contract_type": "mua_ban_hang_hoa", "title": "HỢP ĐỒNG MUA BÁN HÀNG HÓA",'

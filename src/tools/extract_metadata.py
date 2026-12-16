@@ -91,6 +91,13 @@ class MetadataLLMOut(BaseModel):
             return str(int(v)) if v.is_integer() else str(v)
         return v
 
+    @field_validator("parties", "uncertain", mode="before")
+    @classmethod
+    def _null_list_to_empty(cls, v: Any) -> Any:
+        # Model hay trả null tường minh cho list rỗng (gpt-oss-20b trả
+        # `uncertain: null` trên payload B1 thật, live 2026-12-16).
+        return [] if v is None else v
+
 
 class TopicsLLMOut(BaseModel):
     """Chủ đề điều khoản theo lô: `clause_topics: {clause_id: [topic]}`."""
@@ -102,6 +109,11 @@ class MetadataOut(MetadataLLMOut):
     """Output `extract_metadata`: metadata + `clause_topics`."""
 
     clause_topics: dict[str, list[str]] = Field(default_factory=dict)
+
+    @field_validator("clause_topics", mode="before")
+    @classmethod
+    def _null_dict_to_empty(cls, v: Any) -> Any:
+        return {} if v is None else v
 
 
 # ---------------------------------------------------------------------------
