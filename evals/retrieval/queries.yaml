@@ -1851,3 +1851,52 @@
     article: '28'
   status: reviewed
   reviewed_by: tuan
+- id: q147
+  query: Ai khởi kiện verlang thiệt hại do vi phạm hợp đồng thương mại sau ngày 01/7/2027
+    khi Chương VII Luật Thương mại đã hết hiệu lực, và thời hạn khởi kiện là bao lâu?
+  style: legal
+  on_date: 2027-07-15
+  group: null
+  expected: []
+  must_not:
+  - law: 36/2005/QH11
+    article: '314'
+  status: draft
+  reviewed_by: null
+- id: q148
+  query: Hội đồng bảo vệ quyền lợi người tiêu dùng có thẩm quyền xử lý khiếu náo của
+    người tiêu dùng sau ngày 01/7/2027 theo quy định nào của Luật Bảo vệ quyền lợi
+    người tiêu dùng?
+  style: legal
+  on_date: 2027-07-15
+  group: null
+  expected: []
+  must_not:
+  - law: 19/2023/QH15
+    article: '28'
+  status: draft
+  reviewed_by: null
+- id: q149
+  query: Thời hạn báo trước chấm dứt hợp đồng lao động theo quy định mới có hiệu lực
+    từ 01/3/2027 được tính như thế nào đối với hợp đồng dưới 12 tháng?
+  style: legal
+  on_date: 2027-03-15
+  group: null
+  expected: []
+  must_not:
+  - law: 45/2019/QH14
+    article: '51'
+  status: draft
+  reviewed_by: null
+- id: q150
+  query: Hợp đồng xây dựng được phân loại theo từng nhóm nào và nội dung hồ sơ hợp
+    đồng phải có gì theo Luật Xây dựng mới có hiệu lực từ 01/7/2026?
+  style: legal
+  on_date: 2026-06-15
+  group: null
+  expected: []
+  must_not:
+  - law: 135/2025/QH15
+    article: '82'
+  status: draft
+  reviewed_by: null
