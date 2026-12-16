@@ -21,6 +21,21 @@ providers:
     price_in_per_mtok: 0.0
     price_out_per_mtok: 0.0
 
+  # Xoay nội bộ Groq: cùng khóa, model nhỏ hơn chạy đủ chat/tools/json_object
+  # (probe live 2026-12-16); đặt sau `groq` để fallback khi 120b lỗi 400/429.
+  - name: groq-oss20
+    family: groq
+    base_url: "https://api.groq.com/openai/v1"
+    model: "openai/gpt-oss-20b"
+    api_key_env: "GROQ_API_KEY"
+    supports_tools: true
+    supports_json: true
+    rpm: 30
+    rpd: 1000
+    trains_on_data: false
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+
   - name: zai
     family: zai
     base_url: "https://api.z.ai/api/paas/v4"
@@ -47,10 +62,40 @@ providers:
     price_in_per_mtok: 0.0
     price_out_per_mtok: 0.0
 
+  # Xoay nội bộ Gemini: bản stable 2.5-flash qua được payload B1 thật
+  # (probe live 2026-12-16); đặt sau `gemini` (preview) trong route.
+  - name: gemini-25
+    family: gemini
+    base_url: "https://generativelanguage.googleapis.com/v1beta/openai/"
+    model: "gemini-2.5-flash"
+    api_key_env: "GEMINI_API_KEY"
+    supports_tools: true
+    supports_json: true
+    rpm: 10
+    rpd: 20
+    trains_on_data: true
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+
   - name: openrouter
     family: openrouter
     base_url: "https://openrouter.ai/api/v1"
     model: "nvidia/nemotron-3-ultra-550b-a55b:free"
+    api_key_env: "OPENROUTER_API_KEY"
+    supports_tools: true
+    supports_json: false   # /models 2026-12-16: không hỗ trợ response_format
+    rpm: 20
+    rpd: 50
+    trains_on_data: true
+    price_in_per_mtok: 0.0
+    price_out_per_mtok: 0.0
+
+  # Xoay nội bộ OpenRouter: muse-ember có cả tools lẫn response_format
+  # (probe live 2026-12-16), đứng trước nemotron ở route structured.
+  - name: openrouter-muse
+    family: openrouter
+    base_url: "https://openrouter.ai/api/v1"
+    model: "meta/muse-ember-1.1:free"
     api_key_env: "OPENROUTER_API_KEY"
     supports_tools: true
     supports_json: true
@@ -92,16 +137,16 @@ providers:
 # Routing: purpose -> ordered list of provider names.
 # The first available provider (by capability and rate limit) is used.
 routes:
-  b1.metadata: ["groq", "gemini", "zai"]
-  b2.plan: ["groq", "openrouter", "zai", "gemini"]
-  b3.extract: ["groq", "gemini", "zai"]
-  b3.loop: ["groq", "openrouter", "gemini", "zai", "cohere"]
-  b4.loop: ["groq", "openrouter", "gemini", "zai", "cohere"]
-  b5.critique: ["gemini", "cohere", "openrouter", "zai"]
-  qa.loop: ["groq", "openrouter", "zai", "cohere"]
-  eval.draft_queries: ["groq", "gemini", "zai"]
-  eval.judge: ["paid_example", "gemini"]
-  eval.draft: ["gemini", "groq", "zai"]
+  b1.metadata: ["groq", "groq-oss20", "gemini", "gemini-25", "zai"]
+  b2.plan: ["groq", "groq-oss20", "openrouter-muse", "openrouter", "zai", "gemini", "gemini-25"]
+  b3.extract: ["groq", "groq-oss20", "gemini", "gemini-25", "zai"]
+  b3.loop: ["groq", "groq-oss20", "openrouter", "openrouter-muse", "gemini", "gemini-25", "zai", "cohere"]
+  b4.loop: ["groq", "groq-oss20", "openrouter", "openrouter-muse", "gemini", "gemini-25", "zai", "cohere"]
+  b5.critique: ["gemini", "gemini-25", "cohere", "openrouter-muse", "openrouter", "zai"]
+  qa.loop: ["groq", "groq-oss20", "openrouter", "openrouter-muse", "zai", "cohere"]
+  eval.draft_queries: ["groq", "groq-oss20", "gemini", "gemini-25", "zai"]
+  eval.judge: ["paid_example", "gemini", "gemini-25", "groq", "groq-oss20"]
+  eval.draft: ["gemini", "gemini-25", "groq", "groq-oss20", "zai"]
 
 # When true, providers with trains_on_data: true may receive upload content.
 # Default: false. Only backend may set this with user consent.

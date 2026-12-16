@@ -61,7 +61,10 @@ class ScriptedAdapter:
 def test_example_config_loads() -> None:
     cfg = load_llm_config(REPO / "config" / "llm.example.yaml")
     names = {p.name for p in cfg.providers}
-    assert names == {"groq", "zai", "gemini", "openrouter", "cohere", "paid_example"}
+    assert names == {
+        "groq", "groq-oss20", "zai", "gemini", "gemini-25",
+        "openrouter", "openrouter-muse", "cohere", "paid_example",
+    }
     assert {p.name for p in cfg.providers if p.paid} == {"paid_example"}
     assert all(p.family for p in cfg.providers)
     assert cfg.allow_training_providers_for_upload is False
