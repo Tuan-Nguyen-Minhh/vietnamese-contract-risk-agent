@@ -1,6 +1,6 @@
 ---
 id: b1_metadata
-version: 1
+version: 2
 ---
 
 Đọc nội dung hợp đồng trong `<contract_data>` và trích xuất metadata. Chỉ trả JSON đúng schema.
@@ -39,4 +39,4 @@ Mỗi bên chọn đúng một `role_code` trong danh sách:
 
 ## Trường khác
 
-`title`: tên hợp đồng. `value`: giá trị hợp đồng nếu có, nếu không trả `null`. `parties`: danh sách bên `{id, name, role_code}`.
+`title`: tên hợp đồng. `value`: giá trị hợp đồng dạng chuỗi nếu có (ví dụ `"500000000"`), nếu không trả `null`. `parties`: danh sách bên `{id, name, role_code}`.

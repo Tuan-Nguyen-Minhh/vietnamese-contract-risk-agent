@@ -16,7 +16,7 @@ import html
 from datetime import date
 from typing import Any, Literal, cast
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from src.agent.cancel import Cancelled
 from src.domain.codes import Codes
@@ -77,6 +77,19 @@ class MetadataLLMOut(BaseModel):
     signed_date: date | None = None
     value: str | None = None
     uncertain: list[UncertainField] = Field(default_factory=list)
+
+    @field_validator("value", mode="before")
+    @classmethod
+    def _value_number_to_str(cls, v: Any) -> Any:
+        # LLM hay trả value dạng số (500000000) dù schema là chuỗi; ép về chuỗi
+        # thay vì loại cả response (lỗi live 2026-12-16, cả 3 provider cùng gặp).
+        if isinstance(v, bool):
+            return v
+        if isinstance(v, int):
+            return str(v)
+        if isinstance(v, float):
+            return str(int(v)) if v.is_integer() else str(v)
+        return v
 
 
 class TopicsLLMOut(BaseModel):
