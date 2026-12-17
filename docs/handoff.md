@@ -29,16 +29,18 @@ Ngày lập: 2026-12-17. Tài liệu này dành cho agent làm việc ở phiên
 - **Opencode (2026-12-06 → 12-16):** hoàn tất law-retrieval Task 7–11, nạp 18 văn bản và sync Postgres; viết code eval Task 1–11; làm dở eval Task 12 (12 hợp đồng + 9 phiếu review + frames + coverage.yaml); cập nhật CLAUDE.md mục 2; sửa `evals/retrieval/queries.yaml` lên 149 câu reviewed; đo recall baseline; thêm HNSW; điều tra độ trễ embedding Cloudflare.
 - **Session cuối 2026-12-16 tối:** đo embedding `bge-m3` trên Cloudflare mất **7–11 giây/lời gọi** (8 lời gọi song song ~9,8 giây so với 25,1 giây tuần tự). Đã thảo luận các hướng xử lý nhưng **chưa chốt phương án, chưa sửa code**. Đây là câu hỏi còn treo.
 
-## 3. Thay đổi chưa commit (tính đến 2026-12-17)
+## 3. Thay đổi đã commit (tính đến 2026-12-17)
 
-Nhánh hiện tại `feat/law-retrieval` (hơn `main` 2 commit: `02b4529`, `36bdf63`). Working tree có 72 mục chưa commit, gồm:
+Nhánh hiện tại `feat/law-retrieval` (hơn `main` 6 commit). Working tree **sạch**; 72 mục chưa commit lúc lập handoff đã chia thành 4 commit nhỏ:
 
-- **HNSW:** `migrations/versions/0003_law_hnsw.py` (mới), `src/retrieval/repo.py` (`HNSW_SESSION_SETTINGS`, `SET LOCAL hnsw.iterative_scan='strict_order'`, `hnsw.ef_search=100`), `src/retrieval/tables.py` (khai báo index), `tests/retrieval/test_repo_contract.py` (test migration 0002/0003 + GUC).
-- **Tài liệu:** `CLAUDE.md` (cập nhật trạng thái), `docs/superpowers/specs/2026-12-04-law-retrieval-design.md`, `docs/superpowers/plans/2026-12-04-law-retrieval.md` (thêm Step 7b), `docs/tech-stack.md`.
-- **Retrieval queries + kết quả:** `evals/retrieval/queries.yaml` (149 reviewed, 10 must_not), `evals/retrieval/review/` (18 phiếu + INDEX + 5 proposals), `evals/results/retrieval-2026-12-16.json`.
-- **Eval dataset Task 12:** `evals/datasets/contracts/{mb,ld,dv}-01..03`, `clean-01..03`, `evals/datasets/coverage.yaml`, `evals/datasets/frames/`, `docs/eval/review/` (9 phiếu).
+| Commit | Nội dung |
+|---|---|
+| `32bafa0` | HNSW: `migrations/versions/0003_law_hnsw.py`, `src/retrieval/repo.py` (`HNSW_SESSION_SETTINGS`, `SET LOCAL hnsw.iterative_scan='strict_order'`, `hnsw.ef_search=100`), `src/retrieval/tables.py` (khai báo index), `tests/retrieval/test_repo_contract.py` (test migration 0002/0003 + GUC); spec §8.2/§8.4 và `docs/tech-stack.md` |
+| `23f8f13` | Retrieval queries + kết quả: `evals/retrieval/queries.yaml` (149 reviewed, 10 must_not), `evals/retrieval/review/` (18 phiếu + INDEX + 5 proposals), `evals/results/retrieval-2026-12-16.json`; plan Step 7 + Step 7b |
+| `8f39577` | Eval dataset Task 12: `evals/datasets/contracts/{mb,ld,dv}-01..03`, `clean-01..03`, `evals/datasets/coverage.yaml`, `evals/datasets/frames/`, `docs/eval/review/` (9 phiếu) |
+| `5675b32` | `CLAUDE.md` (cập nhật trạng thái) + `docs/handoff.md` |
 
-Chưa commit vì CLAUDE.md §13 quy định chỉ commit khi người dùng yêu cầu.
+Chưa push, chưa merge vào `main` (cần người dùng quyết, mục 6.1).
 
 ## 4. Số liệu retrieval hiện có
 
@@ -62,7 +64,7 @@ Probe HNSW sau đó (145 câu có `expected`, raw asyncpg, 6 worker):
 
 | Ưu tiên | Việc | Ghi chú |
 |---|---|---|
-| 0 | **Chốt và commit working tree** thành các commit nhỏ trên `feat/law-retrieval`: (a) HNSW + migration + test + docs, (b) `queries.yaml` + review INDEX + results, (c) dataset eval Task 12 + review sheets | Cần người dùng cho phép commit. Không để mất việc đang dở |
+| 0 | ~~**Chốt và commit working tree**~~ — **xong 2026-12-17**, 4 commit trên `feat/law-retrieval` (xem mục 3). Chưa push, chưa merge | Cần người dùng quyết khi nào push/merge vào `main` |
 | 1 | **Hoàn tất plan law-retrieval Step 6–9:** chốt cross-doc/coverage (Step 6), quét `prefer_bonus` hoặc ghi rõ hoãn (Step 7), chạy lại `eval_retrieval` sau HNSW và ghi số vào spec §16 + README (Step 7b, Step 8), tick plan, cập nhật CLAUDE.md, chạy test/ruff/mypy cuối (Step 9), merge vào `main` | Step 7/7b có thể ghi rõ phần đã làm và phần hoãn; `must_not_violations` phải bằng 0 |
 | 2 | **Xử lý embedding chậm (~8 giây/lần `search_law`):** dùng chung `httpx.AsyncClient` keep-alive, đặt deadline tổng + bỏ retry dài ở đường query, cache/pre-warm câu demo, gom batch/dedupe `search_law`; đo lại rồi mới cân nhắc đổi provider/model | Ảnh hưởng trực tiếp thời gian chạy agent và trải nghiệm demo. Đây là việc còn treo từ session 2026-12-16 |
 | 3 | **Eval Task 12:** người dùng duyệt 9 phiếu `docs/eval/review/*.md` (41 nhãn) → chuyển `reviewed` → commit batch 1 → chạy `run --split dev --repeats 3 --trace-content`, triage, chốt baseline, thêm bảng eval vào README, promote 3 hợp đồng mẫu vào `samples/` | Không phụ thuộc quy tắc đợt 2; tạo bằng chứng chất lượng cho CV |
@@ -73,7 +75,7 @@ Probe HNSW sau đó (145 câu có `expected`, raw asyncpg, 6 worker):
 
 ## 6. Việc cần người dùng quyết
 
-1. Cho phép commit các thay đổi đang có (và push/merge vào `main` khi nào).
+1. Push/merge `feat/law-retrieval` vào `main` khi nào (việc commit đã xong 2026-12-17, mục 3).
 2. Duyệt 41 nhãn eval batch 1 và phiếu pháp lý rules đợt 2.
 3. Chọn hướng xử lý embedding chậm: deadline + fallback BM25 + cache/pre-warm, hay đổi provider/model (nếu đổi model phải re-sync toàn bộ 9.398 đoạn và đo lại recall).
 4. Thời điểm deploy backend.
