@@ -1,0 +1,118 @@
+id: ld-02
+split: dev
+kind: seeded
+contract_type: lao_dong
+run_role: auto
+signed_date: '2026-06-15'
+upload_date: '2026-12-09'
+frame:
+  kind: llm_frame
+  ref: llm_frame lao_dong.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: nguoi_su_dung_lao_dong
+  name: Công ty TNHH Thử Nghiệm Đông Dương
+- key: B
+  role_code: nguoi_lao_dong
+  name: Trần Văn Thử
+expected_assumptions: []
+labels:
+- id: ld-02-l1-01
+  category: illegal
+  group: L1
+  also_accept_groups: []
+  anchor: Tiền lương thử việc bằng 80% mức lương chính thức của công việc.
+  checklist_topic: null
+  legal_basis:
+  - law: 45/2019/QH14
+    article: '26'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Điều 26 Bộ luật Lao động 45/2019/QH14 quy định tiền lương thử việc ít
+    nhất bằng 85% mức lương của công việc đó. Điều khoản đặt mức 80% vi phạm quy định
+    này.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: ld-02-l1-02
+  category: illegal
+  group: L1
+  also_accept_groups: []
+  anchor: Thời gian thử việc là 90 ngày.
+  checklist_topic: null
+  legal_basis:
+  - law: 45/2019/QH14
+    article: '25'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Khoản 3 Điều 25 Bộ luật Lao động 45/2019/QH14 quy định thời gian thử
+    việc không quá 30 ngày đối với công việc cần trình độ trung cấp, công nhân kỹ
+    thuật, nhân viên nghiệp vụ. Hợp đồng đặt thời gian thử việc 90 ngày cho công việc
+    nhân viên kỹ thuật trình độ trung cấp, vượt trần này.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: ld-02-l2-01
+  category: illegal
+  group: L2
+  also_accept_groups: []
+  anchor: Người lao động phải đặt cọc 2 tháng lương để đảm bảo thực hiện hợp đồng.
+  checklist_topic: null
+  legal_basis:
+  - law: 45/2019/QH14
+    article: '17'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Khoản 2 Điều 17 Bộ luật Lao động 45/2019/QH14 cấm yêu cầu người lao
+    động thực hiện biện pháp bảo đảm bằng tiền hoặc tài sản khác cho việc thực hiện
+    hợp đồng lao động. Điều khoản đặt cọc 2 tháng lương vi phạm quy định này.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: ld-02-b3-01
+  category: unfavorable
+  group: B3
+  also_accept_groups: []
+  anchor: Người lao động chịu các chi phí phát sinh khác liên quan đến việc thực
+    hiện công việc
+  checklist_topic: null
+  legal_basis: []
+  rule_id: GEN-VAGUE-TERMS
+  disadvantaged:
+  - B
+  severity: low
+  rationale: Cụm "các chi phí phát sinh khác" không có giới hạn về loại chi phí hay
+    mức tối đa nên dễ gây tranh chấp khi áp dụng.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: ld-02-l3-01
+  category: illegal
+  group: L3
+  also_accept_groups: []
+  anchor: Hợp đồng lao động xác định thời hạn 48 tháng kể từ ngày ký.
+  checklist_topic: null
+  legal_basis:
+  - law: 45/2019/QH14
+    article: '20'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Điểm b khoản 1 Điều 20 Bộ luật Lao động 45/2019/QH14 quy định hợp đồng
+    lao động xác định thời hạn thỏa thuận trong thời gian không quá 36 tháng. Điều
+    khoản đặt thời hạn 48 tháng vi phạm giới hạn này.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+acceptable: []
+negatives: []
+expect_basis_out_of_window: false

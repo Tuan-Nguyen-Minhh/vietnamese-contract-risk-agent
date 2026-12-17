@@ -1,0 +1,23 @@
+id: clean-03
+split: holdout
+kind: clean
+contract_type: dich_vu
+run_role: ben_cung_cap_dich_vu
+signed_date: '2026-09-08'
+upload_date: '2026-12-15'
+frame:
+  kind: llm_frame
+  ref: llm_frame dich_vu.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: ben_cung_cap_dich_vu
+  name: Công ty TNHH Thử Nghiệm Trường Sơn
+- key: B
+  role_code: ben_su_dung_dich_vu
+  name: Công ty TNHH Thử Nghiệm Hoàng Gia
+expected_assumptions: []
+labels: []
+acceptable: []
+negatives: []
+expect_basis_out_of_window: false

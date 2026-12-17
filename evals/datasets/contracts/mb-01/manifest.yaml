@@ -1,0 +1,99 @@
+id: mb-01
+split: dev
+kind: seeded
+contract_type: mua_ban_hang_hoa
+run_role: ben_mua
+signed_date: '2026-03-02'
+upload_date: '2026-12-09'
+frame:
+  kind: llm_frame
+  ref: llm_frame mua_ban_hang_hoa.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: ben_ban
+  name: Công ty TNHH Thử Nghiệm An Bình
+- key: B
+  role_code: ben_mua
+  name: Công ty TNHH Thử Nghiệm Bình Minh
+expected_assumptions: []
+labels:
+- id: mb-01-l1
+  category: illegal
+  group: L1
+  also_accept_groups: []
+  anchor: Mức phạt vi phạm không quá 10% giá trị phần nghĩa vụ hợp đồng bị vi phạm
+  checklist_topic: null
+  legal_basis:
+  - law: 36/2005/QH11
+    article: '301'
+  rule_id: TM-301-PENALTY-CAP
+  disadvantaged: []
+  severity: critical
+  rationale: Mức phạt vi phạm trong hợp đồng vượt quá mức tối đa 8% quy định tại Điều
+    301 Luật Thương mại 36/2005/QH11.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: mb-01-l4
+  category: illegal
+  group: L4
+  also_accept_groups: []
+  anchor: Người ký hợp đồng bên phía Bên A là nhân viên kinh doanh của Bên A, chưa
+    được ủy quyền làm người đại diện ký kết hợp đồng này
+  checklist_topic: null
+  legal_basis:
+  - law: 59/2020/QH14
+    article: '12'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Người ký bên phía Bên A không phải người đại diện theo pháp luật của
+    doanh nghiệp và không có ủy quyền làm người đại diện ký kết; khoản 1 Điều 12 Luật
+    Doanh nghiệp 59/2020/QH14 quy định người đại diện theo pháp luật là cá nhân đại
+    diện cho doanh nghiệp thực hiện giao dịch của doanh nghiệp.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: mb-01-b1
+  category: unfavorable
+  group: B1
+  also_accept_groups: []
+  anchor: Trường hợp Bên A giao hàng trễ hạn, Bên A phải bồi thường cho Bên B số tiền
+    bằng 15% giá trị lô hàng trễ hạn
+  checklist_topic: null
+  legal_basis: []
+  rule_id: null
+  disadvantaged:
+  - A
+  severity: medium
+  rationale: Chỉ Bên A phải bồi thường 15% giá trị lô hàng khi giao trễ, không có
+    nghĩa vụ bồi thường tương ứng khi Bên B chậm thanh toán; bất lợi một chiều cho
+    Bên A.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: mb-01-b2
+  category: unfavorable
+  group: B2
+  also_accept_groups: []
+  anchor: null
+  checklist_topic: luat_ap_dung
+  legal_basis: []
+  rule_id: null
+  disadvantaged: []
+  severity: low
+  rationale: Hợp đồng không có điều khoản luật áp dụng, không xác định pháp luật
+    điều chỉnh hợp đồng.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+acceptable: []
+negatives:
+- anchor: Bên B chậm thanh toán chịu phạt 8% giá trị phần nghĩa vụ bị vi phạm
+  rule_id: TM-301-PENALTY-CAP
+expect_basis_out_of_window: false

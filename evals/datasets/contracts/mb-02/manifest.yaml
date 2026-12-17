@@ -1,0 +1,120 @@
+id: mb-02
+split: dev
+kind: seeded
+contract_type: mua_ban_hang_hoa
+run_role: auto
+signed_date: '2026-05-11'
+upload_date: '2026-12-09'
+frame:
+  kind: llm_frame
+  ref: llm_frame mua_ban_hang_hoa.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: ben_ban
+  name: Công ty TNHH Thử Nghiệm An Bình
+- key: B
+  role_code: ben_mua
+  name: Công ty TNHH Thử Nghiệm Bình Minh
+expected_assumptions: []
+labels:
+- id: mb-02-l1
+  category: illegal
+  group: L1
+  also_accept_groups: []
+  anchor: Mức phạt vi phạm là 10,5% giá trị phần nghĩa vụ bị vi phạm.
+  checklist_topic: null
+  legal_basis:
+  - law: 36/2005/QH11
+    article: '301'
+  rule_id: TM-301-PENALTY-CAP
+  disadvantaged: []
+  severity: critical
+  rationale: Điều 301 Luật Thương mại 36/2005/QH11 quy định mức phạt không quá 8%
+    giá trị phần nghĩa vụ bị vi phạm; điều khoản đặt mức phạt 10,5% vi phạm quy định
+    này.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: mb-02-l5
+  category: illegal
+  group: L5
+  also_accept_groups: []
+  anchor: Hàng hóa được mua bán để sử dụng cho mục đích buôn bán trái phép chất cấm.
+  checklist_topic: null
+  legal_basis:
+  - law: 91/2015/QH13
+    article: '123'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Điều 123 Bộ luật Dân sự 2015 quy định giao dịch dân sự có mục đích, nội
+    dung vi phạm điều cấm của luật thì vô hiệu; điều khoản quy định mục đích buôn
+    bán chất cấm vi phạm điều cấm của luật.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: mb-02-l2
+  category: illegal
+  group: L2
+  also_accept_groups: []
+  anchor: Bên A có quyền thu thập, sử dụng dữ liệu cá nhân của Bên B mà không cần
+    sự đồng ý của Bên B.
+  checklist_topic: null
+  legal_basis:
+  - law: 91/2025/QH15
+    article: '11'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Khoản 1 Điều 11 Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 quy định dữ
+    liệu cá nhân được thu thập phải được sự đồng ý của chủ thể dữ liệu trước khi thu
+    thập; điều khoản cho phép thu thập mà không cần đồng ý vi phạm quy định này.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: mb-02-b1
+  category: unfavorable
+  group: B1
+  also_accept_groups: []
+  anchor: Bên B phải thanh toán 100% giá trị hợp đồng trước khi Bên A giao hàng, và
+    không được yêu cầu hoàn tiền nếu hàng hóa không đạt chất lượng.
+  checklist_topic: null
+  legal_basis: []
+  rule_id: null
+  disadvantaged:
+  - B
+  severity: medium
+  rationale: Điều khoản đặt điều kiện thanh toán trước 100% và từ chối quyền hoàn
+    tiền khi hàng không đạt chất lượng, gây thiệt hại cho Bên B.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: mb-02-b5
+  category: unfavorable
+  group: B5
+  also_accept_groups: []
+  anchor: Thời hạn khiếu nại về số lượng hàng hóa là 15 ngày kể từ ngày giao hàng;
+    khiếu nại về chất lượng là 30 ngày kể từ ngày giao hàng.
+  checklist_topic: null
+  legal_basis:
+  - law: 36/2005/QH11
+    article: '318'
+  rule_id: null
+  disadvantaged:
+  - B
+  severity: medium
+  rationale: 'Điều 318 Luật Thương mại 2005 quy định thời hạn khiếu nại pháp định:
+    3 tháng cho số lượng, 6 tháng cho chất lượng; điều khoản rút ngắn thời hạn xuống
+    15 ngày và 30 ngày gây thiệt hại cho bên mua.'
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+acceptable: []
+negatives: []
+expect_basis_out_of_window: false
