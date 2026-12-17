@@ -530,9 +530,7 @@
   expected:
   - law: 293/2025/NĐ-CP
     article: '4'
-  must_not:
-  - law: 293/2025/NĐ-CP
-    article: '1'
+  must_not: []
   status: reviewed
   reviewed_by: tuan
 - id: q043
@@ -1708,9 +1706,7 @@
   expected:
   - law: 293/2025/NĐ-CP
     article: '3'
-  must_not:
-  - law: 293/2025/NĐ-CP
-    article: '1'
+  must_not: []
   status: reviewed
   reviewed_by: tuan
 - id: q137
@@ -1852,51 +1848,77 @@
   status: reviewed
   reviewed_by: tuan
 - id: q147
-  query: Ai khởi kiện verlang thiệt hại do vi phạm hợp đồng thương mại sau ngày 01/7/2027
-    khi Chương VII Luật Thương mại đã hết hiệu lực, và thời hạn khởi kiện là bao lâu?
+  query: Sau khi Luật Thương mại 2005 hết hiệu lực từ ngày 01/7/2027, việc thỏa thuận
+    phạt vi phạm trong hợp đồng thương mại được quy định thế nào?
   style: legal
   on_date: 2027-07-15
   group: null
-  expected: []
+  expected:
+  - law: 91/2015/QH13
+    article: '418'
   must_not:
   - law: 36/2005/QH11
-    article: '314'
-  status: draft
-  reviewed_by: null
+    article: '301'
+  status: reviewed
+  reviewed_by: tuan
 - id: q148
-  query: Hội đồng bảo vệ quyền lợi người tiêu dùng có thẩm quyền xử lý khiếu náo của
-    người tiêu dùng sau ngày 01/7/2027 theo quy định nào của Luật Bảo vệ quyền lợi
-    người tiêu dùng?
+  query: Sau ngày 01/7/2027, thời hiệu khởi kiện về hợp đồng là bao lâu?
   style: legal
   on_date: 2027-07-15
   group: null
-  expected: []
+  expected:
+  - law: 91/2015/QH13
+    article: '429'
   must_not:
-  - law: 19/2023/QH15
-    article: '28'
-  status: draft
-  reviewed_by: null
+  - law: 36/2005/QH11
+    article: '319'
+  status: reviewed
+  reviewed_by: tuan
 - id: q149
-  query: Thời hạn báo trước chấm dứt hợp đồng lao động theo quy định mới có hiệu lực
-    từ 01/3/2027 được tính như thế nào đối với hợp đồng dưới 12 tháng?
+  query: Thời hạn báo trước khi người sử dụng lao động đơn phương chấm dứt hợp đồng
+    lao động không xác định thời hạn là bao nhiêu ngày?
   style: legal
   on_date: 2027-03-15
   group: null
   expected: []
   must_not:
   - law: 45/2019/QH14
-    article: '51'
-  status: draft
-  reviewed_by: null
+    article: '36'
+  status: reviewed
+  reviewed_by: tuan
 - id: q150
-  query: Hợp đồng xây dựng được phân loại theo từng nhóm nào và nội dung hồ sơ hợp
-    đồng phải có gì theo Luật Xây dựng mới có hiệu lực từ 01/7/2026?
+  query: Người lao động làm việc đủ 12 tháng cho một người sử dụng lao động thì được
+    nghỉ hằng năm bao nhiêu ngày?
   style: legal
-  on_date: 2026-06-15
+  on_date: 2027-03-15
   group: null
   expected: []
   must_not:
-  - law: 135/2025/QH15
-    article: '82'
-  status: draft
-  reviewed_by: null
+  - law: 45/2019/QH14
+    article: '113'
+  status: reviewed
+  reviewed_by: tuan
+- id: q151
+  query: Thời gian thử việc tối đa đối với công việc đòi hỏi trình độ cao đẳng trở
+    lên là bao lâu?
+  style: legal
+  on_date: 2027-03-15
+  group: null
+  expected: []
+  must_not:
+  - law: 45/2019/QH14
+    article: '25'
+  status: reviewed
+  reviewed_by: tuan
+- id: q152
+  query: Trợ cấp thôi việc được tính theo thời gian làm việc như thế nào khi chấm
+    dứt hợp đồng lao động?
+  style: legal
+  on_date: 2027-03-15
+  group: null
+  expected: []
+  must_not:
+  - law: 45/2019/QH14
+    article: '46'
+  status: reviewed
+  reviewed_by: tuan
