@@ -349,8 +349,7 @@ ORDER BY c.embedding <=> :q
 LIMIT 50;
 ```
 
-- **Không tạo index ANN (HNSW, IVFFlat); Postgres quét tuần tự, kết quả chính xác (người dùng chốt 2026-12-04).** Kho đầy đủ 10.000–15.000 đoạn vẫn dưới ngưỡng 50.000 đoạn ở dưới; nhưng mỗi lần quét đọc khoảng 40–60 MB vector, nên độ trễ có thể chạm ngưỡng 50 ms trước ngưỡng số đoạn **(cần đo)** bằng `eval_retrieval.py` (mục 11.2). Lọc ngày luôn đúng vì `WHERE` chạy trước khi xếp hạng; không phụ thuộc phiên bản pgvector trên Neon.
-- **Khi nào thêm HNSW:** kho vượt khoảng 50.000 đoạn, hoặc độ trễ nhánh dense đo được vượt 50 ms. Khi đó thêm một migration `CREATE INDEX ... USING hnsw (embedding vector_cosine_ops)`, code tìm kiếm không đổi; cần xử lý lọc ngày với index gần đúng (`hnsw.iterative_scan` từ pgvector 0.8, hoặc chạy lại bằng quét toàn bộ khi thiếu kết quả) và đo recall@k trước/sau.
+- **Index ANN: đã thêm HNSW ngày 2026-12-16 (người dùng duyệt, thay quyết định "quét tuần tự" 2026-12-04).** Lý do: đo trên kho đầy đủ 9.398 đoạn (plan Task 12 Step 7), độ trễ nhánh dense vượt ngưỡng 50 ms rất xa (xem mục 16) dù số đoạn nhỏ hơn ước tính ban đầu. Migration `0003_law_hnsw` tạo `ix_law_chunks_embedding_hnsw` bằng `CREATE INDEX ... USING hnsw (embedding vector_cosine_ops)`. Code tìm kiếm vẫn một câu SQL, trước đó đặt theo phiên `hnsw.iterative_scan = 'strict_order'` và `hnsw.ef_search = 100` (pgvector 0.8.7 trên Neon) để lọc ngày vẫn đủ `LIMIT 50` mà thứ tự khoảng cách vẫn đúng. Đo recall@k ba chế độ trước/sau HNSW trên cùng bộ câu (mục 11, `evals/results/`); nếu recall@10 tụt đáng kể thì tăng `ef_search` hoặc xét `halfvec`. `MemoryLawRepo` (bộ đo/unit test không cần DB) vẫn tìm chính xác trong bộ nhớ.
 - Truy vấn gửi tới Postgres chỉ là vector, không có văn bản truy vấn.
 
 ### 8.3. BM25
@@ -373,7 +372,7 @@ Thêm bằng một migration Alembic trong `migrations/` của backend (`CREATE 
 | `law_chunks` | `id`, `version_id` (khóa ngoại tới `law_article_versions.version_id`, `ON DELETE CASCADE`), `law`, `article`, `clause`, `embed_text`, `content_hash` (duy nhất), `tokens text[]`, `embedding vector(1024)`, `embedding_model` |
 | `law_index_meta` | Một dòng: `corpus_hash` (SHA-256 của `parsed/` + `effective/`), `embedding_model`, `dim`, `tokenizer`, `chunk_count`, `synced_at` |
 
-- Index B-tree: `law_article_versions (law, article, effective_from)` cho `get`; `law_chunks (version_id)` cho phép nối; `law_chunks (content_hash)` duy nhất cho đồng bộ. Cột `embedding` không có index ANN (mục 8.2).
+- Index B-tree: `law_article_versions (law, article, effective_from)` cho `get`; `law_chunks (version_id)` cho phép nối; `law_chunks (content_hash)` duy nhất cho đồng bộ. Index HNSW `ix_law_chunks_embedding_hnsw` trên `law_chunks.embedding` (migration 0003, mục 8.2).
 - Job dọn dữ liệu 7 ngày của backend (spec backend mục 11) **không** đụng tới các bảng `law_*`. Test kiểm điều này.
 - `content_hash` = SHA-256 của `embedding_model` + `version_id` + khoản + `embed_text`, nên duy nhất theo từng phiên bản và khoản (hai khoản cùng nguyên văn, hoặc cùng một khoản không đổi ở hai phiên bản, không trùng hash). Đổi model thì mọi hash đổi, nên đồng bộ lại sẽ embed lại toàn bộ; đổi `effective_from` của một phiên bản (đổi `version_id`) thì các đoạn của nó cũng embed lại.
 
@@ -556,7 +555,7 @@ Người dùng đã chốt (2026-12-04):
 5. Đưa ngày hết hiệu lực Chương VII Luật Thương mại (Đ.292–319, đến hết 31/12/2027) vào bản đầu, ghi số hiệu luật sửa đổi là chưa xác nhận (mục 6.3).
 6. Plan chạy sau plan agent Task 8 và Task 10 (mục 13).
 7. Vector lưu bằng pgvector trên Neon; YAML trong git là nguồn sự thật; đồng bộ chỉ embed đoạn mới hoặc đổi chữ (mục 8.4, 8.5).
-8. Không tạo index HNSW ở bản đầu; quét tuần tự chính xác; thêm HNSW khi kho vượt khoảng 50.000 đoạn hoặc dense chậm hơn 50 ms (mục 8.2).
+8. Không tạo index HNSW ở bản đầu; quét tuần tự chính xác; thêm HNSW khi kho vượt khoảng 50.000 đoạn hoặc dense chậm hơn 50 ms (mục 8.2). **Sửa 2026-12-16:** đã thêm HNSW (migration 0003) khi đo thấy dense p95 ≈ 1,8 giây trên 9.398 đoạn.
 9. Không chia đợt: nạp ngay mọi luật và nghị định trong README §4 (mục 2.1). Luật sửa đổi chưa xác nhận số hiệu vẫn không nạp nguyên văn.
 10. Hiệu lực mặc định theo cả văn bản; ngoại lệ sinh nháp từ chú thích văn bản hợp nhất, người dùng chỉ duyệt ngoại lệ; không đọc được chú thích thì dùng ngày sàn (mục 6.3).
 11. Cắt hiệu lực cả văn bản ở ngày trước ngày luật sửa đổi chưa nạp có hiệu lực: 36/2005/QH11 và 19/2023/QH15 đến hết 30/6/2027, 45/2019/QH14 đến hết 28/02/2027 (mục 6.3).

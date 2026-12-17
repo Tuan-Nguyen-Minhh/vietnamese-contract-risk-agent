@@ -24,7 +24,14 @@ from src.retrieval import tables as t
 from src.retrieval.chunking import Chunk, build_chunks
 from src.retrieval.corpus import load_corpus
 from src.retrieval.models import ArticleVersion, LawSource, make_version_id
-from src.retrieval.repo import IndexMeta, LawRepo, MemoryLawRepo, PgLawRepo, dense_search_stmt
+from src.retrieval.repo import (
+    HNSW_SESSION_SETTINGS,
+    IndexMeta,
+    LawRepo,
+    MemoryLawRepo,
+    PgLawRepo,
+    dense_search_stmt,
+)
 from src.retrieval.tokenize import syllable_bigram
 from src.storage.postgres import make_engine
 from src.storage.tables import metadata
@@ -394,10 +401,51 @@ def test_migration_0002_matches_law_tables() -> None:
         "law_index_meta",
     }
     assert rec.tables == {n: {c.name for c in tbl.columns} for n, tbl in law_tables.items()}
-    assert rec.indexes == {i.name for tbl in law_tables.values() for i in tbl.indexes}
+    expected_indexes = {
+        i.name for tbl in law_tables.values() for i in tbl.indexes
+    } - {"ix_law_chunks_embedding_hnsw"}
+    assert rec.indexes == expected_indexes
     assert any("CREATE EXTENSION IF NOT EXISTS vector" in s for s in rec.executed)
     assert not any("hnsw" in s.lower() or "ivfflat" in s.lower() for s in rec.executed)
     assert t.law_chunks.c.embedding.type.dim == t.EMBED_DIM == 1024  # type: ignore[attr-defined]
+
+
+def test_hnsw_session_settings_enable_iterative_scan() -> None:
+    joined = " ".join(HNSW_SESSION_SETTINGS)
+    assert "hnsw.iterative_scan = 'strict_order'" in joined
+    assert "hnsw.ef_search = 100" in joined
+
+
+def test_migration_0003_creates_hnsw_index() -> None:
+    path = ROOT / "migrations" / "versions" / "0003_law_hnsw.py"
+    spec = importlib.util.spec_from_file_location("m0003", path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.revision == "0003" and mod.down_revision == "0002"
+
+    created: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
+    dropped: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
+
+    class _Op:
+        @staticmethod
+        def create_index(*a: Any, **kw: Any) -> None:
+            created.append((a, kw))
+
+        @staticmethod
+        def drop_index(*a: Any, **kw: Any) -> None:
+            dropped.append((a, kw))
+
+    mod.op = _Op()
+    mod.upgrade()
+    assert len(created) == 1
+    args, kwargs = created[0]
+    assert args == ("ix_law_chunks_embedding_hnsw", "law_chunks", ["embedding"])
+    assert kwargs["postgresql_using"] == "hnsw"
+    assert kwargs["postgresql_ops"] == {"embedding": "vector_cosine_ops"}
+    mod.downgrade()
+    assert dropped and dropped[0][0][0] == "ix_law_chunks_embedding_hnsw"
+    assert dropped[0][1]["table_name"] == "law_chunks"
 
 
 async def test_get_versions_batch(repo: LawRepo, corpus: Corpus) -> None:

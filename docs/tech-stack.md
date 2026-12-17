@@ -40,7 +40,7 @@ Số sau tên tài liệu là số mục, ví dụ "Spec Agent §10" là mục 1
 | API | FastAPI, uvicorn 1 worker, SSE qua `fetch` stream | Đã chốt |
 | Agent | Python 3.12 asyncio, vòng lặp tự viết, tool khai báo bằng Pydantic | Đã chốt |
 | LLM | Adapter API tương thích OpenAI, định tuyến nhiều provider free (Groq, Z.ai, Gemini, OpenRouter, Cohere) | Đã chốt |
-| Retrieval | Cloudflare Workers AI `bge-m3` + pgvector (quét tuần tự chính xác) trên Neon, BM25 trong Python, gộp RRF, lọc theo ngày hiệu lực | Đã chốt |
+| Retrieval | Cloudflare Workers AI `bge-m3` + pgvector (HNSW trên `law_chunks.embedding`, cập nhật 2026-12-16) trên Neon, BM25 trong Python, gộp RRF, lọc theo ngày hiệu lực | Đã chốt |
 | Quy tắc | YAML trong `rules/`, `checklists/`; engine Python thuần, code trích dữ kiện, LLM chỉ ra đoạn khi code không tìm thấy | Đã chốt |
 | Eval | Bộ chạy Python tự viết `src/evals/`, chấm code + LLM giám khảo; Langfuse Cloud xem trace và kết quả | Đã chốt |
 | Lưu trữ | Postgres free bên ngoài, SQLAlchemy 2 async, Alembic | Đã chốt |
@@ -135,7 +135,7 @@ Số sau tên tài liệu là số mục, ví dụ "Spec Agent §10" là mục 1
 | Quy trình nạp | `scripts/laws/`: `fetch` → `parse` (selectolax, đọc cả chú thích sửa đổi) → `validate` → `review_sheet` → người dùng duyệt → `sync_db` (chỉ văn bản đã duyệt); làm theo từng văn bản | Đã chốt | Spec KL §7 |
 | Đơn vị index | Mỗi khoản một đoạn, trả kết quả theo điều | Đã chốt | Spec KL §8.1 |
 | Embedding | Cloudflare Workers AI `@cf/baai/bge-m3` qua endpoint tương thích OpenAI; `trains_on_data: false` | Đã chốt | Spec KL §4, §9.1 |
-| Vector store | pgvector trên Neon (chung DB backend; Neon free 1 GB/project, bảng luật ước dưới 200 MB), chưa có index ANN; thêm HNSW khi kho vượt khoảng 50.000 đoạn hoặc dense chậm hơn 50 ms | Đã chốt | Spec KL §3, §8.2, §8.4 |
+| Vector store | pgvector trên Neon (chung DB backend; Neon free 1 GB/project, bảng luật ước dưới 200 MB); index HNSW `ix_law_chunks_embedding_hnsw` từ 2026-12-16 (migration 0003) vì quét tuần tự trên 9.398 đoạn có dense p95 ≈ 1,8 giây >> 50 ms; `hnsw.iterative_scan = strict_order`, `ef_search = 100` | Đã chốt | Spec KL §8.2, §8.4 |
 | BM25 | Tự viết trong Python, posting lưu bằng `array`, dựng trong RAM khi khởi động (mục tiêu dưới 64 MB); Neon không có `pg_search` | Đã chốt | Spec KL §8.3 |
 | Tách từ tiếng Việt cho BM25 | So âm tiết + bigram, `pyvi`, `underthesea` bằng recall@k | Đã chốt cách chọn; chọn sau khi đo | Spec KL §8.3 |
 | Đồng bộ | `sync_db.py` chỉ embed đoạn mới hoặc đổi chữ (`content_hash`); cập nhật nóng qua `corpus_hash` | Đã chốt | Spec KL §8.5, §9 |
