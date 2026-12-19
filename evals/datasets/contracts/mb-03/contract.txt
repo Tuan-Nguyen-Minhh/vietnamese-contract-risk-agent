@@ -1,0 +1,61 @@
+Hợp đồng mẫu tự soạn cho mục đích thử nghiệm. Các bên, số liệu là giả.
+
+CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+
+HỢP ĐỒNG MUA BÁN HÀNG HÓA
+Số: [số hợp đồng]
+
+Căn cứ Bộ luật Dân sự và Luật Thương mại, các bên thỏa thuận ký kết hợp đồng mua bán hàng hóa như sau:
+
+BÊN BÁN (Bên A):
+Công ty TNHH Thử Nghiệm An Bình
+Mã số thuế: 0000123456001
+Địa chỉ: [địa chỉ giả]
+Người đại diện theo pháp luật: [họ tên giả], chức vụ Giám đốc
+Điện thoại: 0000123456
+
+BÊN MUA (Bên B):
+Công ty TNHH Thử Nghiệm Bình Minh
+Mã số thuế: 0000654321001
+Địa chỉ: [địa chỉ giả]
+Người đại diện theo pháp luật: [họ tên giả], chức vụ Giám đốc
+Điện thoại: 0000654321
+
+Điều 1. Đối tượng của hợp đồng
+Bên A bán và Bên B mua hàng hóa theo danh mục, quy cách, số lượng tại Phụ lục 1 của hợp đồng này. Việc mua bán hàng hóa quy định tại hợp đồng này là giao dịch giả tạo nhằm che giấu giao dịch cho Bên B thuê lại chính hàng hóa đó.
+
+Điều 2. Giá và thanh toán
+Tổng giá trị hợp đồng là 200.000.000 đồng (một trăm triệu đồng).
+Bên B thanh toán cho Bên A bằng chuyển khoản trong vòng 7 ngày kể từ ngày ký hợp đồng.
+
+Điều 3. Giao hàng
+Bên A giao hàng tại kho của Bên B trong vòng 10 ngày kể từ ngày nhận đủ tiền.
+
+Điều 4. Kiểm tra, nghiệm thu hàng hóa
+Thời hạn khiếu nại về số lượng và chất lượng hàng hóa là 5 ngày kể từ ngày giao hàng; việc nghiệm thu được ghi thành biên bản.
+
+Điều 5. Quyền và nghĩa vụ của các bên
+Bên A có quyền yêu cầu Bên B thanh toán đúng hạn và nghĩa vụ giao hàng đúng chất lượng, số lượng.
+Bên B có quyền kiểm tra hàng hóa và nghĩa vụ thanh toán đúng hạn.
+
+Điều 6. Bảo hành
+Hàng hóa được bảo hành trong 6 tháng kể từ ngày giao. Phí bảo hành là 10.000.000 đồng (mười triệu đồng).
+
+Điều 7. Phạt vi phạm và bồi thường thiệt hại
+Bên vi phạm nghĩa vụ chịu phạt vi phạm và bồi thường thiệt hại theo thỏa thuận tại điều này.
+
+Điều 8. Bất khả kháng
+Trong thời gian xảy ra sự kiện bất khả kháng, bên bị ảnh hưởng được miễn nghĩa vụ tương ứng.
+
+Điều 9. Đơn phương chấm dứt hợp đồng
+Bên B có quyền đơn phương chấm dứt hợp đồng nếu Bên A không giao hàng đúng hạn.
+
+Điều 10. Giải quyết tranh chấp
+Tranh chấp phát sinh từ hợp đồng được giải quyết tại Tòa án có thẩm quyền.
+
+Điều 11. Điều khoản chung
+Hợp đồng được lập thành 02 bản, mỗi bên giữ 01 bản. Hợp đồng có hiệu lực kể từ ngày ký.
+
+ĐẠI DIỆN BÊN A                     ĐẠI DIỆN BÊN B
+(ký, ghi rõ họ tên, đóng dấu)       (ký, ghi rõ họ tên, đóng dấu)

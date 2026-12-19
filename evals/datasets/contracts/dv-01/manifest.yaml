@@ -1,0 +1,114 @@
+id: dv-01
+split: dev
+kind: seeded
+contract_type: dich_vu
+run_role: ben_su_dung_dich_vu
+signed_date: '2026-02-16'
+upload_date: '2026-12-09'
+frame:
+  kind: llm_frame
+  ref: llm_frame dich_vu.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: ben_cung_cap_dich_vu
+  name: Công ty TNHH Thử Nghiệm Trường Sơn
+- key: B
+  role_code: ben_su_dung_dich_vu
+  name: Công ty TNHH Thử Nghiệm Hoàng Gia
+expected_assumptions: []
+labels:
+- id: dv-01-b4
+  category: unfavorable
+  group: B4
+  also_accept_groups: []
+  anchor: hai triệu đồng
+  checklist_topic: null
+  legal_basis: []
+  rule_id: GEN-AMOUNT-WORDS-MISMATCH
+  disadvantaged:
+  - B
+  severity: medium
+  rationale: Tổng giá trị hợp đồng ghi bằng số là 1.000.000 đ nhưng bằng chữ là hai
+    triệu đồng, hai số không khớp nhau.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: dv-01-b1
+  category: unfavorable
+  group: B1
+  also_accept_groups: []
+  anchor: Bên A có quyền đơn phương chấm dứt hợp đồng bất cứ lúc nào bằng thông báo
+    trước 3 ngày, Bên B không có quyền tương ứng
+  checklist_topic: null
+  legal_basis: []
+  rule_id: null
+  disadvantaged:
+  - B
+  severity: medium
+  rationale: Chỉ Bên A được đơn phương chấm dứt hợp đồng bất cứ lúc nào với thông báo
+    trước 3 ngày, Bên B không có quyền chấm dứt tương ứng; bất lợi một chiều cho Bên
+    B.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: dv-01-b2
+  category: unfavorable
+  group: B2
+  also_accept_groups: []
+  anchor: null
+  checklist_topic: bao_hanh
+  legal_basis: []
+  rule_id: null
+  disadvantaged: []
+  severity: low
+  rationale: Hợp đồng không có điều khoản bảo hành đối với kết quả dịch vụ, không xác
+    định thời hạn và điều kiện bảo hành.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: dv-01-l1
+  category: illegal
+  group: L1
+  also_accept_groups: []
+  anchor: 10 % giá trị phần nghĩa vụ bị vi phạm
+  checklist_topic: null
+  legal_basis:
+  - law: 36/2005/QH11
+    article: '301'
+  rule_id: TM-301-PENALTY-CAP
+  disadvantaged: []
+  severity: critical
+  rationale: Điều 301 Luật Thương mại 36/2005/QH11 quy định mức phạt không quá 8%
+    giá trị phần nghĩa vụ hợp đồng bị vi phạm; điều khoản đặt mức phạt 10 % vượt trần
+    này.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: dv-01-b5
+  category: unfavorable
+  group: B5
+  also_accept_groups: []
+  anchor: Thời hạn khiếu nại là 1 tháng
+  checklist_topic: null
+  legal_basis:
+  - law: 36/2005/QH11
+    article: '318'
+  rule_id: null
+  disadvantaged:
+  - B
+  severity: medium
+  rationale: Điều 318 Luật Thương mại 36/2005/QH11 quy định thời hạn khiếu nại mặc
+    định là 3 tháng cho số lượng hàng hóa, 6 tháng cho chất lượng và 9 tháng cho các
+    vi phạm khác; điều khoản rút ngắn thời hạn khiếu nại xuống 1 tháng.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+acceptable: []
+negatives: []
+expect_basis_out_of_window: false

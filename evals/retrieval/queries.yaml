@@ -1,1 +1,2224 @@
-[]
+- id: q001
+  query: Trong trường hợp Công ty ABC tiếp nhận quản lý một tòa văn phòng, đơn vị
+    này cần thực hiện việc lưu giữ các tài liệu kỹ thuật vận hành trong thời hạn bao
+    lâu?
+  style: legal
+  on_date: &id001 2026-09-15
+  group: L2
+  expected:
+  - law: 135/2025/QH15
+    article: '42'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q002
+  query: Các cơ quan chức năng thực hiện những hoạt động gì để điều hành ngành xây
+    dựng, từ việc xây dựng chiến lược đến đào tạo nhân lực và hợp tác quốc tế?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 135/2025/QH15
+    article: '91'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q003
+  query: Trong suốt thời gian thực hiện dự án, Công ty Xây dựng ABC có nghĩa vụ thiết
+    lập các phương án ngăn ngừa bụi bẩn, tiếng ồn và xử lý nước thải tại công trường;
+    nếu phát sinh sự cố làm ô nhiễm khu vực lân cận, nhà thầu phải chịu trách nhiệm
+    đền bù tổn thất theo quy định.
+  style: clause
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 135/2025/QH15
+    article: '52'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q004
+  query: Bên B có trách nhiệm cung cấp cho Công ty ABC các bản vẽ thực tế, tài liệu
+    chỉ dẫn bảo dưỡng và danh sách vật tư thay thế dự phòng trước khi ký biên bản
+    chuyển giao hạng mục.
+  style: clause
+  on_date: *id001
+  group: B1
+  expected:
+  - law: 135/2025/QH15
+    article: '58'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q005
+  query: Công ty ABC tự tiến hành kiểm tra và phê duyệt bản vẽ kỹ thuật cũng như kinh
+    phí cho các nhà tạm phục vụ người lao động trong quá trình xây kho bãi, đồng thời
+    có nghĩa vụ dỡ bỏ các nhà tạm này khi kho bãi bắt đầu vận hành.
+  style: clause
+  on_date: *id001
+  group: L2
+  expected:
+  - law: 135/2025/QH15
+    article: '72'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q006
+  query: Dự án của Công ty ABC khởi công vào tháng 3 năm 2026 và vốn thuộc diện phải
+    được cơ quan chuyên môn kiểm tra công tác nghiệm thu. Tuy nhiên, theo các quy
+    định mới nhất, công trình này không còn nằm trong danh mục phải kiểm tra. Công
+    ty muốn biết họ có phải thực hiện việc kiểm tra nghiệm thu với cơ quan nhà nước
+    hay không và chủ thể nào chịu trách nhiệm đối với việc nghiệm thu để đưa vào sử
+    dụng?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 135/2025/QH15
+    article: '95'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q007
+  query: Khi Công ty ABC tiến hành dự án đầu tư có phương án di dời và sắp xếp cuộc
+    sống mới cho 30.000 cư dân vùng miền núi, vị lãnh đạo nào của Chính phủ sẽ thực
+    hiện việc phê duyệt về mặt chủ trương?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 143/2025/QH15
+    article: '25'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q008
+  query: Trường hợp Công ty ABC thực hiện dự án tại Việt Nam, doanh nghiệp này có
+    nghĩa vụ gì đối với việc truyền tải và bổ sung dữ liệu lên nền tảng quản lý số
+    tập trung do cơ quan chức năng vận hành?
+  style: legal
+  on_date: *id001
+  group: L2
+  expected:
+  - law: 143/2025/QH15
+    article: '46'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q009
+  query: Ông Smith là người ngoại quốc muốn thành lập doanh nghiệp tại Việt Nam. Ông
+    cần xác định những quy chuẩn nào về việc hạn chế thâm nhập thị trường sẽ ảnh hưởng
+    đến tỷ lệ góp vốn hoặc phạm vi kinh doanh thực tế của ông so với các cá nhân trong
+    nước?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 143/2025/QH15
+    article: '8'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q010
+  query: Đơn vị nào có thẩm quyền rà soát việc triển khai mục tiêu và tính tương thích
+    với quy hoạch đối với dự án của Công ty ABC khi sử dụng nguồn tiền ngoài ngân
+    sách?
+  style: legal
+  on_date: *id001
+  group: B1
+  expected:
+  - law: 143/2025/QH15
+    article: '45'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q011
+  query: Ông Nguyễn Văn A có được phép khởi công các hạng mục công việc của dự án
+    trước khi có văn bản đồng ý về mặt chủ trương của cơ quan thẩm quyền không?
+  style: legal
+  on_date: *id001
+  group: L2
+  expected:
+  - law: 143/2025/QH15
+    article: '29'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q012
+  query: Khoản tiền dùng để triển khai các hoạt động nhằm thu hút vốn của Ủy ban nhân
+    dân tỉnh ABC được huy động từ những nguồn nào?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 143/2025/QH15
+    article: '49'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q013
+  query: Cơ quan nhà nước nào có thẩm quyền hướng dẫn các yêu cầu về phòng vắt và
+    bảo quản sữa mẹ, cũng như lập danh sách các nội dung khám sản phụ khoa cho nhân
+    viên nữ?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 145/2020/NĐ-CP
+    article: '87'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q014
+  query: Cá nhân nào có thẩm quyền ban hành quyết định hình thành Hội đồng trọng tài
+    tại địa phương và vị trí thư ký chuyên trách tại đây có nghĩa vụ gì trong hoạt
+    động hỗ trợ hậu cần?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 145/2020/NĐ-CP
+    article: '101'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q015
+  query: Trong quá trình làm việc tại Công ty ABC, bà Nguyễn Thị B bị đồng nghiệp
+    gửi các hình ảnh nhạy cảm qua mạng xã hội và có những cử chỉ đụng chạm thân thể
+    tại buổi tiệc tối tập thể. Những hành vi này có được xác định là quấy rối trong
+    môi trường lao động không và phạm vi địa điểm áp dụng được quy định như thế nào?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 145/2020/NĐ-CP
+    article: '84'
+  must_not: []
+  cross_doc: true
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q016
+  query: Công ty ABC có trụ sở đặt tại tỉnh Long An. Theo quy định, cá nhân giữ chức
+    vụ lãnh đạo cao nhất của bộ máy hành chính ở tỉnh này có trách nhiệm giải quyết
+    việc cấp mới hay thu hồi các loại giấy tờ hành nghề của doanh nghiệp hay không?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 145/2020/NĐ-CP
+    article: '22'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q017
+  query: Ông Nguyễn Văn A hiện là hòa giải viên lao động và sắp hết hạn 05 năm làm
+    việc. Nếu muốn được tiếp tục bổ nhiệm, ông A phải gửi yêu cầu đến cơ quan chức
+    năng nào và thời điểm nộp đơn muộn nhất là khi nào?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 145/2020/NĐ-CP
+    article: '93'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q018
+  query: Chính quyền địa phương cấp tỉnh có nghĩa vụ gì trong việc quy hoạch mặt bằng
+    và hỗ trợ các chính sách về vốn, đất đai để xây dựng cơ sở giáo dục mầm non cho
+    con em tại các khu vực tập trung đông người lao động?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 145/2020/NĐ-CP
+    article: '81'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q019
+  query: Công ty ABC có trách nhiệm gì khi người mua gửi yêu cầu xử lý vấn đề sản
+    phẩm? Trong bao nhiêu ngày làm việc thì doanh nghiệp phải báo cho khách biết đã
+    ghi nhận thông tin? Ngoài ra, việc niêm yết trình tự giải quyết tại cơ sở bán
+    hàng và ứng dụng di động được quy định ra sao, những đơn vị siêu nhỏ có phải tuân
+    thủ không?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 19/2023/QH15
+    article: '31'
+  must_not: []
+  cross_doc: true
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan
+- id: q020
+  query: Ông Nguyễn Văn A là người bán hàng rong không có giấy phép kinh doanh. Theo
+    quy định, ông A có phải chịu trách nhiệm nhận lại hàng và hoàn tiền nếu sản phẩm
+    bán ra không đúng với những gì đã cam kết với khách hàng không?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 19/2023/QH15
+    article: '9'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q021
+  query: Trong hợp đồng, Công ty ABC đồng ý nếu dịch vụ cung cấp không khớp với mô
+    tả đã công bố, sẽ hoàn tiền cho khách hàng hoặc cung cấp lại dịch vụ.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 19/2023/QH15
+    article: '36'
+  must_not: []
+  cross_doc: true
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan
+- id: q022
+  query: Công ty ABC có bắt buộc phải đăng ký hợp đồng mẫu và thiết lập các điều kiện
+    giao dịch chung khi cung cấp sản phẩm tiêu dùng quy mô lớn không?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 19/2023/QH15
+    article: '28'
+  must_not: []
+  cross_doc: true
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan
+- id: q023
+  query: Khi mua hàng từ Công ty ABC, người tiêu dùng có quyền yêu cầu bồi thường
+    nếu sản phẩm không đáp ứng tiêu chuẩn kỹ thuật?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 19/2023/QH15
+    article: '4'
+  must_not: []
+  cross_doc: true
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan
+- id: q024
+  query: Ai là các thực thể (cơ quan, tổ chức, cá nhân) phải tuân thủ quy định khi
+    thực hiện hoặc có liên quan tới giao dịch điện tử?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 20/2023/QH15
+    article: '2'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q025
+  query: Ngày nào luật hiện hành bắt đầu áp dụng và luật Giao dịch điện tử số 2005
+    sẽ chấm dứt hiệu lực từ thời điểm nào, ngoại trừ các trường hợp được quy định?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 20/2023/QH15
+    article: '52'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q026
+  query: Trong trường hợp ký hợp đồng qua nền tảng tự động mà không có sự can thiệp
+    của con người, hợp đồng đó có giá trị pháp lý hay không?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 20/2023/QH15
+    article: '34'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q027
+  query: Liệu lịch sử giao dịch trên tài khoản điện tử của Công ty ABC có thể được
+    chấp nhận làm bằng chứng trong tranh chấp không?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 20/2023/QH15
+    article: '46'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q028
+  query: Khi Công ty ABC sử dụng email làm bằng chứng trong vụ kiện, căn cứ nào để
+    tòa án đánh giá giá trị pháp lý của thông điệp dữ liệu này?
+  style: legal
+  on_date: *id001
+  group: B1
+  expected:
+  - law: 20/2023/QH15
+    article: '11'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q029
+  query: Trong hợp đồng xây dựng PPP, chủ đầu tư có cần thông báo cho người có thẩm
+    quyền về đầu tư trước khi thay đổi lịch trình dự án không?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 210/2026/NĐ-CP
+    article: '25'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q030
+  query: Công ty ABC ký hợp đồng xây dựng và cam kết thực hiện các công việc chỉ sau
+    ngày 1/7/2026, vì các quy định của Nghị định trước về hợp đồng xây dựng đã không
+    còn áp dụng.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 210/2026/NĐ-CP
+    article: '32'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q031
+  query: Công ty ABC và Ông Nguyễn Văn A thống nhất rằng khi có tranh chấp, họ sẽ
+    duy trì thực hiện các nhiệm vụ không bị ảnh hưởng và thành lập một ban xử lý tranh
+    chấp, chi phí được chia đều giữa hai bên.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 210/2026/NĐ-CP
+    article: '17'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q032
+  query: Nếu Công ty ABC phát hiện Ông Nguyễn Văn A không thực hiện đúng các nghĩa
+    vụ trong hợp đồng xây dựng thuộc dự án đầu tư công/PPP, ABC có quyền gửi khiếu
+    nại yêu cầu A khắc phục và A phải trả lời bằng văn bản trong tối đa 07 ngày.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 210/2026/NĐ-CP
+    article: '21'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q033
+  query: Trong hợp đồng mua bán, Công ty XYZ và Ông Trần Văn B đồng ý rằng bất kỳ
+    nhà ở nào do Nhà nước sở hữu và được ghi nhận trước ngày luật mới có hiệu lực
+    sẽ được coi là tài sản công.
+  style: clause
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 27/2023/QH15
+    article: '197'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q034
+  query: Sau khi được phê duyệt, kế hoạch cải tạo nhà chung cư cần được công bố trên
+    cổng thông tin nào và gửi đến các cơ quan nào?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 27/2023/QH15
+    article: '65'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q035
+  query: Công ty ABC dự định cho thuê nhà công và muốn tự chi trả chi phí cải tạo;
+    công ty có phải nhận giấy chứng nhận đồng ý từ cơ quan quản lý nhà ở không?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 27/2023/QH15
+    article: '133'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q036
+  query: Công ty ABC có thể xin ngân sách nhà nước để triển khai và duy trì một nền
+    tảng dữ liệu về bất động sản và nhà ở không?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 29/2023/QH15
+    article: '76'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q037
+  query: Trong những trường hợp nào Công ty XYZ được phép truy cập và sử dụng dữ liệu
+    công khai về bất động sản?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 29/2023/QH15
+    article: '75'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q038
+  query: Which actions may the state implement to stabilize the real estate market,
+    such as modifying land‑use plans, adjusting project supply, granting tax deferrals,
+    and offering preferential loan interest rates?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 29/2023/QH15
+    article: '78'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q039
+  query: Loại nhà ở hình thành trong tương lai nào được đưa vào kinh doanh, và loại
+    nào bị loại trừ vì thuộc tài sản công?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 29/2023/QH15
+    article: '22'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q040
+  query: Ông Nguyễn Văn A, người mua quyền sử dụng đất có hạ tầng, phải hoàn thành
+    xây dựng nhà ở theo bản vẽ đã cấp phép, duy trì tiến độ, chịu giám sát của Công
+    ty ABC và bồi thường nếu làm hỏng hệ thống hạ tầng.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 29/2023/QH15
+    article: '34'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q041
+  query: Công ty ABC trả lương cho công nhân theo tuần, liệu mức lương quy đổi sang
+    tháng được phép thấp hơn mức tối thiểu không?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 293/2025/NĐ-CP
+    article: '4'
+  must_not: []
+  cross_doc: true
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q042
+  query: Công ty ABC phải trả mức lương tối thiểu tháng cho mọi nhân viên ký hợp đồng
+    làm việc.
+  style: clause
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 293/2025/NĐ-CP
+    article: '4'
+  must_not: []
+  cross_doc: true
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q043
+  query: Are employers obligated to keep paying the minimum wage level effective on
+    31 December 2025 to employees hired before that date, even when the decree’s annex
+    lists a lower regional minimum wage?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 293/2025/NĐ-CP
+    article: '5'
+  must_not: []
+  cross_doc: true
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q044
+  query: Công ty ABC ký hợp đồng lao động với bà Trần Thị B để thực hiện công việc
+    theo thỏa thuận.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 293/2025/NĐ-CP
+    article: '2'
+  must_not: []
+  status: rejected
+  reviewed_by: null
+- id: q045
+  query: Nếu Ông Nguyễn Văn A đang dùng đất phi nông nghiệp không phải nhà ở và Nhà
+    nước thu hồi, ông có thể yêu cầu bồi thường bằng đất cùng mục đích sử dụng, bằng
+    tiền theo thời hạn sử dụng đất còn lại hoặc bằng đất có mục đích sử dụng khác
+    hoặc bằng nhà ở?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 31/2024/QH15
+    article: '99'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q046
+  query: Under what circumstances must Công ty ABC revise its data‑impact assessment
+    for personal data processing and cross‑border transfers?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 356/2025/NĐ-CP
+    article: '20'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q047
+  query: Công ty ABC phải trả lời yêu cầu hủy đồng ý xử lý dữ liệu cá nhân trong bao
+    nhiêu ngày làm việc?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 356/2025/NĐ-CP
+    article: '5'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q048
+  query: What responsibilities does a personal data protection department and its
+    personnel have to ensure compliance with personal data protection regulations
+    within an organization?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 356/2025/NĐ-CP
+    article: '14'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q049
+  query: Công ty ABC muốn xin cấp lại giấy chứng nhận cho hoạt động xử lý dữ liệu
+    cá nhân bị mất; công ty cần nộp hồ sơ nào và thời gian trả kết quả là bao lâu?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 356/2025/NĐ-CP
+    article: '26'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q050
+  query: What funding sources are allowed for a private company's personal data protection
+    activities under the applicable regulations?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 356/2025/NĐ-CP
+    article: '40'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q051
+  query: To export goods included in the list of goods subject to export/import licensing,
+    must Công ty ABC obtain a licence from the competent state authority?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '28'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q052
+  query: Công ty ABC sẽ trả tiền cho đại lý XYZ mỗi khi đại lý hoàn thành một giao
+    dịch bán một khối lượng hàng hoá nhất định.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '176'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q053
+  query: Công ty XYZ phải cung cấp dịch vụ bảo trì hệ thống với nỗ lực và năng lực
+    tối đa để đạt kết quả mong muốn, trừ khi có thỏa thuận khác.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '80'
+  must_not: []
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan
+- id: q054
+  query: Công ty ABC giao hàng cho nhà vận chuyển nhưng không ghi rõ mã hiệu; bên
+    bán phải thông báo cho công ty XYZ và chỉ ra cách nhận dạng hàng hoá.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '36'
+  must_not: []
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan
+- id: q055
+  query: Công ty ABC shall assess each bid submission using the criteria established
+    by the procuring entity, applying a point‑based scoring system that was determined
+    before the opening of bids.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '227'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q056
+  query: Công ty ABC shall submit its promotional program details to Regulatory Authority
+    XYZ, which must keep the information confidential until the program receives official
+    approval.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '99'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q057
+  query: Công ty ABC được phép giữ tài sản và hồ sơ do Ông Nguyễn Văn A giao, nhằm
+    bảo đảm thanh toán các khoản phí và thù lao đã đến hạn, trừ khi hai bên có thỏa
+    thuận khác.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '149'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q058
+  query: 'Điều khoản: Công ty ABC, với tư cách là người tổ chức đấu giá, được phép
+    yêu cầu Ông Nguyễn Văn A cung cấp thông tin chi tiết về tài sản sẽ đấu giá, tự
+    quyết định mức giá khởi điểm khi được ủy quyền, tổ chức buổi đấu giá, và yêu cầu
+    người mua thanh toán cũng như thu thù lao dịch vụ từ người bán.'
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '189'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q059
+  query: Công ty ABC, với tư cách là bên mời thầu, có nghĩa vụ cung cấp đầy đủ thông
+    tin về các điều kiện dự thầu và quy trình đấu thầu cho Công ty XYZ, đồng thời
+    giải đáp mọi thắc mắc của Công ty XYZ trong suốt quá trình dự thầu.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '220'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q060
+  query: Trong một hợp đồng thuê tài sản, nếu bên cho thuê thay thế tài sản không
+    đáp ứng các điều kiện hợp đồng và gây phát sinh chi phí không hợp lý cho bên thuê,
+    bên thuê có quyền yêu cầu bồi hoàn chi phí đó không?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '277'
+  must_not: []
+  contract_type: thue_tai_san
+  status: reviewed
+  reviewed_by: tuan
+- id: q061
+  query: Công ty ABC shall organize exhibitions and presentations of its goods and
+    services to attract customers, using product samples and promotional materials.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '117'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q062
+  query: Công ty ABC phải thực hiện việc giám định theo thỏa thuận, và Ông Nguyễn
+    Văn A có quyền yêu cầu kiểm tra lại nếu phát hiện sai sót hoặc thiếu trung thực.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '264'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q063
+  query: Công ty ABC muốn biết ai có thẩm quyền quyết định danh sách hàng hoá được
+    giao dịch trên sàn giao dịch hàng hoá?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '68'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q064
+  query: Công ty ABC muốn tạm ngừng lưu thông sản phẩm khi phát hiện có nguy cơ lây
+    truyền dịch bệnh — trường hợp nào được áp dụng biện pháp khẩn cấp này?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '26'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q065
+  query: Nếu Công ty XYZ đã biết về lỗi của hàng hoá khi ký hợp đồng mua bán với Công
+    ty ABC, liệu Công ty ABC có phải chịu trách nhiệm bồi thường không?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '40'
+  must_not: []
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan
+- id: q066
+  query: Công ty ABC và Ông Nguyễn Văn A thống nhất rằng, nếu hợp đồng bị hủy bỏ,
+    họ sẽ không còn thực hiện các nghĩa vụ đã thỏa thuận, nhưng phải hoàn trả lợi
+    ích đã nhận được và bồi thường nếu gây thiệt hại cho bên còn lại.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '314'
+  must_not: []
+  contract_type: thuong_mai
+  status: reviewed
+  reviewed_by: tuan
+- id: q067
+  query: Công ty ABC được phép ủy thác cho Ông Nguyễn Văn A thực hiện mua bán mọi
+    hàng hoá lưu thông hợp pháp.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 36/2005/QH11
+    article: '158'
+  must_not: []
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan
+- id: q068
+  query: Công ty XYZ và Liên đoàn Lao động ABC đồng ý rằng số đại diện mỗi bên trong
+    cuộc thương lượng sẽ được xác định theo thỏa thuận giữa hai bên, và mỗi bên có
+    quyền đề xuất người đại diện cấp trên mà bên còn lại không được từ chối, với giới
+    hạn đại diện không vượt quá mức đã thống nhất trừ khi có sự đồng ý của đối phương.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 45/2019/QH14
+    article: '69'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q069
+  query: Công ty ABC và Liên đoàn XYZ đề nghị Ủy ban nhân dân tỉnh tổ chức các khóa
+    huấn luyện về kỹ năng đàm phán tập thể và cung cấp dữ liệu thị trường việc làm
+    để hỗ trợ đạt thỏa thuận
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 45/2019/QH14
+    article: '74'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q070
+  query: Khi Công ty ABC thực hiện thay đổi quy trình sản xuất và công nghệ mới, công
+    ty có nghĩa vụ xây dựng phương án sử dụng lao động và ưu tiên đào tạo lại nhân
+    viên hiện hữu để đảm bảo việc làm cho họ.
+  style: clause
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 45/2019/QH14
+    article: '42'
+  must_not: []
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q071
+  query: When may an employer temporarily reassign an employee to a different role
+    and what wage adjustments must be applied?
+  style: legal
+  on_date: *id001
+  group: B1
+  expected:
+  - law: 45/2019/QH14
+    article: '29'
+  must_not: []
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q072
+  query: Nếu Ông Nguyễn Văn A, một nhân viên bị kết án tử hình, có thể bị công ty
+    ABC chấm dứt hợp đồng lao động không?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 45/2019/QH14
+    article: '34'
+  must_not: []
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q073
+  query: Công ty ABC cam kết sẽ thanh toán đầy đủ các khoản bảo hiểm xã hội và bảo
+    hiểm y tế cho người giúp việc gia đình, cung cấp chỗ ở vệ sinh và hoàn trả chi
+    phí đi lại khi chấm dứt hợp đồng.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 45/2019/QH14
+    article: '163'
+  must_not: []
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q074
+  query: Theo quy định, nếu người lao động đã làm việc liên tục ít nhất một năm và
+    bị mất việc, họ sẽ được trả bao nhiêu tháng lương dưới dạng trợ cấp mất việc?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 45/2019/QH14
+    article: '47'
+  must_not: []
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q075
+  query: Công ty ABC có thể coi đình công của công nhân là bất hợp pháp khi không
+    đáp ứng các điều kiện quy định?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 45/2019/QH14
+    article: '204'
+  must_not: []
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q076
+  query: Sau khi ký thỏa ước lao động tập thể, doanh nghiệp phải nộp bản sao cho cơ
+    quan chuyên môn trong thời gian tối đa bao lâu?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 45/2019/QH14
+    article: '77'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q077
+  query: Doanh nghiệp XYZ có phải ký quỹ và xin giấy phép để thực hiện việc cho thuê
+    lại lao động không?
+  style: legal
+  on_date: *id001
+  group: L4
+  expected:
+  - law: 45/2019/QH14
+    article: '54'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q078
+  query: Công ty ABC có thể chuyển nhân viên Nguyễn Văn B sang một địa điểm làm việc
+    khác mà không có thỏa thuận trong hợp đồng không?
+  style: legal
+  on_date: *id001
+  group: B1
+  expected:
+  - law: 45/2019/QH14
+    article: '28'
+  must_not: []
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q079
+  query: Trong công ty ABC, tổ chức người lao động có thể mất đăng ký nếu vi phạm
+    tôn chỉ hoặc khi công ty bị giải thể?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 45/2019/QH14
+    article: '172'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q080
+  query: Công ty ABC cam kết sẽ cho nhân viên làm ca nghỉ tối thiểu 12 giờ trước khi
+    thay đổi ca làm việc
+  style: clause
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 45/2019/QH14
+    article: '110'
+  must_not: []
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q081
+  query: Công ty ABC không được giao công việc đêm hoặc thời gian làm thêm cho người
+    lao động khuyết tật Nguyễn Văn A nếu không có sự đồng ý của anh ấy.
+  style: clause
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 45/2019/QH14
+    article: '160'
+  must_not: []
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q082
+  query: Công ty XYZ có phải trả lương cho số ngày phép còn lại khi hợp đồng chấm
+    dứt trước khi nhân viên nghỉ hết?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 45/2019/QH14
+    article: '113'
+  must_not: []
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q083
+  query: What conditions and procedures must Company ABC follow to obtain, renew,
+    extend, or revoke a work permit for a foreign employee in Vietnam?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 45/2019/QH14
+    article: '157'
+  must_not: []
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q084
+  query: Liệu Công ty ABC có vi phạm quyền sở hữu khi khai thác một thiết kế bố trí
+    đã được cấp bảo hộ mà không nhận được sự đồng ý của chủ sở hữu?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 50/2005/QH11
+    article: '126'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q085
+  query: Công ty ABC có quyền sao chép và phân phối một tác phẩm đã hết thời gian
+    bảo hộ mà không cần sự cho phép của tác giả không?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 50/2005/QH11
+    article: '43'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q086
+  query: Công ty XYZ muốn thay đổi tên và địa chỉ trên giấy chứng nhận bảo hộ, có
+    cần nộp phí không?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 50/2005/QH11
+    article: '97'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q087
+  query: Sau khi quyền hợp pháp bị vi phạm, trong bao lâu Công ty ABC có thể khởi
+    kiện tại trọng tài?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 54/2010/QH12
+    article: '33'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q088
+  query: Công ty ABC muốn Trọng tài viên tiết lộ dữ liệu liên quan tới vụ tranh chấp,
+    có nên từ chối khi không có yêu cầu từ cơ quan nhà nước?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 54/2010/QH12
+    article: '21'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q089
+  query: Công ty ABC đệ đơn khởi kiện lên Trung tâm trọng tài; trung tâm phải trong
+    vòng mười ngày kể từ khi nhận được đơn, gửi bản sao đơn và các tài liệu kèm cho
+    Ông Nguyễn Văn A.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 54/2010/QH12
+    article: '32'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q090
+  query: Trong trường hợp người khởi kiện hoặc bị kiện qua đời và không có người thừa
+    kế nhận quyền và nghĩa vụ, hợp đồng quy định việc giải quyết tranh chấp sẽ bị
+    tạm ngừng.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 54/2010/QH12
+    article: '59'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q091
+  query: Liệu người tiêu dùng có thể từ chối điều khoản trọng tài trong hợp đồng và
+    yêu cầu giải quyết tranh chấp tại tòa án?
+  style: legal
+  on_date: *id001
+  group: L2
+  expected:
+  - law: 54/2010/QH12
+    article: '17'
+  must_not: []
+  cross_doc: true
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan
+- id: q092
+  query: Công ty ABC có đủ người đại diện pháp luật khi điều lệ không quy định vị
+    trí nào chịu trách nhiệm?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 59/2020/QH14
+    article: '54'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q093
+  query: Liệu ông Nguyễn Văn A có thể đồng thời là người sáng lập doanh nghiệp tư
+    nhân và là thành viên của công ty hợp danh không?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 59/2020/QH14
+    article: '188'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q094
+  query: Công ty ABC muốn sửa đổi Điều lệ và quyết định đầu tư tài sản chiếm 40% tổng
+    giá trị tài sản, cần họp Đại hội đồng cổ đông và thực hiện bỏ phiếu trực tiếp.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 59/2020/QH14
+    article: '147'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q095
+  query: Công ty ABC phải trả cổ tức cố định cho cổ đông Nguyễn Văn B theo tỷ lệ đã
+    nêu trong chứng chỉ ưu đãi
+  style: clause
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 59/2020/QH14
+    article: '117'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q096
+  query: Công ty ABC sẽ thành lập Ủy ban kiểm toán gồm ba thành viên, trong đó Chủ
+    tịch là thành viên độc lập của Hội đồng quản trị; quyết định của Ủy ban được chấp
+    nhận khi đa số thành viên đồng ý, còn khi phiếu bằng nhau Chủ tịch sẽ quyết định
+    cuối cùng.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 59/2020/QH14
+    article: '161'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q097
+  query: Công ty ABC và Công ty XYZ ký kết hợp đồng cung cấp dịch vụ tư vấn và cung
+    cấp nguyên vật liệu. Theo thỏa thuận, Công ty ABC sẽ cung cấp dịch vụ vào ngày
+    1/1/2024 và Công ty XYZ sẽ giao nguyên vật liệu vào ngày 15/1/2024. Công ty ABC
+    không thể từ chối thực hiện nghĩa vụ của mình vào ngày 1/1/2024 với lý do Công
+    ty XYZ chưa giao hàng đúng hạn.
+  style: clause
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 91/2015/QH13
+    article: '410'
+  must_not: []
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan
+- id: q098
+  query: Under which country's legislation should Công ty ABC pursue protection for
+    its intellectual property when the application is filed in that nation?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '679'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q099
+  query: Ông Nguyễn Văn A được quyền yêu cầu Công ty XYZ bồi hoàn thiệt hại do lỗi
+    kỹ thuật của sản phẩm trong thời gian bảo hành, trừ khi ông A tự gây ra thiệt
+    hại.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '449'
+  must_not: []
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan
+- id: q100
+  query: Ông Nguyễn Văn A tham gia cuộc thi âm nhạc do Công ty ABC tổ chức; nếu công
+    ty thay đổi điều kiện dự thi sau khi công bố, ông có quyền yêu cầu gì?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '573'
+  must_not: []
+  status: rejected
+  reviewed_by: null
+- id: q101
+  query: Công ty ABC shall deliver the leased equipment to Ông Nguyễn Văn A in the
+    agreed quantity, quality, and at the scheduled time and place; if delivery is
+    delayed, Ông Nguyễn Văn A may extend the delivery deadline or cancel the lease
+    and seek compensation.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '476'
+  must_not: []
+  contract_type: thue_tai_san
+  status: reviewed
+  reviewed_by: tuan
+- id: q102
+  query: Nếu thời hạn hợp đồng dịch vụ kết thúc mà công việc chưa hoàn tất, nhà cung
+    cấp tiếp tục thực hiện và bên sử dụng không phản đối, hợp đồng sẽ tự động được
+    gia hạn cho đến khi công việc hoàn thành.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '521'
+  must_not: []
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan
+- id: q103
+  query: Nếu cô Nguyễn, 16 tuổi, gây thiệt hại nhưng không có tài sản, trách nhiệm
+    bồi thường phần còn lại thuộc về cha mẹ hay người giám hộ?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '586'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q104
+  query: When Công ty ABC pledges an entire building together with its attached equipment,
+    does the equipment automatically become part of the pledged collateral unless
+    the parties agree otherwise?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '318'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q105
+  query: Can Công ty ABC unilaterally cancel an agreement and claim damages after
+    discovering that the person who signed for Ông Nguyễn Văn A lacked authority,
+    assuming ABC was unaware of this lack?
+  style: legal
+  on_date: *id001
+  group: L4
+  expected:
+  - law: 91/2015/QH13
+    article: '142'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q106
+  query: Khi không có di chúc hợp lệ, di sản của người đã qua đời sẽ được phân chia
+    theo trình tự nào?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '651'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q107
+  query: Theo quy định, con chưa thành niên của Bà Lê Thị B có quyền nhận ít nhất
+    hai phần ba giá trị di sản nếu không được nêu trong di chúc?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '644'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q108
+  query: Which country's law determines the validity of the form of the will of Ông
+    A, who holds Vietnamese citizenship, resides in Canada at the time of making the
+    will, and owns a piece of land in Vietnam?
+  style: legal
+  on_date: *id001
+  group: L1
+  expected:
+  - law: 91/2015/QH13
+    article: '681'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q109
+  query: Công ty ABC sẽ chuyển quyền sử dụng máy móc cho Công ty XYZ để XYZ khai thác
+    và thu lợi nhuận, trong khi XYZ cam kết thanh toán tiền thuê định kỳ.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '483'
+  must_not: []
+  contract_type: thue_tai_san
+  status: reviewed
+  reviewed_by: tuan
+- id: q110
+  query: Công ty XYZ có quyền chuyển nhượng tài sản thuộc sở hữu riêng cho đối tác,
+    miễn không gây ảnh hưởng tới lợi ích công cộng hay quyền lợi hợp pháp của người
+    khác.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '206'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q111
+  query: Công ty ABC cam kết rằng pháp nhân của mình được công nhận là pháp nhân Việt
+    Nam.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '80'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q112
+  query: Công ty ABC cam kết không yêu cầu người dùng cung cấp ảnh hoặc video giấy
+    tờ tùy thân để xác thực tài khoản.
+  style: clause
+  on_date: *id001
+  group: L2
+  expected:
+  - law: 91/2025/QH15
+    article: '29'
+  must_not: []
+  cross_doc: true
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan
+- id: q113
+  query: Công ty ABC đồng ý cung cấp dữ liệu cá nhân của người dùng cho chính người
+    dùng khi người dùng yêu cầu, ngoại trừ khi việc cung cấp gây hại cho an ninh quốc
+    gia hoặc sức khỏe của người khác.
+  style: clause
+  on_date: *id001
+  group: null
+  expected:
+  - law: 91/2025/QH15
+    article: '15'
+  must_not: []
+  cross_doc: true
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan
+- id: q114
+  query: Công ty ABC có phải thực hiện kiểm tra bảo vệ dữ liệu cá nhân dựa trên các
+    quy định pháp luật và chỉ thị của Chính phủ không?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 91/2025/QH15
+    article: '35'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q115
+  query: Công ty ABC có phải áp dụng quy định bảo vệ dữ liệu cá nhân khi thực hiện
+    các hoạt động trên lãnh thổ Việt Nam?
+  style: legal
+  on_date: *id001
+  group: null
+  expected:
+  - law: 91/2025/QH15
+    article: '5'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q116
+  query: Cá nhân có thể nộp đơn tố cáo vi phạm quy hoạch đất đai đối với Công ty ABC
+    không?
+  style: legal
+  on_date: &id002 2026-09-15
+  group: null
+  expected:
+  - law: 31/2024/QH15
+    article: '238'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q117
+  query: Gia đình ông Nguyễn Văn A không phối hợp để cơ quan chức năng đo đạc, thống
+    kê tài sản trên đất dù chính quyền địa phương đã nhiều lần giải thích. Để tiến
+    hành biện pháp cưỡng chế đối với trường hợp của ông A, cơ quan nhà nước phải đảm
+    bảo những điều kiện và thực hiện theo trình tự như thế nào?
+  style: legal
+  on_date: *id002
+  group: L1
+  expected:
+  - law: 31/2024/QH15
+    article: '88'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q118
+  query: Công ty ABC được bàn giao mặt bằng để triển khai dự án sản xuất nhưng trễ
+    tiến độ hơn hai năm so với kế hoạch đầu tư ban đầu. Sau khi đã xin lùi thời hạn
+    thêm 24 tháng nhưng vẫn không đưa công trình vào hoạt động, cơ quan nhà nước có
+    quyền tịch thu diện tích này mà không hoàn trả tiền đầu tư hay không?
+  style: legal
+  on_date: *id002
+  group: L1
+  expected:
+  - law: 31/2024/QH15
+    article: '81'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q119
+  query: Công ty ABC nhận đất không thu tiền sử dụng để xây dựng cơ sở tôn giáo theo
+    quyết định của UBND tỉnh.
+  style: clause
+  on_date: *id002
+  group: L1
+  expected:
+  - law: 31/2024/QH15
+    article: '213'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q120
+  query: Công ty ABC muốn biết khi tham gia các hoạt động giao dịch đất đai qua mạng
+    thì những đơn vị nào sẽ chịu trách nhiệm chỉ dẫn thực hiện, đồng thời kết quả
+    xác nhận quyền lợi của công ty sẽ được lưu trữ dưới định dạng hồ sơ gì?
+  style: legal
+  on_date: *id002
+  group: L1
+  expected:
+  - law: 31/2024/QH15
+    article: '167'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q121
+  query: If the plant variety protected for Công ty ABC no longer meets uniformity
+    and stability, the protection certificate shall be suspended, and Công ty ABC
+    may submit a corrective request within thirty days of notification to restore
+    its effect.
+  style: clause
+  on_date: *id002
+  group: null
+  expected:
+  - law: 50/2005/QH11
+    article: '170'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q122
+  query: Công ty ABC đề nghị cơ quan nhà nước đăng ký bảo hộ cho giống lúa mới do
+    công ty tự chọn và phát triển
+  style: clause
+  on_date: *id002
+  group: L1
+  expected:
+  - law: 50/2005/QH11
+    article: '164'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q123
+  query: Công ty ABC có thể ngăn người khác khai thác chỉ dẫn địa lý mà mình được
+    phép quản lý không?
+  style: legal
+  on_date: *id002
+  group: null
+  expected:
+  - law: 50/2005/QH11
+    article: '123'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q124
+  query: Can Công ty ABC claim trade‑secret protection for a process that is not commonly
+    known, provides a competitive edge, and has been kept confidential with reasonable
+    safeguards?
+  style: legal
+  on_date: *id002
+  group: null
+  expected:
+  - law: 50/2005/QH11
+    article: '84'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q125
+  query: Công ty ABC có phải tuân thủ các quy định chi tiết do Chính phủ ban hành
+    khi bảo vệ quyền tác giả của Ông Nguyễn Văn A đối với tác phẩm khoa học không?
+  style: legal
+  on_date: *id002
+  group: null
+  expected:
+  - law: 50/2005/QH11
+    article: '24'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q126
+  query: Công ty ABC phải bảo hành nhà chung cư trong thời gian 60 tháng tính từ ngày
+    nghiệm thu, bao gồm sửa chữa các hư hỏng cấu kiện và hệ thống thiết bị đi kèm.
+  style: clause
+  on_date: *id002
+  group: L1
+  expected:
+  - law: 27/2023/QH15
+    article: '129'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q127
+  query: Khi dự án cần hủy bỏ công trình chung cư, Công ty ABC sẽ tuân thủ quyết định
+    di dời do UBND tỉnh ban hành, bao gồm việc cung cấp chỗ ở tạm thời, thanh toán
+    chi phí di chuyển và hỗ trợ thuê nhà cho Chủ sở hữu Ông Nguyễn Văn A trong thời
+    hạn quy định.
+  style: clause
+  on_date: *id002
+  group: null
+  expected:
+  - law: 27/2023/QH15
+    article: '73'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q128
+  query: Trong hợp đồng giữa Chủ đầu tư dự án và Ông Nguyễn Văn B, Chủ đầu tư cam
+    kết sẽ chịu trách nhiệm phá dỡ toàn bộ công trình hiện hữu khi việc giải tỏa cần
+    thiết cho việc xây dựng công trình mới, trong khi Ông Nguyễn Văn B có thể tự thực
+    hiện hoặc thuê đơn vị có năng lực để thực hiện việc phá dỡ.
+  style: clause
+  on_date: *id002
+  group: null
+  expected:
+  - law: 27/2023/QH15
+    article: '137'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q129
+  query: Liệu việc yêu cầu trả lời các đề xuất trong quản lý thực hiện hợp đồng xây
+    dựng thuộc dự án đầu tư công, dự án PPP trong vòng 07 ngày làm việc có bắt buộc
+    không?
+  style: legal
+  on_date: *id002
+  group: null
+  expected:
+  - law: 210/2026/NĐ-CP
+    article: '4'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q130
+  query: Công ty XYZ sẽ tạm ứng 25% giá trị hợp đồng xây dựng cho Nhà thầu ABC, kèm
+    bảo lãnh tạm ứng tương đương và thu hồi dần qua các đợt thanh toán.
+  style: clause
+  on_date: *id002
+  group: null
+  expected:
+  - law: 210/2026/NĐ-CP
+    article: '12'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q131
+  query: Liệu bên nhận thầu có thể từ chối thực hiện dự án nếu bên giao thầu chưa
+    đáp ứng các yêu cầu hợp đồng?
+  style: legal
+  on_date: *id002
+  group: L1
+  expected:
+  - law: 210/2026/NĐ-CP
+    article: '16'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q132
+  query: Công ty ABC đề nghị thay đổi khối lượng và đơn giá trong hợp đồng xây dựng;
+    yêu cầu Công ty XYZ trả lời bằng văn bản trong vòng một tuần và hai bên tiến hành
+    thương thảo để ký bản sửa đổi hợp đồng.
+  style: clause
+  on_date: *id002
+  group: null
+  expected:
+  - law: 210/2026/NĐ-CP
+    article: '22'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q133
+  query: Các công việc nào được liệt kê trong phạm vi thực hiện của hợp đồng EPC theo
+    quy định này?
+  style: legal
+  on_date: *id002
+  group: null
+  expected:
+  - law: 210/2026/NĐ-CP
+    article: '8'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q134
+  query: Công ty ABC có nhà máy trong khu công nghiệp nằm trên địa bàn của vùng II
+    và III; mức lương tối thiểu theo giờ mà người lao động phải nhận là bao nhiêu?
+  style: legal
+  on_date: *id002
+  group: L1
+  expected:
+  - law: 293/2025/NĐ-CP
+    article: '3'
+  must_not: []
+  cross_doc: true
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q135
+  query: Liệu mức lương trả cho nhân viên làm việc theo giờ tại Công ty ABC, với thời
+    gian làm việc bình thường, có thể thấp hơn mức lương tối thiểu theo giờ được quy
+    định?
+  style: legal
+  on_date: *id002
+  group: L1
+  expected:
+  - law: 293/2025/NĐ-CP
+    article: '4'
+  must_not: []
+  cross_doc: true
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q136
+  query: What monthly and hourly minimum wages must be applied to workers employed
+    under a labor contract?
+  style: legal
+  on_date: *id002
+  group: L1
+  expected:
+  - law: 293/2025/NĐ-CP
+    article: '3'
+  must_not: []
+  cross_doc: true
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q137
+  query: Công ty ABC có thể bán thông tin cá nhân của khách hàng cho bên thứ ba không?
+  style: legal
+  on_date: *id002
+  group: L1
+  expected:
+  - law: 91/2025/QH15
+    article: '7'
+  must_not: []
+  cross_doc: true
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan
+- id: q138
+  query: Các biện pháp bảo vệ dữ liệu vị trí cá nhân và dữ liệu sinh trắc học được
+    quy định như thế nào?
+  style: legal
+  on_date: *id002
+  group: L1
+  expected:
+  - law: 91/2025/QH15
+    article: '31'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q139
+  query: Công ty ABC có phải xoá toàn bộ hồ sơ cá nhân của ứng viên nếu không tuyển
+    dụng họ không?
+  style: legal
+  on_date: *id002
+  group: null
+  expected:
+  - law: 91/2025/QH15
+    article: '25'
+  must_not: []
+  cross_doc: true
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q140
+  query: Công ty ABC phải chỉ định bộ phận nội bộ có năng lực bảo vệ thông tin cá
+    nhân hay có thể thuê đơn vị bên ngoài để thực hiện?
+  style: legal
+  on_date: *id002
+  group: L1
+  expected:
+  - law: 91/2025/QH15
+    article: '33'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q141
+  query: Thời hạn báo trước khi đơn phương chấm dứt hợp đồng lao động đối với một
+    số ngành, nghề, công việc đặc thù được tính thế nào theo quy định chi tiết của
+    Chính phủ?
+  style: legal
+  on_date: 2027-03-15
+  group: null
+  expected:
+  - law: 145/2020/NĐ-CP
+    article: '7'
+  must_not:
+  - law: 45/2019/QH14
+    article: '28'
+  - law: 45/2019/QH14
+    article: '157'
+  status: reviewed
+  reviewed_by: tuan
+- id: q142
+  query: Người chưa đủ mười lăm tuổi gây thiệt hại thì ai phải bồi thường và trong
+    trường hợp nào người đủ mười tám tuổi sống chung phải cùng bồi thường?
+  style: legal
+  on_date: 2027-03-15
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '586'
+  must_not:
+  - law: 45/2019/QH14
+    article: '28'
+  status: rejected
+  reviewed_by: null
+- id: q143
+  query: Di sản được chia theo pháp luật cho người thừa kế ở hàng nào khi người để
+    lại di sản không lập di chúc?
+  style: legal
+  on_date: 2027-07-15
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '651'
+  must_not:
+  - law: 36/2005/QH11
+    article: '301'
+  - law: 19/2023/QH15
+    article: '4'
+  status: reviewed
+  reviewed_by: tuan
+- id: q144
+  query: Ai vẫn được hưởng phần di sản bằng hai phần ba suất của một người thừa kế
+    theo pháp luật dù di chúc có nội dung khác?
+  style: legal
+  on_date: 2027-07-15
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '644'
+  must_not:
+  - law: 36/2005/QH11
+    article: '314'
+  - law: 19/2023/QH15
+    article: '28'
+  status: reviewed
+  reviewed_by: tuan
+- id: q145
+  query: Hợp đồng xây dựng được phân loại theo tính chất, nội dung công việc và phải
+    lập hồ sơ gồm những nội dung gì?
+  style: legal
+  on_date: 2026-09-15
+  group: null
+  expected:
+  - law: 135/2025/QH15
+    article: '82'
+  must_not: []
+  status: reviewed
+  reviewed_by: tuan
+- id: q146
+  query: Khi một phần nội dung hợp đồng lao động bị tuyên vô hiệu từng phần thì phần
+    còn lại của hợp đồng được xử lý thế nào?
+  style: legal
+  on_date: 2027-07-15
+  group: L5
+  expected:
+  - law: 145/2020/NĐ-CP
+    article: '9'
+  must_not:
+  - law: 36/2005/QH11
+    article: '301'
+  - law: 45/2019/QH14
+    article: '28'
+  status: reviewed
+  reviewed_by: tuan
+- id: q147
+  query: Sau khi Luật Thương mại 2005 hết hiệu lực từ ngày 01/7/2027, việc thỏa thuận
+    phạt vi phạm trong hợp đồng thương mại được quy định thế nào?
+  style: legal
+  on_date: 2027-07-15
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '418'
+  must_not:
+  - law: 36/2005/QH11
+    article: '301'
+  contract_type: thuong_mai
+  status: reviewed
+  reviewed_by: tuan
+- id: q148
+  query: Sau ngày 01/7/2027, thời hiệu khởi kiện về hợp đồng là bao lâu?
+  style: legal
+  on_date: 2027-07-15
+  group: null
+  expected:
+  - law: 91/2015/QH13
+    article: '429'
+  must_not:
+  - law: 36/2005/QH11
+    article: '319'
+  status: reviewed
+  reviewed_by: tuan
+- id: q149
+  query: Thời hạn báo trước khi người sử dụng lao động đơn phương chấm dứt hợp đồng
+    lao động không xác định thời hạn là bao nhiêu ngày?
+  style: legal
+  on_date: 2027-03-15
+  group: null
+  expected: []
+  must_not:
+  - law: 45/2019/QH14
+    article: '36'
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q150
+  query: Người lao động làm việc đủ 12 tháng cho một người sử dụng lao động thì được
+    nghỉ hằng năm bao nhiêu ngày?
+  style: legal
+  on_date: 2027-03-15
+  group: null
+  expected: []
+  must_not:
+  - law: 45/2019/QH14
+    article: '113'
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q151
+  query: Thời gian thử việc tối đa đối với công việc đòi hỏi trình độ cao đẳng trở
+    lên là bao lâu?
+  style: legal
+  on_date: 2027-03-15
+  group: null
+  expected: []
+  must_not:
+  - law: 45/2019/QH14
+    article: '25'
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q152
+  query: Trợ cấp thôi việc được tính theo thời gian làm việc như thế nào khi chấm
+    dứt hợp đồng lao động?
+  style: legal
+  on_date: 2027-03-15
+  group: null
+  expected: []
+  must_not:
+  - law: 45/2019/QH14
+    article: '46'
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan
+- id: q153
+  query: Công ty TNHH Nam Việt tuyển nhân viên thiết kế làm việc 06 tháng nhưng hai
+    bên chỉ thỏa thuận miệng về công việc và tiền lương, không lập thành giấy tờ hay
+    thông điệp dữ liệu.
+  style: clause
+  on_date: 2026-09-15
+  group: L3
+  expected:
+  - law: 45/2019/QH14
+    article: '14'
+  must_not: []
+  cross_doc: false
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q154
+  query: Bà Trần Thị Mai và ông Lê Văn Hùng ký tay giấy bán căn hộ chung cư tại phường
+    Tân Bình, ghi rõ giao dịch có hiệu lực ngay khi hai bên ký tên mà không qua phòng
+    công chứng.
+  style: clause
+  on_date: 2026-09-15
+  group: L3
+  expected:
+  - law: 27/2023/QH15
+    article: '164'
+  must_not: []
+  cross_doc: false
+  contract_type: khac
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q155
+  query: Trong hợp đồng cung ứng vật liệu giữa hai doanh nghiệp, nếu hai bên chỉ bàn
+    miệng việc đưa tranh chấp ra trọng tài mà không ghi nhận bằng văn bản hay email
+    trao đổi thì có đáp ứng điều kiện hình thức không?
+  style: legal
+  on_date: 2026-09-15
+  group: L3
+  expected:
+  - law: 54/2010/QH12
+    article: '16'
+  must_not: []
+  cross_doc: true
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q156
+  query: Hợp đồng cung cấp linh kiện điện tử thời hạn 08 tháng giữa Công ty Minh An
+    và Công ty Hải Đăng không nhắc đến thiên tai hay dịch bệnh; nếu xưởng sản xuất
+    bị ngập lụt kéo dài thì việc gia hạn giao hàng và quyền dừng hợp đồng được xử
+    lý thế nào?
+  style: legal
+  on_date: 2026-09-15
+  group: B2
+  expected:
+  - law: 36/2005/QH11
+    article: '296'
+  must_not: []
+  cross_doc: false
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q157
+  query: Công ty CP An Phát gửi hồ sơ kỹ thuật nội bộ cho đơn vị tư vấn khi đàm phán
+    gói dịch vụ phần mềm nhưng bản dự thảo bỏ sót điều khoản giữ bí mật; phía tư vấn
+    có được phép mang tài liệu đó đi dùng cho dự án khác hay không?
+  style: legal
+  on_date: 2026-09-15
+  group: B2
+  expected:
+  - law: 91/2015/QH13
+    article: '387'
+  must_not: []
+  cross_doc: false
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q158
+  query: Bản hợp đồng bán lẻ theo mẫu của Công ty Gia Phú gửi cho khách hàng cá nhân
+    không ghi cách thức giải quyết tranh chấp và thiếu phần quy định về sự cố ngoài
+    tầm kiểm soát thì có thiếu nội dung bắt buộc không?
+  style: legal
+  on_date: 2026-09-15
+  group: B2
+  expected:
+  - law: 19/2023/QH15
+    article: '23'
+  must_not: []
+  cross_doc: true
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q159
+  query: Bên bán sẽ bố trí bàn giao lô gỗ công nghiệp cho Công ty Nội thất Đông Á
+    trong khoảng thời gian phù hợp sau khi nhận tiền cọc, không ấn định ngày cụ thể
+    hay mốc chót.
+  style: clause
+  on_date: 2026-09-15
+  group: B3
+  expected:
+  - law: 36/2005/QH11
+    article: '37'
+  must_not: []
+  cross_doc: false
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q160
+  query: Hợp đồng cung ứng hóa chất của Công ty Minh Tâm chỉ ghi đơn giá sẽ được chốt
+    sau theo biến động thực tế mà không nêu công thức hay bảng giá tham chiếu nào.
+  style: clause
+  on_date: 2026-09-15
+  group: B3
+  expected:
+  - law: 36/2005/QH11
+    article: '52'
+  must_not: []
+  cross_doc: false
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q161
+  query: Nếu bản điều kiện cung ứng dịch vụ viễn thông của Công ty Sao Việt chứa câu
+    chữ đa nghĩa khiến khách hàng cá nhân hiểu khác với doanh nghiệp, tòa án ưu tiên
+    giải thích theo phía nào?
+  style: legal
+  on_date: 2026-09-15
+  group: B3
+  expected:
+  - law: 19/2023/QH15
+    article: '24'
+  must_not: []
+  cross_doc: true
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q162
+  query: Bản hợp đồng chính giữa Công ty Bảo Long và Công ty Tân Tiến quy định thanh
+    toán trong 30 ngày kể từ ngày xuất hóa đơn, nhưng phụ lục kỹ thuật đính kèm lại
+    ghi bên mua phải trả ngay khi giao hàng mà không nêu rõ việc sửa đổi điều khoản
+    cũ.
+  style: clause
+  on_date: 2026-09-15
+  group: B4
+  expected:
+  - law: 91/2015/QH13
+    article: '403'
+  must_not: []
+  cross_doc: false
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q163
+  query: Khi hai điều khoản thanh toán trong cùng một hợp đồng dịch vụ tư vấn đưa
+    ra con số mâu thuẫn và trái hẳn với biên bản thương lượng ban đầu, nguyên tắc
+    giải thích nào được áp dụng để xử lý?
+  style: legal
+  on_date: 2026-09-15
+  group: B4
+  expected:
+  - law: 91/2015/QH13
+    article: '404'
+  must_not: []
+  cross_doc: false
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q164
+  query: Hợp đồng song ngữ bán thiết bị gia dụng của Công ty Đại Việt ghi thời hạn
+    đổi trả là 15 ngày ở bản tiếng Việt nhưng chỉ 07 ngày ở bản tiếng Anh; khi phát
+    sinh tranh cãi thì áp dụng bản nào?
+  style: legal
+  on_date: 2026-09-15
+  group: B4
+  expected:
+  - law: 19/2023/QH15
+    article: '23'
+  must_not: []
+  cross_doc: true
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q165
+  query: Bên mua chỉ có 24 giờ kể từ lúc xe hàng đến kho để gửi văn bản phản ánh thiếu
+    hụt hoặc lỗi kỹ thuật; quá mốc này Công ty Quang Minh được miễn hoàn toàn trách
+    nhiệm xử lý.
+  style: clause
+  on_date: 2026-09-15
+  group: B5
+  expected:
+  - law: 36/2005/QH11
+    article: '318'
+  must_not: []
+  cross_doc: false
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q166
+  query: Mọi tranh chấp phát sinh từ hợp đồng tư vấn tiếp thị trị giá 150 triệu đồng
+    giữa doanh nghiệp tại Cần Thơ và đối tác ở Hà Nội đều phải đưa ra trung tâm trọng
+    tài đặt tại nước ngoài do phía nhà thầu chỉ định.
+  style: clause
+  on_date: 2026-09-15
+  group: B5
+  expected:
+  - law: 54/2010/QH12
+    article: '11'
+  must_not: []
+  cross_doc: true
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q167
+  query: Công ty cung cấp khóa học trực tuyến có được phép chèn điều khoản buộc học
+    viên cá nhân từ bỏ quyền gửi đơn khiếu nại hoặc khởi kiện ra cơ quan giải quyết
+    tranh chấp hay không?
+  style: legal
+  on_date: 2026-09-15
+  group: L2
+  expected:
+  - law: 19/2023/QH15
+    article: '25'
+  must_not: []
+  cross_doc: true
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q168
+  query: Trong hợp đồng cung ứng dịch vụ thiết kế giữa Công ty Minh Khang và Công ty
+    Phúc An, hai bên ghi nhận mọi chi phí trọng tài phát sinh khi có tranh chấp do
+    bên sử dụng dịch vụ tự chi trả toàn bộ kể cả khi thắng kiện.
+  style: clause
+  on_date: 2026-09-15
+  group: B5
+  expected:
+  - law: 54/2010/QH12
+    article: '34'
+  must_not: []
+  cross_doc: true
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)

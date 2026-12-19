@@ -94,6 +94,208 @@ def test_load_queries_roundtrip(tmp_path: Path) -> None:
     )
     (loaded,) = load_queries(path)
     assert loaded.must_not == [] and loaded.expected[0].article == "1"
+    # Tương thích ngược: YAML cũ không có cross_doc/contract_type dùng mặc định.
+    assert loaded.cross_doc is False
+    assert loaded.contract_type is None
+
+
+def test_eval_query_validates_contract_type_and_cross_doc() -> None:
+    import pytest
+    from pydantic import ValidationError
+
+    ok = EvalQuery(
+        id="q900",
+        query="Kiểm tra mã loại hợp đồng.",
+        style="legal",
+        on_date=date(2026, 9, 15),
+        group="L2",
+        expected=[LawRef(law=LAW, article="1")],
+        cross_doc=True,
+        contract_type="dich_vu",
+    )
+    assert ok.cross_doc is True and ok.contract_type == "dich_vu"
+
+    with pytest.raises(ValidationError):
+        EvalQuery(
+            id="q901",
+            query="Mã sai.",
+            style="legal",
+            on_date=date(2026, 9, 15),
+            contract_type="khong_ton_tai",
+        )
+
+    with pytest.raises(ValidationError):
+        EvalQuery(
+            id="q902",
+            query="Nhóm sai.",
+            style="legal",
+            on_date=date(2026, 9, 15),
+            group="B9",
+        )
+
+
+def test_repo_queries_yaml_valid_and_covered() -> None:
+    from src.retrieval.corpus import load_sources
+
+    qs = load_queries(ROOT / "evals" / "retrieval" / "queries.yaml")
+    rev = scored(qs)
+    laws = [s.law for s in load_sources(ROOT / "laws") if s.gated]
+    assert len(rev) >= 150
+    assert er.coverage_warnings(qs, laws) == []
+    groups = {item.group for item in rev if item.group is not None}
+    assert groups == {f"{p}{i}" for p in "LB" for i in range(1, 6)}
+    assert sum(1 for item in rev if item.cross_doc) >= 10
+
+
+async def test_run_eval_passes_prefer_laws_fn() -> None:
+    repo = await make_repo()
+    seen: list[tuple[str, list[str] | None]] = []
+
+    class RecordingStore(HybridLawStore):
+        async def search(
+            self,
+            query: str,
+            on_date: date,
+            k: int,
+            prefer_laws: list[str] | None = None,
+        ):  # type: ignore[override]
+            seen.append((query, prefer_laws))
+            return await super().search(query, on_date, k, prefer_laws=prefer_laws)
+
+    def make_store(mode: str, tokenizer: str) -> HybridLawStore:
+        return RecordingStore(
+            repo,
+            FakeEmbeddingClient(),
+            MemoryTraceSink(),
+            clock=Clock(),
+            mode=mode,  # type: ignore[arg-type]
+            tokenizer=tokenizer,
+            prefer_bonus=0.5,
+        )
+
+    qs = [
+        EvalQuery(
+            id="1",
+            query="Khoản giả hai",
+            style="clause",
+            on_date=date(2026, 3, 15),
+            expected=[LawRef(law=LAW, article="2")],
+            contract_type="dich_vu",
+            status="reviewed",
+        ),
+        EvalQuery(
+            id="2",
+            query="điều giả số một",
+            style="legal",
+            on_date=date(2026, 3, 15),
+            expected=[LawRef(law=LAW, article="1")],
+            contract_type=None,
+            status="reviewed",
+        ),
+    ]
+
+    def prefer_fn(item: EvalQuery) -> list[str] | None:
+        return [LAW] if item.contract_type == "dich_vu" else None
+
+    await run_eval(
+        qs,
+        make_store,
+        modes=("bm25",),
+        tokenizers=("syllable_bigram",),
+        prefer_laws_fn=prefer_fn,
+    )
+    assert seen == [("Khoản giả hai", [LAW]), ("điều giả số một", None)]
+
+
+async def test_eval_retrieval_use_prefer_laws_flag(tmp_path: Path) -> None:
+    qpath = tmp_path / "queries.yaml"
+    qpath.write_text(
+        yaml.safe_dump(
+            [
+                {
+                    "id": "q001",
+                    "query": "Khoản giả hai",
+                    "style": "clause",
+                    "on_date": date(2026, 3, 15),
+                    "group": "L1",
+                    "contract_type": "mua_ban_hang_hoa",
+                    "cross_doc": False,
+                    "expected": [{"law": LAW, "article": "2"}],
+                    "status": "reviewed",
+                    "reviewed_by": "tuan",
+                }
+            ],
+            allow_unicode=True,
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    repo = await make_repo()
+    seen: list[list[str] | None] = []
+    seen_bonus: list[float | None] = []
+
+    class RecordingStore(HybridLawStore):
+        async def search(
+            self,
+            query: str,
+            on_date: date,
+            k: int,
+            prefer_laws: list[str] | None = None,
+        ):  # type: ignore[override]
+            seen.append(prefer_laws)
+            return await super().search(query, on_date, k, prefer_laws=prefer_laws)
+
+    def make_store(mode: str, tokenizer: str, bonus: float) -> HybridLawStore:
+        return RecordingStore(
+            repo,
+            FakeEmbeddingClient(),
+            MemoryTraceSink(),
+            clock=Clock(),
+            mode=mode,  # type: ignore[arg-type]
+            tokenizer=tokenizer,
+            prefer_bonus=bonus,
+        )
+
+    async def _noop() -> None:
+        return None
+
+    async def build(args) -> er.EvalEnv:  # type: ignore[no-untyped-def]
+        seen_bonus.append(args.prefer_bonus)
+        bonus = 1 / 65 if args.prefer_bonus is None else args.prefer_bonus
+        meta = await repo.meta()
+        assert meta is not None
+        return er.EvalEnv(
+            lambda m, t: make_store(m, t, bonus),
+            meta,
+            [LAW],
+            bonus,
+            _noop,
+        )
+
+    outdir = tmp_path / "results"
+    code = await er.amain(
+        [
+            "--queries",
+            str(qpath),
+            "--out-dir",
+            str(outdir),
+            "--tokenizers",
+            "syllable_bigram",
+            "--use-prefer-laws",
+            "--prefer-bonus",
+            "0.05",
+        ],
+        build=build,
+    )
+    assert code == 0
+    assert seen_bonus == [0.05]
+    # Ba chế độ bm25, dense, hybrid đều nhận prefer_laws của mua_ban_hang_hoa
+    assert len(seen) == 3
+    assert all(p == ["36/2005/QH11", "91/2015/QH13"] for p in seen)
+    (result,) = outdir.glob("retrieval-*.json")
+    data = json.loads(result.read_text(encoding="utf-8"))
+    assert data["prefer_bonus"] == 0.05
+    assert data["use_prefer_laws"] is True
 
 
 async def test_run_eval_modes_and_by_law() -> None:

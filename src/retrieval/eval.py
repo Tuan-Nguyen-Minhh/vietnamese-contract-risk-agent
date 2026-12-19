@@ -9,12 +9,14 @@ import math
 from collections import Counter
 from collections.abc import Callable
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
+from src.domain.codes import load_codes
 from src.guardrails.text import nfc
 from src.retrieval.hybrid import HybridLawStore, SearchMode
 from src.retrieval.store import normalize_article, normalize_law
@@ -29,6 +31,14 @@ class LawRef(BaseModel):
     article: str
 
 
+_VALID_GROUPS: frozenset[str] = frozenset(f"{p}{i}" for p in "LB" for i in range(1, 6))
+
+
+@lru_cache(maxsize=1)
+def _valid_contract_types() -> frozenset[str]:
+    return frozenset(load_codes().contract_types)
+
+
 class EvalQuery(BaseModel):
     id: str
     query: str
@@ -37,8 +47,26 @@ class EvalQuery(BaseModel):
     group: str | None = None
     expected: list[LawRef] = []
     must_not: list[LawRef] = []
+    cross_doc: bool = False
+    contract_type: str | None = None
     status: Literal["draft", "reviewed", "rejected"] = "draft"
     reviewed_by: str | None = None
+
+    @field_validator("group")
+    @classmethod
+    def _validate_group(cls, value: str | None) -> str | None:
+        if value is not None and value not in _VALID_GROUPS:
+            valid = ", ".join(sorted(_VALID_GROUPS))
+            raise ValueError(f"group {value!r} không hợp lệ ({valid})")
+        return value
+
+    @field_validator("contract_type")
+    @classmethod
+    def _validate_contract_type(cls, value: str | None) -> str | None:
+        if value is not None and value not in _valid_contract_types():
+            valid = ", ".join(sorted(_valid_contract_types()))
+            raise ValueError(f"contract_type {value!r} không có trong rules/codes.yaml ({valid})")
+        return value
 
 
 def load_queries(path: Path) -> list[EvalQuery]:
@@ -137,14 +165,21 @@ def _degraded(records: list[dict[str, Any]], mode: SearchMode) -> int:
 
 
 async def _run_combo(
-    store: HybridLawStore, queries: list[EvalQuery], mode: SearchMode
+    store: HybridLawStore,
+    queries: list[EvalQuery],
+    mode: SearchMode,
+    prefer_laws_fn: Callable[[EvalQuery], list[str] | None] | None = None,
 ) -> dict[str, Any] | str:
     records: list[dict[str, Any]] = getattr(store.trace, "records", [])
     start = len(records)
     rows: list[tuple[str, float | None, float | None, float | None]] = []
     violations = 0
     for q in queries:
-        found = await store.search(q.query, q.on_date, TOP_K)
+        if prefer_laws_fn is None:
+            found = await store.search(q.query, q.on_date, TOP_K)
+        else:
+            prefer = prefer_laws_fn(q)
+            found = await store.search(q.query, q.on_date, TOP_K, prefer_laws=prefer or None)
         hits = [LawRef(law=h.law, article=h.article) for h in found]
         rows.append(
             (
@@ -182,6 +217,7 @@ async def run_eval(
     make_store: Callable[[SearchMode, str], HybridLawStore],
     modes: tuple[SearchMode, ...] = VALID_MODES,
     tokenizers: tuple[str, ...] = ("syllable_bigram", "pyvi", "underthesea"),
+    prefer_laws_fn: Callable[[EvalQuery], list[str] | None] | None = None,
 ) -> dict[str, Any]:
     """Khóa `"<mode>|<tokenizer>"`. Chế độ `dense` không dùng bộ tách từ nên chạy một lần
     (bộ đầu tiên) rồi dùng lại cho các bộ còn lại; bộ tách từ thiếu gói thì ghi `"unavailable"`;
@@ -202,7 +238,7 @@ async def run_eval(
             if mode != "dense" and not store.bm25_available:
                 results[f"{mode}|{tok}"] = UNAVAILABLE
                 continue
-            res = await _run_combo(store, qs, mode)
+            res = await _run_combo(store, qs, mode, prefer_laws_fn=prefer_laws_fn)
             results[f"{mode}|{tok}"] = res
             if mode == "dense":
                 dense_result = res

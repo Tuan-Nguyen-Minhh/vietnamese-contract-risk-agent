@@ -76,6 +76,16 @@ def _valid_on(on_date: date) -> sa.ColumnElement[bool]:
     )
 
 
+# GUC phiên cho index HNSW (pgvector ≥ 0.8, spec kho luật §8.2). `strict_order` giữ đúng thứ
+# tự khoảng cách sau khi iterative scan bỏ các dòng bị lọc ngày/model; `ef_search` cao hơn
+# mặc định 40 để recall@k gần với quét tuần tự.
+HNSW_EF_SEARCH = 100
+HNSW_SESSION_SETTINGS: tuple[str, ...] = (
+    "SET LOCAL hnsw.iterative_scan = 'strict_order'",
+    f"SET LOCAL hnsw.ef_search = {HNSW_EF_SEARCH}",
+)
+
+
 def dense_search_stmt(
     q: list[float], on_date: date, limit: int
 ) -> sa.Select[tuple[str, str, str, str]]:
@@ -154,6 +164,8 @@ class PgLawRepo:
 
     async def dense_search(self, q: list[float], on_date: date, limit: int) -> list[DenseHit]:
         async with self._engine.connect() as conn:
+            for setting in HNSW_SESSION_SETTINGS:
+                await conn.execute(sa.text(setting))
             rows = (await conn.execute(dense_search_stmt(q, on_date, limit))).all()
         return [
             DenseHit(chunk_id=r.id, version_id=r.version_id, law=r.law, article=r.article)

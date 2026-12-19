@@ -19,6 +19,7 @@ Mỗi vấn đề đều chỉ rõ vị trí trong hợp đồng, trích nguyên
 6. [Lộ trình](#6-lộ-trình)
 7. [Nguồn văn bản pháp luật](#7-nguồn-văn-bản-pháp-luật)
 8. [Đóng góp](#8-đóng-góp)
+- [Phụ lục A. Kết quả đo retrieval kho luật](#phụ-lục-a-kết-quả-đo-retrieval-kho-luật)
 
 ---
 
@@ -58,7 +59,7 @@ Agent chỉ kết luận "sai luật" khi tìm được điều luật cụ th�
 
 | Nhóm | Ví dụ |
 |---|---|
-| **L1. Vượt ngưỡng luật định** | Phạt vi phạm hợp đồng thương mại vượt 8% (Đ.301 Luật Thương mại, áp dụng đến 31/12/2027); lãi suất vay vượt 20%/năm (Đ.468 BLDS); thử việc quá thời hạn hoặc lương thử việc dưới 85% (Đ.25–26 BLLĐ); lương thấp hơn lương tối thiểu vùng; cọc nhà hình thành trong tương lai vượt 5% giá bán (Đ.23 Luật KDBĐS) |
+| **L1. Vượt ngưỡng luật định** | Phạt vi phạm hợp đồng thương mại vượt 8% (Đ.301 Luật Thương mại thuộc Chương VII bị bãi bỏ từ 01/01/2028; kho luật cắt hiệu lực đến 30/6/2027 — xem mục dưới); lãi suất vay vượt 20%/năm (Đ.468 BLDS); thử việc quá thời hạn hoặc lương thử việc dưới 85% (Đ.25–26 BLLĐ); lương thấp hơn lương tối thiểu vùng; cọc nhà hình thành trong tương lai vượt 5% giá bán (Đ.23 Luật KDBĐS) |
 | **L2. Điều khoản bị luật cấm** | Người sử dụng lao động giữ giấy tờ gốc hoặc buộc người lao động đặt cọc (Đ.17 BLLĐ); điều khoản không có hiệu lực trong hợp đồng theo mẫu với người tiêu dùng (Luật BVQLNTD 2023); xử lý dữ liệu cá nhân không có sự đồng ý (Luật BVDLCN 2025) |
 | **L3. Sai hình thức** | Thiếu công chứng/chứng thực khi luật bắt buộc, ví dụ mua bán nhà ở; sai loại hợp đồng lao động (Đ.20 BLLĐ) |
 | **L4. Sai chủ thể / thẩm quyền** | Người ký không phải người đại diện theo pháp luật và không có giấy ủy quyền; chủ thể không đủ điều kiện kinh doanh BĐS |
@@ -217,7 +218,7 @@ Vì vậy, mỗi văn bản luật và mỗi quy tắc đều phải có **kho�
 | Văn bản | Số hiệu | Tình trạng | Nội dung trọng tâm |
 |---|---|---|---|
 | Bộ luật Dân sự 2015 | 91/2015/QH13 | Còn hiệu lực, chưa thấy sửa đổi | Giao dịch vô hiệu (Đ.117–133), bất khả kháng (Đ.156), đặt cọc (Đ.328), lãi chậm trả (Đ.357), hợp đồng theo mẫu (Đ.405), phạt vi phạm (Đ.418), thời hiệu khởi kiện (Đ.429), lãi suất vay tối đa 20%/năm (Đ.468) |
-| Luật Thương mại 2005 | 36/2005/QH11 | Còn hiệu lực. Chương VII bị bãi bỏ từ 01/01/2028 | Phạt vi phạm tối đa 8% (Đ.301), bồi thường thiệt hại (Đ.302–303), miễn trách nhiệm (Đ.294), thời hiệu 2 năm (Đ.319). Các điều này **chỉ áp dụng đến hết 31/12/2027** |
+| Luật Thương mại 2005 | 36/2005/QH11 | Còn hiệu lực. Chương VII bị bãi bỏ từ 01/01/2028 | Phạt vi phạm tối đa 8% (Đ.301), bồi thường thiệt hại (Đ.302–303), miễn trách nhiệm (Đ.294), thời hiệu 2 năm (Đ.319). Các điều này bị bãi bỏ cùng Chương VII từ 01/01/2028; **kho luật cắt hiệu lực toàn văn bản đến 30/6/2027** do luật sửa đổi chưa xác nhận số hiệu và chưa nạp |
 | Luật Trọng tài thương mại 2010 | 54/2010/QH12 | Còn hiệu lực. Luật 81/2025/QH15 sửa đổi một phần; dùng văn bản hợp nhất 60/VBHN-VPQH (2025) | Hiệu lực thỏa thuận trọng tài, điều khoản giải quyết tranh chấp |
 | Luật Giao dịch điện tử 2023 | 20/2023/QH15 | Còn hiệu lực. Luật Dữ liệu 60/2024/QH15 sửa một phần | Hợp đồng điện tử, chữ ký điện tử |
 
@@ -320,7 +321,7 @@ topics: [phat_vi_pham]
 legal_basis:
   - {law: "36/2005/QH11", article: "301"}
 effective_from: 2006-01-01
-effective_to: 2027-12-31   # Chương VII bị bãi bỏ từ 01/01/2028
+effective_to: 2027-06-30   # Theo mốc cắt cả văn bản trong kho (luật sửa đổi chưa xác nhận số hiệu); Chương VII bị bãi bỏ từ 01/01/2028
 params: {cap: 8}
 facts:
   penalty_rate: {kind: percent, near: ["phạt"], llm_fallback: true}
@@ -388,3 +389,44 @@ Chào đón đóng góp, đặc biệt từ người có chuyên môn pháp lý:
 
 - Quy tắc **Sai luật** bắt buộc ghi rõ căn cứ pháp lý và khoảng hiệu lực của văn bản.
 - Quy tắc **Bất lợi** cần ghi rõ bất lợi cho bên nào và lý do.
+
+---
+
+## Phụ lục A. Kết quả đo retrieval kho luật
+
+Nguồn: `evals/results/retrieval-2026-12-17.json` (149 câu `reviewed` tại thời điểm đo 2026-12-17; ngày 2026-12-19 bộ câu trong `evals/retrieval/queries.yaml` mở rộng lên 165 câu `reviewed` để phủ đủ L3, B2–B5 và 23 câu cross-doc; 18/18 văn bản, `@cf/baai/bge-m3`, `syllable_bigram@1`, sau migration HNSW `0003_law_hnsw`). `must_not` vi phạm = 0 ở mọi tổ hợp.
+
+### Theo chế độ (tokenizer `syllable_bigram`)
+
+| Chế độ | recall@5 | recall@10 | MRR | must_not | dense ms (mean/p95) |
+|---|---|---|---|---|---|
+| bm25 | 0.752 | 0.786 | 0.671 | 0 | — |
+| dense | 0.897 | 0.959 | 0.816 | 0 | 2428 / 2805 |
+| hybrid | 0.903 | 0.945 | 0.814 | 0 | 2384 / 2538 |
+
+Baseline trước HNSW (`evals/results/retrieval-2026-12-16.json`) có recall giống hệt (bm25 0.752/0.786/0.671; dense 0.897/0.959/0.816; hybrid 0.903/0.945/0.814) và dense mean/p95 1822/1802 ms (hybrid 1763/1799 ms). HNSW `ef_search=100` giữ nguyên recall@10; độ trễ đo qua SQLAlchemy/Neon dao động (probe raw asyncpg lúc ấm ~240 ms/câu, `ef=60/100` cho recall@10 bằng quét exact).
+
+So sánh bộ tách từ (hybrid recall@10): `syllable_bigram` 0.9448, `underthesea` 0.9448, `pyvi` 0.9379; bm25 lần lượt 0.7862 / 0.7655 / 0.7724 → giữ `syllable_bigram@1`.
+
+### recall@10 theo văn bản (hybrid, `syllable_bigram`)
+
+| Văn bản | Số câu | recall@10 |
+|---|---|---|
+| 135/2025/QH15 | 7 | 1.000 |
+| 143/2025/QH15 | 6 | 0.667 |
+| 145/2020/NĐ-CP | 8 | 1.000 |
+| 19/2023/QH15 | 5 | 1.000 |
+| 20/2023/QH15 | 5 | 1.000 |
+| 210/2026/NĐ-CP | 9 | 0.889 |
+| 27/2023/QH15 | 6 | 1.000 |
+| 29/2023/QH15 | 5 | 1.000 |
+| 293/2025/NĐ-CP | 6 | 1.000 |
+| 31/2024/QH15 | 6 | 1.000 |
+| 356/2025/NĐ-CP | 5 | 1.000 |
+| 36/2005/QH11 | 17 | 1.000 |
+| 45/2019/QH14 | 20 | 1.000 |
+| 50/2005/QH11 | 8 | 1.000 |
+| 54/2010/QH12 | 5 | 1.000 |
+| 59/2020/QH14 | 5 | 1.000 |
+| 91/2015/QH13 | 18 | 0.778 |
+| 91/2025/QH15 | 8 | 0.875 |

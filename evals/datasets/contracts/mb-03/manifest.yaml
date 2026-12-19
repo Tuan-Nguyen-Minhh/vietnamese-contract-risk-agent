@@ -1,0 +1,102 @@
+id: mb-03
+split: holdout
+kind: seeded
+contract_type: mua_ban_hang_hoa
+run_role: ben_ban
+signed_date: '2026-07-20'
+upload_date: '2026-12-09'
+frame:
+  kind: llm_frame
+  ref: llm_frame mua_ban_hang_hoa.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: ben_ban
+  name: Công ty TNHH Thử Nghiệm An Bình
+- key: B
+  role_code: ben_mua
+  name: Công ty TNHH Thử Nghiệm Bình Minh
+expected_assumptions: []
+labels:
+- id: mb-03-b4
+  category: unfavorable
+  group: B4
+  also_accept_groups: []
+  anchor: một trăm triệu đồng
+  checklist_topic: null
+  legal_basis: []
+  rule_id: GEN-AMOUNT-WORDS-MISMATCH
+  disadvantaged: []
+  severity: medium
+  rationale: Tổng giá trị hợp đồng ghi bằng số là 200.000.000 đồng nhưng bằng chữ là
+    một trăm triệu đồng, hai số không khớp nhau.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: mb-03-l5
+  category: illegal
+  group: L5
+  also_accept_groups: []
+  anchor: Việc mua bán hàng hóa quy định tại hợp đồng này là giao dịch giả tạo nhằm
+    che giấu giao dịch cho Bên B thuê lại chính hàng hóa đó
+  checklist_topic: null
+  legal_basis:
+  - law: 91/2015/QH13
+    article: '124'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Khoản 1 Điều 124 Bộ luật Dân sự 91/2015/QH13 quy định giao dịch dân sự
+    xác lập một cách giả tạo nhằm che giấu giao dịch khác thì giao dịch giả tạo vô
+    hiệu; hợp đồng tự ghi việc mua bán là giao dịch giả tạo nhằm che giấu giao dịch
+    thuê lại hàng hóa.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: mb-03-b5
+  category: unfavorable
+  group: B5
+  also_accept_groups: []
+  anchor: Thời hạn khiếu nại về số lượng và chất lượng hàng hóa là 5 ngày kể từ ngày
+    giao hàng;
+  checklist_topic: null
+  legal_basis:
+  - law: 36/2005/QH11
+    article: '318'
+  rule_id: null
+  disadvantaged:
+  - B
+  severity: medium
+  rationale: Thời hạn khiếu nại chỉ 5 ngày, trong khi Điều 318 Luật Thương mại
+    36/2005/QH11 quy định thời gian khiếu nại mặc định là 3 tháng cho số lượng và 6
+    tháng cho chất lượng hàng hóa.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: mb-03-b1
+  category: unfavorable
+  group: B1
+  also_accept_groups: []
+  anchor: Bên B có quyền đơn phương chấm dứt hợp đồng nếu Bên A không giao hàng đúng
+    hạn
+  checklist_topic: null
+  legal_basis: []
+  rule_id: null
+  disadvantaged:
+  - A
+  severity: medium
+  rationale: Chỉ Bên B được đơn phương chấm dứt khi Bên A giao hàng không đúng hạn,
+    Bên A không có quyền chấm dứt tương ứng khi Bên B chậm thanh toán; bất lợi một
+    chiều cho Bên A.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+acceptable: []
+negatives:
+- anchor: Phí bảo hành là 10.000.000 đồng (mười triệu đồng)
+  rule_id: GEN-AMOUNT-WORDS-MISMATCH
+expect_basis_out_of_window: false

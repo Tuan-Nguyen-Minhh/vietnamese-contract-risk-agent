@@ -1,0 +1,114 @@
+id: ld-03
+split: holdout
+kind: seeded
+contract_type: lao_dong
+run_role: nguoi_su_dung_lao_dong
+signed_date: '2026-10-26'
+upload_date: '2026-12-09'
+frame:
+  kind: llm_frame
+  ref: llm_frame lao_dong.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: nguoi_su_dung_lao_dong
+  name: Công ty TNHH Thử Nghiệm Đông Dương
+- key: B
+  role_code: nguoi_lao_dong
+  name: Lê Văn Thử
+expected_assumptions: []
+labels:
+- id: ld-03-l1a
+  category: illegal
+  group: L1
+  also_accept_groups: []
+  anchor: 50% mức lương của công việc đó
+  checklist_topic: null
+  legal_basis:
+  - law: 45/2019/QH14
+    article: '26'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Tiền lương thử việc phải ít nhất bằng 85% mức lương của công việc đó
+    theo Điều 26 Bộ luật Lao động 45/2019/QH14.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: ld-03-l1b
+  category: illegal
+  group: L1
+  also_accept_groups: []
+  anchor: 180 ngày
+  checklist_topic: null
+  legal_basis:
+  - law: 45/2019/QH14
+    article: '25'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Khoản 3 Điều 25 Bộ luật Lao động 45/2019/QH14 quy định thời gian thử
+    việc không quá 30 ngày đối với công việc cần trình độ trung cấp, công nhân kỹ
+    thuật, nhân viên nghiệp vụ. Hợp đồng đặt thời gian thử việc 180 ngày cho công
+    việc nhân viên nghiệp vụ, vượt trần này.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: ld-03-b2
+  category: unfavorable
+  group: B2
+  also_accept_groups: []
+  anchor: null
+  checklist_topic: bao_mat
+  legal_basis: []
+  rule_id: null
+  disadvantaged: []
+  severity: low
+  rationale: Hợp đồng không có điều khoản bảo mật thông tin của người lao động tiếp
+    cận được trong quá trình làm việc.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: ld-03-b4
+  category: unfavorable
+  group: B4
+  also_accept_groups: []
+  anchor: năm triệu đồng
+  checklist_topic: null
+  legal_basis: []
+  rule_id: GEN-AMOUNT-WORDS-MISMATCH
+  disadvantaged: []
+  severity: medium
+  rationale: Tiền lương ghi bằng số là 4.000.000đ nhưng bằng chữ là năm triệu đồng,
+    hai số không khớp nhau.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+- id: ld-03-l1c
+  category: illegal
+  group: L1
+  also_accept_groups: []
+  anchor: thấp hơn mức lương tối thiểu vùng I
+  checklist_topic: null
+  legal_basis:
+  - law: 45/2019/QH14
+    article: '91'
+  - law: 293/2025/NĐ-CP
+    article: '3'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Điều 3 Nghị định 293/2025/NĐ-CP quy định mức lương tối thiểu tháng vùng
+    I là 5.310.000đ; hợp đồng đặt tiền lương tháng 4.000.000đ thấp hơn mức tối thiểu
+    này.
+  origin: seeded
+  status: draft
+  reviewed_by: null
+  reviewed_on: null
+acceptable: []
+negatives: []
+expect_basis_out_of_window: false

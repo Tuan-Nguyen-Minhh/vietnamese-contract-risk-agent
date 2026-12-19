@@ -21,15 +21,15 @@ Cập nhật mục này mỗi khi trạng thái thay đổi.
 |---|---|---|
 | Sản phẩm, phạm vi kiểm tra, luật nền | Đã viết | [`README.md`](README.md) |
 | Frontend | **Xong**: Task 1–11 của plan, đã merge vào `main` (PR #1, #2 ngày 2026-12-05); chạy trên mock MSW, chưa nối backend thật | [spec](docs/superpowers/specs/2026-12-03-frontend-chat-design.md), [plan](docs/superpowers/plans/2026-12-03-frontend-chat.md), [mockup](docs/design/mockup.html) |
-| Agent (harness: H1–H4, H7, H10, H12) | **Xong**: Task 1–19 của plan, đã merge vào `main` (PR #3 ngày 2026-12-05), 420 test; luật, quy tắc, checklist còn bản giả; chưa chạy với provider thật | [spec](docs/superpowers/specs/2026-12-03-agent-design.md), [plan](docs/superpowers/plans/2026-12-03-agent.md) |
+| Agent (harness: H1–H4, H7, H10, H12) | **Xong**: Task 1–19 của plan, đã merge vào `main` (PR #3 ngày 2026-12-05), 420 test lúc merge. Đã chạy thử provider thật 2026-12-16 (`--law-store postgres --rules rules`, exit 0 qua B1–B5). Quy tắc mới có đợt 1, `checklists/` còn trống | [spec](docs/superpowers/specs/2026-12-03-agent-design.md), [plan](docs/superpowers/plans/2026-12-03-agent.md) |
 | Backend (H8, H9, H13, H7 vận hành) | **Đã có code (chưa triển khai)**: Task 1–9 của plan xong (API, SSE, Postgres/InMemoryStore, quota, jobs, Dockerfile, test đầu-cuối và rò rỉ). Backend chọn engine như CLI: `RULES_PATH`/`CHECKLISTS_PATH` là **thư mục** thì nạp `YamlRulesEngine`/`YamlChecklists`, là **file** thì dùng bản giả; mặc định vẫn trỏ fixture giả, luật thật vẫn là bản giả nên chưa chạy được ca thật; chưa triển khai lên nền tảng thật | [spec](docs/superpowers/specs/2026-12-04-backend-design.md), [plan](docs/superpowers/plans/2026-12-04-backend.md) |
-| Kho luật `laws/`, retrieval (H5) | Spec **đã duyệt** (2026-12-04, bản sửa: nạp đủ 18 văn bản README §4, không chia đợt). **Đã nạp đủ 18/18 văn bản** trên `feat/law-retrieval`: Task 1–11 (pipeline nạp, kiểm tra, phiếu đối chiếu, chia đoạn/BM25/RRF, `EmbeddingClient`, bảng `law_*` + `LawRepo`, `sync_db`, `HybridLawStore` và bản sửa nạp lại khi snapshot cũ rỗng, nối backend/CLI/Dockerfile ở Task 10, bộ đo recall ở Task 11) + Task 12 Step 2–4 a–d (sources từ vbpl đã duyệt, parsed + effective + phiếu đối chiếu từng văn bản, `scripts.laws.validate` 0 lỗi); Step 1 (kiểm Cloudflare/Neon), Step 4e đồng bộ Postgres (xong 2026-12-09: 9.398 đoạn, `law_*` 73 MB) và Step 5 đo kho (BM25 dựng 0,72 giây, working set 228 MB) đã làm; Step 6 (duyệt câu recall) và Step 7 đo recall/tokenizer chưa làm | [spec](docs/superpowers/specs/2026-12-04-law-retrieval-design.md), [plan](docs/superpowers/plans/2026-12-04-law-retrieval.md) |
-| Quy tắc `rules/`, `checklists/` (H6) | Spec **đã duyệt** (2026-12-04). **Đã có code**: engine, checklist, validator, nối `b3.extract` vào agent (Task 1–9 của plan) và 3 quy tắc đợt 1; đợt 2 và checklist chờ phiếu duyệt pháp lý (Task 10–11) | [spec](docs/superpowers/specs/2026-12-04-rules-design.md), [plan](docs/superpowers/plans/2026-12-04-rules.md) |
-| Eval (H11, exporter Langfuse của H12, mẫu demo của H13) | Spec **đã duyệt** (2026-12-04), plan đã viết, chưa có code | [spec](docs/superpowers/specs/2026-12-04-eval-design.md), [plan](docs/superpowers/plans/2026-12-04-eval.md) |
-| Harness của agent (tổng) | Bản đồ đã có, phần lớn chưa chốt | Mục 5 của file này |
+| Kho luật `laws/`, retrieval (H5) | Spec **đã duyệt** (2026-12-04, bản sửa: nạp đủ 18 văn bản README §4, không chia đợt). **Xong, đã merge vào `main` (2026-12-19)**: Task 1–11 + Task 12 Step 1–9 hoàn tất (18/18 văn bản, 9.398 đoạn đồng bộ Neon 73 MB, BM25 0,72s / 228 MB, HNSW migration 0003 + `ef_search=100`, đo recall 3 tokenizer giữ `syllable_bigram@1`, bảng Phụ lục A trong README; `evals/retrieval/queries.yaml` có **165 câu `reviewed`**, 10 `must_not`, phủ đủ L1–L5 & B1–B5, 23 câu `cross_doc: true`, 59 câu có `contract_type`, `scripts/eval_retrieval.py` hỗ trợ `--use-prefer-laws` / `--prefer-bonus`); còn mục tối ưu độ trễ Neon/UsageStore (xem `docs/handoff.md`) | [spec](docs/superpowers/specs/2026-12-04-law-retrieval-design.md), [plan](docs/superpowers/plans/2026-12-04-law-retrieval.md) |
+| Quy tắc `rules/`, `checklists/` (H6) | Spec **đã duyệt** (2026-12-04). **Đã có code**: engine, checklist, validator, nối `b3.extract` vào agent (Task 1–9 của plan) và 3 quy tắc đợt 1; `rules/illegal/` mới có 1 quy tắc, `checklists/` còn trống; phiếu duyệt pháp lý (Task 10) và quy tắc đợt 2 + checklist (Task 11) chưa làm | [spec](docs/superpowers/specs/2026-12-04-rules-design.md), [plan](docs/superpowers/plans/2026-12-04-rules.md) |
+| Eval (H11, exporter Langfuse của H12, mẫu demo của H13) | **Đã có code, chưa có baseline**: Task 1–11 của plan (schema + `validate`, khớp finding–nhãn, chỉ số, trace nội dung, `LangfuseTraceSink`, bộ chạy, giám khảo LLM, báo cáo/triage, script soạn dataset); `validate` chạy được, chỉ còn `warning`. Task 12–15 chưa xong: 12 hợp đồng đã soạn (mb/ld/dv + clean) nhưng cả 41 nhãn còn `draft`; thiếu `tm-`/`tt-`/`vay-` và `rb-01..03`; `evals/judge/calibration.yaml` trống; chưa chạy `run`, chưa triage, chưa có baseline; `samples/` chưa promote | [spec](docs/superpowers/specs/2026-12-04-eval-design.md), [plan](docs/superpowers/plans/2026-12-04-eval.md) |
+| Harness của agent (tổng) | Đã chốt H1–H13; các mục còn mở ghi ở mục 5.3 | Mục 5 của file này |
 | Kiến trúc tổng thể, công nghệ | Tổng hợp từ spec, bản nháp chờ duyệt | [`docs/architecture.md`](docs/architecture.md), [`docs/tech-stack.md`](docs/tech-stack.md) |
 
-Repo có code frontend (`frontend/`), agent và backend (`src/`, kho luật/quy tắc/checklist bản giả). Toàn bộ cây thư mục ở mục 4 đã dựng sẵn (`.gitkeep`). Các lệnh và thư mục còn lại là dự kiến theo spec; chỗ nào chưa chốt thì ghi rõ "chưa chốt".
+Repo có code frontend (`frontend/`), agent, backend và eval (`src/`). Kho luật thật đã nạp và đồng bộ Postgres; quy tắc mới có đợt 1, `checklists/` còn trống, dataset eval còn nháp. Toàn bộ cây thư mục ở mục 4 đã dựng sẵn (`.gitkeep`). Các lệnh và thư mục còn lại là dự kiến theo spec; chỗ nào chưa chốt thì ghi rõ "chưa chốt".
 
 Đã chốt (2026-12-03): demo công khai chạy **agent thật**, dùng LLM API có gói miễn phí. Spec kiến trúc tách làm hai: **Agent** (làm trước) và **Backend**.
 
@@ -46,6 +46,7 @@ Repo có code frontend (`frontend/`), agent và backend (`src/`, kho luật/quy 
 - **Làm logic kiểm tra, quy tắc, luật** → README §2 (nhóm L1–L5, B1–B5), §4 (văn bản luật và hiệu lực), §5.3 (guardrails); quy tắc và checklist → spec quy tắc + plan quy tắc.
 - **Làm báo cáo** → README §3 (báo cáo mẫu và schema JSON `findings`).
 - **Làm eval, dataset, Langfuse, hợp đồng mẫu `samples/`** → spec eval.
+- **Tiếp tục công việc đang dở / cần biết trạng thái hiện tại và thứ tự việc tiếp theo** → [`docs/handoff.md`](docs/handoff.md) (cập nhật 2026-12-17).
 
 Nguồn sự thật cho từng thứ nằm ở **một** chỗ. Khi sửa hành vi, sửa ở nguồn đó, rồi chỉ trỏ tới nó từ chỗ khác.
 
@@ -164,8 +165,8 @@ mọi lời gọi LLM/tool ─► tracing, chi phí (H12)          eval (H11) ch
 
 **H5. Kho luật và retrieval** (`laws/`, `src/retrieval/`, `scripts/`)
 - Đã chốt: luật tách theo **điều**, mỗi điều có số hiệu văn bản, số điều, nguyên văn, `effective_from`, `effective_to`. `search_law` và `get_article` chỉ trả bản có hiệu lực tại `signed_date`. Tìm kiếm kết hợp embedding và từ khóa. Nguồn chính thức: vbpl.vn, chinhphu.vn, congbao.chinhphu.vn. Nạp ngay đủ 18 luật và nghị định trong README §4, không chia đợt (2026-12-04); BLDS, Luật Thương mại, BLLĐ nạp trước trong thứ tự làm.
-- Đã chốt ([spec kho luật](docs/superpowers/specs/2026-12-04-law-retrieval-design.md)): YAML trong `laws/` là nguồn sự thật (`raw/`, `parsed/`, `effective/` sửa tay và người dùng duyệt); pipeline `scripts/laws/` fetch → parse → validate → review → `sync_db`; mỗi văn bản một bản hiện hành, ngày ngoài phạm vi thì `get` trả `None`; hiệu lực mặc định theo cả văn bản, ngoại lệ sinh nháp từ chú thích văn bản hợp nhất, người dùng chỉ duyệt ngoại lệ; luật sửa đổi chưa xác nhận số hiệu thì cắt hiệu lực cả văn bản bị sửa (BLLĐ đến 28/02/2027, Luật Thương mại và BVQLNTD đến 30/6/2027); chỉ văn bản đã xác nhận số hiệu và đã duyệt mới vào Postgres; embedding Cloudflare Workers AI `bge-m3`; pgvector trên Neon, quét tuần tự chính xác (thêm HNSW khi kho lớn); BM25 tự viết trong Python, chỉ mục gọn trong RAM (Neon không có `pg_search`); gộp RRF; lỗi embedding thì chỉ BM25; đồng bộ chỉ embed đoạn đổi; recall@k trên 120–150 câu người dùng duyệt, có chỉ số theo từng văn bản.
-- Chưa chốt: bộ tách từ cho BM25 (chọn bằng recall@k); reranker (chỉ thêm khi đo thấy cần); các mục cần kiểm ở mục 16 của spec.
+- Đã chốt ([spec kho luật](docs/superpowers/specs/2026-12-04-law-retrieval-design.md)): YAML trong `laws/` là nguồn sự thật (`raw/`, `parsed/`, `effective/` sửa tay và người dùng duyệt); pipeline `scripts/laws/` fetch → parse → validate → review → `sync_db`; mỗi văn bản một bản hiện hành, ngày ngoài phạm vi thì `get` trả `None`; hiệu lực mặc định theo cả văn bản, ngoại lệ sinh nháp từ chú thích văn bản hợp nhất, người dùng chỉ duyệt ngoại lệ; luật sửa đổi chưa xác nhận số hiệu thì cắt hiệu lực cả văn bản bị sửa (BLLĐ đến 28/02/2027, Luật Thương mại và BVQLNTD đến 30/6/2027); chỉ văn bản đã xác nhận số hiệu và đã duyệt mới vào Postgres; embedding Cloudflare Workers AI `bge-m3`; pgvector trên Neon, HNSW (migration 0003, `hnsw.iterative_scan='strict_order'`, `hnsw.ef_search=100`); BM25 tự viết trong Python, chỉ mục gọn trong RAM (Neon không có `pg_search`); gộp RRF; lỗi embedding thì chỉ BM25; đồng bộ chỉ embed đoạn đổi; recall@k trên 120–150 câu người dùng duyệt, có chỉ số theo từng văn bản.
+- Đã chốt (2026-12-17): bộ tách từ BM25 `syllable_bigram@1` (đo 3 bộ, chênh hybrid recall@10 dưới 0,02). Chưa chốt: reranker (chỉ thêm khi đo thấy cần); các mục cần kiểm ở mục 16 của spec.
 
 **H6. Quy tắc cứng và checklist** (`rules/`, `checklists/`, `src/rules_engine/`)
 - Đã chốt: với vi phạm định lượng, kết quả của engine quyết định; LLM chỉ giải thích.
@@ -302,7 +303,13 @@ npm run dev -- --mode mock               # dev server trên mock API (đọc .en
 
 Không có `.env.mock` thì đặt biến tay: PowerShell `$env:VITE_USE_MOCK = "1"; npm run dev`, Git Bash `VITE_USE_MOCK=1 npm run dev`.
 
-Eval (theo spec eval mục 6.4, chạy được khi có code): `uv run python -m src.evals.cli validate | run | score | judge | report | triage | calibrate`.
+Eval (theo spec eval mục 6.4, đã có code; `run`/`judge` cần `.env` và dataset đã duyệt nhãn):
+
+```powershell
+uv sync --group eval
+uv run python -m src.evals.cli validate | run | score | judge | report | triage | calibrate
+uv run python -m scripts.eval_retrieval      # đo recall@5, recall@10, MRR của kho luật
+```
 
 Agent (chạy được; chạy ở gốc repo, Python 3.12 qua `uv`):
 

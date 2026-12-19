@@ -1,0 +1,23 @@
+id: clean-02
+split: holdout
+kind: clean
+contract_type: lao_dong
+run_role: nguoi_su_dung_lao_dong
+signed_date: '2026-10-26'
+upload_date: '2026-12-15'
+frame:
+  kind: llm_frame
+  ref: llm_frame lao_dong.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: nguoi_su_dung_lao_dong
+  name: Công ty TNHH Thử Nghiệm Đông Dương
+- key: B
+  role_code: nguoi_lao_dong
+  name: Lê Văn Thử
+expected_assumptions: []
+labels: []
+acceptable: []
+negatives: []
+expect_basis_out_of_window: false

@@ -1,7 +1,8 @@
 """Bảng Postgres của kho luật (spec kho luật §8.4), đăng ký trên `metadata` chung của backend.
 
-`migrations/env.py` import module này để `alembic check` thấy các bảng. Không có index ANN trên
-`embedding` (spec §8.2): Postgres quét tuần tự, kết quả chính xác.
+`migrations/env.py` import module này để `alembic check` thấy các bảng. Index HNSW trên
+`embedding` (spec §8.2): `ix_law_chunks_embedding_hnsw` (migration 0003), tìm kiếm đặt
+`hnsw.iterative_scan`/`hnsw.ef_search` theo phiên để lọc ngày vẫn đủ kết quả.
 """
 
 from __future__ import annotations
@@ -61,6 +62,12 @@ law_chunks = sa.Table(
     sa.Column("embedding", Vector(EMBED_DIM), nullable=False),
     sa.Column("embedding_model", sa.Text(), nullable=False),
     sa.Index("ix_law_chunks_version_id", "version_id"),
+    sa.Index(
+        "ix_law_chunks_embedding_hnsw",
+        "embedding",
+        postgresql_using="hnsw",
+        postgresql_ops={"embedding": "vector_cosine_ops"},
+    ),
 )
 
 law_index_meta = sa.Table(
