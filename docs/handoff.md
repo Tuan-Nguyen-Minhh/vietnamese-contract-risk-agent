@@ -1,6 +1,6 @@
 # Handoff — trạng thái và thứ tự việc tiếp theo
 
-Ngày lập: 2026-12-17. Tài liệu này dành cho agent làm việc ở phiên sau: đọc file này trước khi làm tiếp để biết đã có gì, cái gì đang dở và nên làm gì theo thứ tự nào. Nguồn sự thật chi tiết vẫn là `CLAUDE.md`, các spec/plan trong `docs/superpowers/`, ledger `.superpowers/sdd/` và git.
+Ngày lập: 2026-12-17. Tài liệu này dành cho agent làm việc ở phiên sau: đọc file này trước khi làm tiếp để biết đã có gì, cái gì đang dở và nên làm gì theo thứ tự nào. Nguồn sự thật chi tiết vẫn là `CLAUDE.md`, các spec/plan trong `docs/superpowers/`, ledger `.superpowers/sdd/` và git. Cập nhật cuối: 2026-12-17 (sau khi chạy lại eval sau HNSW; các sửa đổi tài liệu + kết quả eval chưa commit).
 
 ## 1. Trạng thái tổng quan (đã kiểm chứng 2026-12-17)
 
@@ -9,7 +9,7 @@ Ngày lập: 2026-12-17. Tài liệu này dành cho agent làm việc ở phiên
 | Frontend | Xong 58/58 step, đã merge `main`; chạy mock MSW, **chưa nối backend thật** | Nối API thật khi backend deploy |
 | Agent | Xong 49 step code, đã chạy provider thật 2026-12-16 (exit 0 qua B1–B5) | 19 dòng checkbox "Commit ..." trong plan agent chưa tick (chỉ là sổ sách) |
 | Backend | Xong 34/34 step code; **chưa deploy**, mặc định vẫn dùng fixture giả | Deploy, bật demo mẫu, nối frontend |
-| Kho luật / retrieval | Đủ 18/18 văn bản, 9.398 đoạn đã sync Neon (73 MB); 149 câu `reviewed` + 10 câu `must_not` trong `evals/retrieval/queries.yaml` | Plan law-retrieval Step 6–9 |
+| Kho luật / retrieval | Đủ 18/18 văn bản, 9.398 đoạn đã sync Neon (73 MB); 149 câu `reviewed` + 10 câu `must_not`; đã đo lại sau HNSW 2026-12-17: recall giữ nguyên, `must_not` 0; giữ `syllable_bigram@1` | Step 6 phần nhóm L3/B2–B5 + cờ cross-doc hoãn (chờ người dùng duyệt câu); Step 7 quét `prefer_bonus` hoãn; commit/push/merge chờ người dùng |
 | Quy tắc / checklist | 3 quy tắc đợt 1 (`rules/illegal/TM-301-PENALTY-CAP.yaml`, 2 quy tắc unfavorable); `checklists/` trống | Plan rules Task 10–11 (cần người dùng duyệt pháp lý) |
 | Eval | Có code Task 1–11; 12 hợp đồng (mb/ld/dv + clean) đã soạn nhưng **cả 41 nhãn còn `draft`**; thiếu `tm-`/`tt-`/`vay-` và `rb-01..03`; `evals/judge/calibration.yaml` trống; chưa có baseline | Plan eval Task 12–15 |
 | Kiểm chứng | `pytest`: 1328 passed, 46 skipped; `mypy`: sạch 130 file; `ruff`: sạch | Chạy lại sau mỗi thay đổi |
@@ -22,16 +22,18 @@ Ngày lập: 2026-12-17. Tài liệu này dành cho agent làm việc ở phiên
   - `uv run ruff check .` (vẫn chạy được)
 - `.env` và `config/llm.yaml` nằm trong máy, không commit. Neon/Cloudflare dùng khóa trong `.env`.
 - HNSW migration `0003_law_hnsw` **đã được áp lên Neon** ngày 2026-12-16 (`alembic upgrade head` exit 0; EXPLAIN có `Index Scan using ix_law_chunks_embedding_hnsw`).
+- Eval sau HNSW chạy 2026-12-17 bằng runner tạm `.superpowers/tmp_eval_runner.py` (không commit; pre-warm embedding song song 8 luồng, cache vector trong RAM): `prewarm` 149 câu unique mất 140,1 giây, 149/149 ok, mean 7351 ms/lời gọi; toàn bộ eval 3 tokenizer mất ~40 phút (round-trip Neon chậm, không phải embedding). Kết quả `evals/results/retrieval-2026-12-17.json`.
 
 ## 2. Việc các phiên trước đã làm
 
 - **Claude Code (2026-12-03 → 12-06):** viết README, CLAUDE.md, `docs/architecture.md`, `docs/tech-stack.md`, toàn bộ spec + plan (frontend, agent, backend, law-retrieval, rules, eval); triển khai frontend (PR #1, #2), agent (PR #3), backend Task 1–9; chọn 5 provider LLM free; bắt đầu law-retrieval Task 1–6; merge nhánh rules.
 - **Opencode (2026-12-06 → 12-16):** hoàn tất law-retrieval Task 7–11, nạp 18 văn bản và sync Postgres; viết code eval Task 1–11; làm dở eval Task 12 (12 hợp đồng + 9 phiếu review + frames + coverage.yaml); cập nhật CLAUDE.md mục 2; sửa `evals/retrieval/queries.yaml` lên 149 câu reviewed; đo recall baseline; thêm HNSW; điều tra độ trễ embedding Cloudflare.
 - **Session cuối 2026-12-16 tối:** đo embedding `bge-m3` trên Cloudflare mất **7–11 giây/lời gọi** (8 lời gọi song song ~9,8 giây so với 25,1 giây tuần tự). Đã thảo luận các hướng xử lý nhưng **chưa chốt phương án, chưa sửa code**. Đây là câu hỏi còn treo.
+- **Session 2026-12-17 (Deepseek-V4.1-Flash):** chia working tree thành 4 commit (`32bafa0`, `23f8f13`, `8f39577`, `5675b32`) + 2 commit sổ sách (`02b4529`, `36bdf63`, `2af84f9`); cài `pyvi`/`underthesea` bằng `uv sync --group eval`; chạy lại `eval_retrieval` sau HNSW cho 3 tokenizer; cập nhật spec §16, README Phụ lục A, `CLAUDE.md`, plan Step 6–9 và handoff này. **Chưa commit các sửa đổi mới nhất** (xem mục 3). Không push, không merge.
 
 ## 3. Thay đổi đã commit (tính đến 2026-12-17)
 
-Nhánh hiện tại `feat/law-retrieval` (hơn `main` 6 commit). Working tree **sạch**; 72 mục chưa commit lúc lập handoff đã chia thành 4 commit nhỏ:
+Nhánh hiện tại `feat/law-retrieval` (hơn `main` 7 commit). Working tree **có thay đổi chưa commit** (2026-12-17): `CLAUDE.md`, `README.md`, `docs/superpowers/plans/2026-12-04-law-retrieval.md`, `docs/superpowers/specs/2026-12-04-law-retrieval-design.md`, `docs/handoff.md` và file mới `evals/results/retrieval-2026-12-17.json`; 72 mục chưa commit lúc lập handoff trước đó đã chia thành 4 commit nhỏ:
 
 | Commit | Nội dung |
 |---|---|
@@ -44,28 +46,34 @@ Chưa push, chưa merge vào `main` (cần người dùng quyết, mục 6.1).
 
 ## 4. Số liệu retrieval hiện có
 
-Baseline 2026-12-16 (`evals/results/retrieval-2026-12-16.json`, 149 câu reviewed, tokenizer `syllable_bigram@1`, trước HNSW):
+Baseline trước HNSW 2026-12-16 (`evals/results/retrieval-2026-12-16.json`, 149 câu reviewed, tokenizer `syllable_bigram@1`):
 
-| mode | recall@5 | recall@10 | MRR | must_not vi phạm | dense p95 |
+| mode | recall@5 | recall@10 | MRR | must_not vi phạm | dense mean/p95 |
 |---|---|---|---|---|---|
 | bm25 | 0.752 | 0.786 | 0.671 | 0 | — |
-| dense | 0.897 | 0.959 | 0.816 | 0 | ~1.802 ms |
-| hybrid | 0.903 | 0.945 | 0.814 | 0 | ~1.799 ms |
+| dense | 0.897 | 0.959 | 0.816 | 0 | 1822 / 1802 ms |
+| hybrid | 0.903 | 0.945 | 0.814 | 0 | 1763 / 1799 ms |
 
-Probe HNSW sau đó (145 câu có `expected`, raw asyncpg, 6 worker):
+Sau HNSW 2026-12-17 (`evals/results/retrieval-2026-12-17.json`, cùng 149 câu, `syllable_bigram@1`, 3 tokenizer):
 
-- `seq_exact`: r@10 = 0.9586; `hnsw strict ef=40`: 0.9517; `ef=60/100`: **0.9586 (bằng exact)**; luôn đủ 50 dòng.
-- Dense query ấm ~240 ms/câu (so với ~1,8 giây khi quét tuần tự), 145 câu ~73 giây.
-- Chưa chạy lại `scripts.eval_retrieval` chính thức sau HNSW để ghi số vào file kết quả/README.
+| mode | recall@5 | recall@10 | MRR | must_not vi phạm | dense mean/p95 |
+|---|---|---|---|---|---|
+| bm25 | 0.752 | 0.786 | 0.671 | 0 | — |
+| dense | 0.897 | 0.959 | 0.816 | 0 | 2428 / 2805 ms |
+| hybrid | 0.903 | 0.945 | 0.814 | 0 | 2384 / 2538 ms |
 
-Điểm yếu recall: BLDS `91/2015/QH13` (r@10 hybrid ~0.75), `143/2025/QH15` (~0.67).
+- Recall giữ nguyên trước/sau HNSW; `must_not` = 0 mọi tổ hợp. So tokenizer: hybrid recall@10 `syllable_bigram` 0.9448, `underthesea` 0.9448, `pyvi` 0.9379; bm25 0.7862/0.7655/0.7724 → giữ `syllable_bigram@1`.
+- Độ trễ dense đo qua SQLAlchemy/Neon (mỗi search vài round-trip, `pool_pre_ping`) dao động và tăng so với baseline; probe raw asyncpg 6 worker lúc ấm đo ~240 ms/câu, `ef=60/100` cho recall@10 bằng exact (0.9586). Nguyên nhân chậm là round-trip mạng/độ ổn định Neon, không phải chỉ mục; đã ghi spec §16.
+- Probe HNSW (145 câu có `expected`, raw asyncpg, 6 worker): `seq_exact` r@10 = 0.9586; `hnsw strict ef=40`: 0.9517; `ef=60/100`: 0.9586 (bằng exact); luôn đủ 50 dòng.
+
+Điểm yếu recall (hybrid, `syllable_bigram`): `91/2015/QH13` r@10 0.778, `143/2025/QH15` r@10 0.667, `91/2025/QH15` 0.875, `210/2026/NĐ-CP` 0.889, `356/2025/NĐ-CP` 0.800 (đủ bảng trong README Phụ lục A).
 
 ## 5. Thứ tự việc tiếp theo (đề xuất)
 
 | Ưu tiên | Việc | Ghi chú |
 |---|---|---|
 | 0 | ~~**Chốt và commit working tree**~~ — **xong 2026-12-17**, 4 commit trên `feat/law-retrieval` (xem mục 3). Chưa push, chưa merge | Cần người dùng quyết khi nào push/merge vào `main` |
-| 1 | **Hoàn tất plan law-retrieval Step 6–9:** chốt cross-doc/coverage (Step 6), quét `prefer_bonus` hoặc ghi rõ hoãn (Step 7), chạy lại `eval_retrieval` sau HNSW và ghi số vào spec §16 + README (Step 7b, Step 8), tick plan, cập nhật CLAUDE.md, chạy test/ruff/mypy cuối (Step 9), merge vào `main` | Step 7/7b có thể ghi rõ phần đã làm và phần hoãn; `must_not_violations` phải bằng 0 |
+| 1 | **Plan law-retrieval Step 6–9:** Step 7/7b/8 xong (đo lại sau HNSW, ghi spec §16 + README Phụ lục A, cập nhật CLAUDE.md/plan); kiểm chứng 2026-12-17: pytest 1328 passed/46 skipped, ruff sạch, mypy sạch 130 file. **Còn lại:** commit 6 file đang sửa (chờ người dùng), Step 6 phần nhóm L3/B2–B5 + cờ cross-doc hoãn (chờ người dùng duyệt câu mới), quét `prefer_bonus` hoãn (eval không truyền `prefer_laws`, cần nhãn `contract_type`), merge vào `main` | Không tự ý duyệt nhãn/câu hỏi pháp lý; `must_not_violations` = 0 |
 | 2 | **Xử lý embedding chậm (~8 giây/lần `search_law`):** dùng chung `httpx.AsyncClient` keep-alive, đặt deadline tổng + bỏ retry dài ở đường query, cache/pre-warm câu demo, gom batch/dedupe `search_law`; đo lại rồi mới cân nhắc đổi provider/model | Ảnh hưởng trực tiếp thời gian chạy agent và trải nghiệm demo. Đây là việc còn treo từ session 2026-12-16 |
 | 3 | **Eval Task 12:** người dùng duyệt 9 phiếu `docs/eval/review/*.md` (41 nhãn) → chuyển `reviewed` → commit batch 1 → chạy `run --split dev --repeats 3 --trace-content`, triage, chốt baseline, thêm bảng eval vào README, promote 3 hợp đồng mẫu vào `samples/` | Không phụ thuộc quy tắc đợt 2; tạo bằng chứng chất lượng cho CV |
 | 4 | **Rules Task 10–11:** viết `docs/legal-review/2026-12-rules-batch2.md` kèm nguồn vbpl, người dùng duyệt → viết 5–6 quy tắc đợt 2 + 3 checklist → `validate.py --strict` → commit | Quyết định pháp lý phải do người dùng duyệt (CLAUDE.md §12) |
@@ -75,10 +83,11 @@ Probe HNSW sau đó (145 câu có `expected`, raw asyncpg, 6 worker):
 
 ## 6. Việc cần người dùng quyết
 
-1. Push/merge `feat/law-retrieval` vào `main` khi nào (việc commit đã xong 2026-12-17, mục 3).
+1. Push/merge `feat/law-retrieval` vào `main` khi nào (7 commit đã có + các sửa đổi tài liệu/eval ngày 2026-12-17 chưa commit).
 2. Duyệt 41 nhãn eval batch 1 và phiếu pháp lý rules đợt 2.
 3. Chọn hướng xử lý embedding chậm: deadline + fallback BM25 + cache/pre-warm, hay đổi provider/model (nếu đổi model phải re-sync toàn bộ 9.398 đoạn và đo lại recall).
 4. Thời điểm deploy backend.
+5. Có bổ sung câu hỏi/gắn nhãn nhóm L3, B2–B5, cờ cross-doc và `contract_type` cho `queries.yaml` để quét `prefer_bonus` không (mọi thay đổi bộ câu cần người dùng duyệt từng câu theo spec §11.1).
 
 ## 7. Lệnh kiểm chứng nhanh
 

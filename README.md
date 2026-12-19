@@ -19,6 +19,7 @@ Mỗi vấn đề đều chỉ rõ vị trí trong hợp đồng, trích nguyên
 6. [Lộ trình](#6-lộ-trình)
 7. [Nguồn văn bản pháp luật](#7-nguồn-văn-bản-pháp-luật)
 8. [Đóng góp](#8-đóng-góp)
+- [Phụ lục A. Kết quả đo retrieval kho luật](#phụ-lục-a-kết-quả-đo-retrieval-kho-luật)
 
 ---
 
@@ -388,3 +389,44 @@ Chào đón đóng góp, đặc biệt từ người có chuyên môn pháp lý:
 
 - Quy tắc **Sai luật** bắt buộc ghi rõ căn cứ pháp lý và khoảng hiệu lực của văn bản.
 - Quy tắc **Bất lợi** cần ghi rõ bất lợi cho bên nào và lý do.
+
+---
+
+## Phụ lục A. Kết quả đo retrieval kho luật
+
+Nguồn: `evals/results/retrieval-2026-12-17.json` (149 câu `reviewed` trong `evals/retrieval/queries.yaml`, 18/18 văn bản, `@cf/baai/bge-m3`, `syllable_bigram@1`, sau migration HNSW `0003_law_hnsw`). `must_not` vi phạm = 0 ở mọi tổ hợp.
+
+### Theo chế độ (tokenizer `syllable_bigram`)
+
+| Chế độ | recall@5 | recall@10 | MRR | must_not | dense ms (mean/p95) |
+|---|---|---|---|---|---|
+| bm25 | 0.752 | 0.786 | 0.671 | 0 | — |
+| dense | 0.897 | 0.959 | 0.816 | 0 | 2428 / 2805 |
+| hybrid | 0.903 | 0.945 | 0.814 | 0 | 2384 / 2538 |
+
+Baseline trước HNSW (`evals/results/retrieval-2026-12-16.json`) có recall giống hệt (bm25 0.752/0.786/0.671; dense 0.897/0.959/0.816; hybrid 0.903/0.945/0.814) và dense mean/p95 1822/1802 ms (hybrid 1763/1799 ms). HNSW `ef_search=100` giữ nguyên recall@10; độ trễ đo qua SQLAlchemy/Neon dao động (probe raw asyncpg lúc ấm ~240 ms/câu, `ef=60/100` cho recall@10 bằng quét exact).
+
+So sánh bộ tách từ (hybrid recall@10): `syllable_bigram` 0.9448, `underthesea` 0.9448, `pyvi` 0.9379; bm25 lần lượt 0.7862 / 0.7655 / 0.7724 → giữ `syllable_bigram@1`.
+
+### recall@10 theo văn bản (hybrid, `syllable_bigram`)
+
+| Văn bản | Số câu | recall@10 |
+|---|---|---|
+| 135/2025/QH15 | 7 | 1.000 |
+| 143/2025/QH15 | 6 | 0.667 |
+| 145/2020/NĐ-CP | 8 | 1.000 |
+| 19/2023/QH15 | 5 | 1.000 |
+| 20/2023/QH15 | 5 | 1.000 |
+| 210/2026/NĐ-CP | 9 | 0.889 |
+| 27/2023/QH15 | 6 | 1.000 |
+| 29/2023/QH15 | 5 | 1.000 |
+| 293/2025/NĐ-CP | 6 | 1.000 |
+| 31/2024/QH15 | 6 | 1.000 |
+| 356/2025/NĐ-CP | 5 | 1.000 |
+| 36/2005/QH11 | 17 | 1.000 |
+| 45/2019/QH14 | 20 | 1.000 |
+| 50/2005/QH11 | 8 | 1.000 |
+| 54/2010/QH12 | 5 | 1.000 |
+| 59/2020/QH14 | 5 | 1.000 |
+| 91/2015/QH13 | 18 | 0.778 |
+| 91/2025/QH15 | 8 | 0.875 |
