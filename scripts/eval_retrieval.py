@@ -33,6 +33,7 @@ from src.retrieval.repo import IndexMeta, PgLawRepo
 from src.retrieval.store import PREFER_BONUS, normalize_law
 from src.retrieval.tokenize import TOKENIZERS
 from src.storage.postgres import make_engine
+from src.tools.law_tools import prefer_laws_for
 
 MIN_PER_LAW = 4
 MIN_PER_BIG_LAW = 15
@@ -110,6 +111,8 @@ async def _default_build(args: argparse.Namespace) -> EvalEnv:
         cfg.embeddings, PostgresUsageStore(engine), MemoryTraceSink()
     )
 
+    bonus = PREFER_BONUS if args.prefer_bonus is None else float(args.prefer_bonus)
+
     def make_store(mode: SearchMode, tokenizer: str) -> HybridLawStore:
         return HybridLawStore(
             repo,
@@ -117,10 +120,11 @@ async def _default_build(args: argparse.Namespace) -> EvalEnv:
             MemoryTraceSink(),
             mode=mode,
             tokenizer=tokenizer,  # type: ignore[arg-type]
+            prefer_bonus=bonus,
         )
 
     laws = [s.law for s in load_sources(args.laws_dir) if s.gated]
-    return EvalEnv(make_store, meta, laws, PREFER_BONUS, engine.dispose)
+    return EvalEnv(make_store, meta, laws, bonus, engine.dispose)
 
 
 async def amain(argv: list[str] | None = None, *, build: BuildFn = _default_build) -> int:
@@ -131,6 +135,8 @@ async def amain(argv: list[str] | None = None, *, build: BuildFn = _default_buil
     ap.add_argument("--config", type=Path, default=Path("config/llm.yaml"))
     ap.add_argument("--out-dir", type=Path, default=Path("evals/results"))
     ap.add_argument("--tokenizers", nargs="+", default=list(TOKENIZERS), choices=sorted(TOKENIZERS))
+    ap.add_argument("--prefer-bonus", type=float, default=None)
+    ap.add_argument("--use-prefer-laws", action="store_true", default=False)
     args = ap.parse_args(argv)
     load_dotenv()
 
@@ -138,9 +144,19 @@ async def amain(argv: list[str] | None = None, *, build: BuildFn = _default_buil
     if not scored(queries):
         print(f"Không có câu reviewed trong {args.queries}", file=sys.stderr)
         return 1
+    prefer_fn = (
+        (lambda q: prefer_laws_for(q.contract_type) if q.contract_type else None)
+        if args.use_prefer_laws
+        else None
+    )
     env = await build(args)
     try:
-        results = await run_eval(queries, env.make_store, tokenizers=tuple(args.tokenizers))
+        results = await run_eval(
+            queries,
+            env.make_store,
+            tokenizers=tuple(args.tokenizers),
+            prefer_laws_fn=prefer_fn,
+        )
     finally:
         await env.close()
 
@@ -152,6 +168,7 @@ async def amain(argv: list[str] | None = None, *, build: BuildFn = _default_buil
         "model": env.meta.embedding_model,
         "stored_tokenizer": env.meta.tokenizer,
         "prefer_bonus": env.prefer_bonus,
+        "use_prefer_laws": bool(args.use_prefer_laws),
         "n_queries": len(scored(queries)),
         "results": results,
     }
