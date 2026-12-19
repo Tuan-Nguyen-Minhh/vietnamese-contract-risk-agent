@@ -194,6 +194,8 @@
   - law: 145/2020/NĐ-CP
     article: '84'
   must_not: []
+  cross_doc: true
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q016
@@ -248,6 +250,8 @@
   - law: 19/2023/QH15
     article: '31'
   must_not: []
+  cross_doc: true
+  contract_type: mua_ban_hang_hoa
   status: reviewed
   reviewed_by: tuan
 - id: q020
@@ -273,6 +277,8 @@
   - law: 19/2023/QH15
     article: '36'
   must_not: []
+  cross_doc: true
+  contract_type: dich_vu
   status: reviewed
   reviewed_by: tuan
 - id: q022
@@ -285,6 +291,8 @@
   - law: 19/2023/QH15
     article: '28'
   must_not: []
+  cross_doc: true
+  contract_type: mua_ban_hang_hoa
   status: reviewed
   reviewed_by: tuan
 - id: q023
@@ -297,6 +305,8 @@
   - law: 19/2023/QH15
     article: '4'
   must_not: []
+  cross_doc: true
+  contract_type: mua_ban_hang_hoa
   status: reviewed
   reviewed_by: tuan
 - id: q024
@@ -514,11 +524,13 @@
     tháng được phép thấp hơn mức tối thiểu không?
   style: legal
   on_date: *id001
-  group: null
+  group: L1
   expected:
   - law: 293/2025/NĐ-CP
     article: '4'
   must_not: []
+  cross_doc: true
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q042
@@ -526,11 +538,13 @@
     làm việc.
   style: clause
   on_date: *id001
-  group: null
+  group: L1
   expected:
   - law: 293/2025/NĐ-CP
     article: '4'
   must_not: []
+  cross_doc: true
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q043
@@ -544,6 +558,8 @@
   - law: 293/2025/NĐ-CP
     article: '5'
   must_not: []
+  cross_doc: true
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q044
@@ -667,6 +683,7 @@
   - law: 36/2005/QH11
     article: '80'
   must_not: []
+  contract_type: dich_vu
   status: reviewed
   reviewed_by: tuan
 - id: q054
@@ -679,6 +696,7 @@
   - law: 36/2005/QH11
     article: '36'
   must_not: []
+  contract_type: mua_ban_hang_hoa
   status: reviewed
   reviewed_by: tuan
 - id: q055
@@ -758,6 +776,7 @@
   - law: 36/2005/QH11
     article: '277'
   must_not: []
+  contract_type: thue_tai_san
   status: reviewed
   reviewed_by: tuan
 - id: q061
@@ -818,6 +837,7 @@
   - law: 36/2005/QH11
     article: '40'
   must_not: []
+  contract_type: mua_ban_hang_hoa
   status: reviewed
   reviewed_by: tuan
 - id: q066
@@ -831,6 +851,7 @@
   - law: 36/2005/QH11
     article: '314'
   must_not: []
+  contract_type: thuong_mai
   status: reviewed
   reviewed_by: tuan
 - id: q067
@@ -843,6 +864,7 @@
   - law: 36/2005/QH11
     article: '158'
   must_not: []
+  contract_type: mua_ban_hang_hoa
   status: reviewed
   reviewed_by: tuan
 - id: q068
@@ -883,6 +905,7 @@
   - law: 45/2019/QH14
     article: '42'
   must_not: []
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q071
@@ -895,6 +918,7 @@
   - law: 45/2019/QH14
     article: '29'
   must_not: []
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q072
@@ -907,6 +931,7 @@
   - law: 45/2019/QH14
     article: '34'
   must_not: []
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q073
@@ -920,6 +945,7 @@
   - law: 45/2019/QH14
     article: '163'
   must_not: []
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q074
@@ -932,6 +958,7 @@
   - law: 45/2019/QH14
     article: '47'
   must_not: []
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q075
@@ -944,6 +971,7 @@
   - law: 45/2019/QH14
     article: '204'
   must_not: []
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q076
@@ -980,6 +1008,7 @@
   - law: 45/2019/QH14
     article: '28'
   must_not: []
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q079
@@ -1004,6 +1033,7 @@
   - law: 45/2019/QH14
     article: '110'
   must_not: []
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q081
@@ -1016,6 +1046,7 @@
   - law: 45/2019/QH14
     article: '160'
   must_not: []
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q082
@@ -1028,6 +1059,7 @@
   - law: 45/2019/QH14
     article: '113'
   must_not: []
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q083
@@ -1040,6 +1072,7 @@
   - law: 45/2019/QH14
     article: '157'
   must_not: []
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q084
@@ -1138,6 +1171,8 @@
   - law: 54/2010/QH12
     article: '17'
   must_not: []
+  cross_doc: true
+  contract_type: mua_ban_hang_hoa
   status: reviewed
   reviewed_by: tuan
 - id: q092
@@ -1215,6 +1250,7 @@
   - law: 91/2015/QH13
     article: '410'
   must_not: []
+  contract_type: dich_vu
   status: reviewed
   reviewed_by: tuan
 - id: q098
@@ -1240,6 +1276,7 @@
   - law: 91/2015/QH13
     article: '449'
   must_not: []
+  contract_type: mua_ban_hang_hoa
   status: reviewed
   reviewed_by: tuan
 - id: q100
@@ -1266,6 +1303,7 @@
   - law: 91/2015/QH13
     article: '476'
   must_not: []
+  contract_type: thue_tai_san
   status: reviewed
   reviewed_by: tuan
 - id: q102
@@ -1279,6 +1317,7 @@
   - law: 91/2015/QH13
     article: '521'
   must_not: []
+  contract_type: dich_vu
   status: reviewed
   reviewed_by: tuan
 - id: q103
@@ -1366,6 +1405,7 @@
   - law: 91/2015/QH13
     article: '483'
   must_not: []
+  contract_type: thue_tai_san
   status: reviewed
   reviewed_by: tuan
 - id: q110
@@ -1398,11 +1438,13 @@
     tờ tùy thân để xác thực tài khoản.
   style: clause
   on_date: *id001
-  group: null
+  group: L2
   expected:
   - law: 91/2025/QH15
     article: '29'
   must_not: []
+  cross_doc: true
+  contract_type: dich_vu
   status: reviewed
   reviewed_by: tuan
 - id: q113
@@ -1416,6 +1458,8 @@
   - law: 91/2025/QH15
     article: '15'
   must_not: []
+  cross_doc: true
+  contract_type: dich_vu
   status: reviewed
   reviewed_by: tuan
 - id: q114
@@ -1677,11 +1721,13 @@
     và III; mức lương tối thiểu theo giờ mà người lao động phải nhận là bao nhiêu?
   style: legal
   on_date: *id002
-  group: null
+  group: L1
   expected:
   - law: 293/2025/NĐ-CP
     article: '3'
   must_not: []
+  cross_doc: true
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q135
@@ -1690,11 +1736,13 @@
     định?
   style: legal
   on_date: *id002
-  group: null
+  group: L1
   expected:
   - law: 293/2025/NĐ-CP
     article: '4'
   must_not: []
+  cross_doc: true
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q136
@@ -1702,11 +1750,13 @@
     under a labor contract?
   style: legal
   on_date: *id002
-  group: null
+  group: L1
   expected:
   - law: 293/2025/NĐ-CP
     article: '3'
   must_not: []
+  cross_doc: true
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q137
@@ -1718,6 +1768,8 @@
   - law: 91/2025/QH15
     article: '7'
   must_not: []
+  cross_doc: true
+  contract_type: dich_vu
   status: reviewed
   reviewed_by: tuan
 - id: q138
@@ -1742,6 +1794,8 @@
   - law: 91/2025/QH15
     article: '25'
   must_not: []
+  cross_doc: true
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q140
@@ -1859,6 +1913,7 @@
   must_not:
   - law: 36/2005/QH11
     article: '301'
+  contract_type: thuong_mai
   status: reviewed
   reviewed_by: tuan
 - id: q148
@@ -1884,6 +1939,7 @@
   must_not:
   - law: 45/2019/QH14
     article: '36'
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q150
@@ -1896,6 +1952,7 @@
   must_not:
   - law: 45/2019/QH14
     article: '113'
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q151
@@ -1908,6 +1965,7 @@
   must_not:
   - law: 45/2019/QH14
     article: '25'
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
 - id: q152
@@ -1920,5 +1978,247 @@
   must_not:
   - law: 45/2019/QH14
     article: '46'
+  contract_type: lao_dong
   status: reviewed
   reviewed_by: tuan
+- id: q153
+  query: Công ty TNHH Nam Việt tuyển nhân viên thiết kế làm việc 06 tháng nhưng hai
+    bên chỉ thỏa thuận miệng về công việc và tiền lương, không lập thành giấy tờ hay
+    thông điệp dữ liệu.
+  style: clause
+  on_date: 2026-09-15
+  group: L3
+  expected:
+  - law: 45/2019/QH14
+    article: '14'
+  must_not: []
+  cross_doc: false
+  contract_type: lao_dong
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q154
+  query: Bà Trần Thị Mai và ông Lê Văn Hùng ký tay giấy bán căn hộ chung cư tại phường
+    Tân Bình, ghi rõ giao dịch có hiệu lực ngay khi hai bên ký tên mà không qua phòng
+    công chứng.
+  style: clause
+  on_date: 2026-09-15
+  group: L3
+  expected:
+  - law: 27/2023/QH15
+    article: '164'
+  must_not: []
+  cross_doc: false
+  contract_type: khac
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q155
+  query: Trong hợp đồng cung ứng vật liệu giữa hai doanh nghiệp, nếu hai bên chỉ bàn
+    miệng việc đưa tranh chấp ra trọng tài mà không ghi nhận bằng văn bản hay email
+    trao đổi thì có đáp ứng điều kiện hình thức không?
+  style: legal
+  on_date: 2026-09-15
+  group: L3
+  expected:
+  - law: 54/2010/QH12
+    article: '16'
+  must_not: []
+  cross_doc: true
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q156
+  query: Hợp đồng cung cấp linh kiện điện tử thời hạn 08 tháng giữa Công ty Minh An
+    và Công ty Hải Đăng không nhắc đến thiên tai hay dịch bệnh; nếu xưởng sản xuất
+    bị ngập lụt kéo dài thì việc gia hạn giao hàng và quyền dừng hợp đồng được xử
+    lý thế nào?
+  style: legal
+  on_date: 2026-09-15
+  group: B2
+  expected:
+  - law: 36/2005/QH11
+    article: '296'
+  must_not: []
+  cross_doc: false
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q157
+  query: Công ty CP An Phát gửi hồ sơ kỹ thuật nội bộ cho đơn vị tư vấn khi đàm phán
+    gói dịch vụ phần mềm nhưng bản dự thảo bỏ sót điều khoản giữ bí mật; phía tư vấn
+    có được phép mang tài liệu đó đi dùng cho dự án khác hay không?
+  style: legal
+  on_date: 2026-09-15
+  group: B2
+  expected:
+  - law: 91/2015/QH13
+    article: '387'
+  must_not: []
+  cross_doc: false
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q158
+  query: Bản hợp đồng bán lẻ theo mẫu của Công ty Gia Phú gửi cho khách hàng cá nhân
+    không ghi cách thức giải quyết tranh chấp và thiếu phần quy định về sự cố ngoài
+    tầm kiểm soát thì có thiếu nội dung bắt buộc không?
+  style: legal
+  on_date: 2026-09-15
+  group: B2
+  expected:
+  - law: 19/2023/QH15
+    article: '23'
+  must_not: []
+  cross_doc: true
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q159
+  query: Bên bán sẽ bố trí bàn giao lô gỗ công nghiệp cho Công ty Nội thất Đông Á
+    trong khoảng thời gian phù hợp sau khi nhận tiền cọc, không ấn định ngày cụ thể
+    hay mốc chót.
+  style: clause
+  on_date: 2026-09-15
+  group: B3
+  expected:
+  - law: 36/2005/QH11
+    article: '37'
+  must_not: []
+  cross_doc: false
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q160
+  query: Hợp đồng cung ứng hóa chất của Công ty Minh Tâm chỉ ghi đơn giá sẽ được chốt
+    sau theo biến động thực tế mà không nêu công thức hay bảng giá tham chiếu nào.
+  style: clause
+  on_date: 2026-09-15
+  group: B3
+  expected:
+  - law: 36/2005/QH11
+    article: '52'
+  must_not: []
+  cross_doc: false
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q161
+  query: Nếu bản điều kiện cung ứng dịch vụ viễn thông của Công ty Sao Việt chứa câu
+    chữ đa nghĩa khiến khách hàng cá nhân hiểu khác với doanh nghiệp, tòa án ưu tiên
+    giải thích theo phía nào?
+  style: legal
+  on_date: 2026-09-15
+  group: B3
+  expected:
+  - law: 19/2023/QH15
+    article: '24'
+  must_not: []
+  cross_doc: true
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q162
+  query: Bản hợp đồng chính giữa Công ty Bảo Long và Công ty Tân Tiến quy định thanh
+    toán trong 30 ngày kể từ ngày xuất hóa đơn, nhưng phụ lục kỹ thuật đính kèm lại
+    ghi bên mua phải trả ngay khi giao hàng mà không nêu rõ việc sửa đổi điều khoản
+    cũ.
+  style: clause
+  on_date: 2026-09-15
+  group: B4
+  expected:
+  - law: 91/2015/QH13
+    article: '403'
+  must_not: []
+  cross_doc: false
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q163
+  query: Khi hai điều khoản thanh toán trong cùng một hợp đồng dịch vụ tư vấn đưa
+    ra con số mâu thuẫn và trái hẳn với biên bản thương lượng ban đầu, nguyên tắc
+    giải thích nào được áp dụng để xử lý?
+  style: legal
+  on_date: 2026-09-15
+  group: B4
+  expected:
+  - law: 91/2015/QH13
+    article: '404'
+  must_not: []
+  cross_doc: false
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q164
+  query: Hợp đồng song ngữ bán thiết bị gia dụng của Công ty Đại Việt ghi thời hạn
+    đổi trả là 15 ngày ở bản tiếng Việt nhưng chỉ 07 ngày ở bản tiếng Anh; khi phát
+    sinh tranh cãi thì áp dụng bản nào?
+  style: legal
+  on_date: 2026-09-15
+  group: B4
+  expected:
+  - law: 19/2023/QH15
+    article: '23'
+  must_not: []
+  cross_doc: true
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q165
+  query: Bên mua chỉ có 24 giờ kể từ lúc xe hàng đến kho để gửi văn bản phản ánh thiếu
+    hụt hoặc lỗi kỹ thuật; quá mốc này Công ty Quang Minh được miễn hoàn toàn trách
+    nhiệm xử lý.
+  style: clause
+  on_date: 2026-09-15
+  group: B5
+  expected:
+  - law: 36/2005/QH11
+    article: '318'
+  must_not: []
+  cross_doc: false
+  contract_type: mua_ban_hang_hoa
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q166
+  query: Mọi tranh chấp phát sinh từ hợp đồng tư vấn tiếp thị trị giá 150 triệu đồng
+    giữa doanh nghiệp tại Cần Thơ và đối tác ở Hà Nội đều phải đưa ra trung tâm trọng
+    tài đặt tại nước ngoài do phía nhà thầu chỉ định.
+  style: clause
+  on_date: 2026-09-15
+  group: B5
+  expected:
+  - law: 54/2010/QH12
+    article: '11'
+  must_not: []
+  cross_doc: true
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q167
+  query: Công ty cung cấp khóa học trực tuyến có được phép chèn điều khoản buộc học
+    viên cá nhân từ bỏ quyền gửi đơn khiếu nại hoặc khởi kiện ra cơ quan giải quyết
+    tranh chấp hay không?
+  style: legal
+  on_date: 2026-09-15
+  group: L2
+  expected:
+  - law: 19/2023/QH15
+    article: '25'
+  must_not: []
+  cross_doc: true
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
+- id: q168
+  query: Trong hợp đồng cung ứng dịch vụ thiết kế giữa Công ty Minh Khang và Công ty
+    Phúc An, hai bên ghi nhận mọi chi phí trọng tài phát sinh khi có tranh chấp do
+    bên sử dụng dịch vụ tự chi trả toàn bộ kể cả khi thắng kiện.
+  style: clause
+  on_date: 2026-09-15
+  group: B5
+  expected:
+  - law: 54/2010/QH12
+    article: '34'
+  must_not: []
+  cross_doc: true
+  contract_type: dich_vu
+  status: reviewed
+  reviewed_by: tuan (agent-verified 2026-12-19)
