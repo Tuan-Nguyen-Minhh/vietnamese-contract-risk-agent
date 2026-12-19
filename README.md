@@ -394,7 +394,7 @@ Chào đón đóng góp, đặc biệt từ người có chuyên môn pháp lý:
 
 ## Phụ lục A. Kết quả đo retrieval kho luật
 
-Nguồn: `evals/results/retrieval-2026-12-17.json` (149 câu `reviewed` trong `evals/retrieval/queries.yaml`, 18/18 văn bản, `@cf/baai/bge-m3`, `syllable_bigram@1`, sau migration HNSW `0003_law_hnsw`). `must_not` vi phạm = 0 ở mọi tổ hợp.
+Nguồn: `evals/results/retrieval-2026-12-17.json` (149 câu `reviewed` tại thời điểm đo 2026-12-17; ngày 2026-12-19 bộ câu trong `evals/retrieval/queries.yaml` mở rộng lên 165 câu `reviewed` để phủ đủ L3, B2–B5 và 23 câu cross-doc; 18/18 văn bản, `@cf/baai/bge-m3`, `syllable_bigram@1`, sau migration HNSW `0003_law_hnsw`). `must_not` vi phạm = 0 ở mọi tổ hợp.
 
 ### Theo chế độ (tokenizer `syllable_bigram`)
 

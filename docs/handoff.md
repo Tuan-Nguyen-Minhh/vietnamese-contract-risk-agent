@@ -2,17 +2,17 @@
 
 Ngày lập: 2026-12-17. Tài liệu này dành cho agent làm việc ở phiên sau: đọc file này trước khi làm tiếp để biết đã có gì, cái gì đang dở và nên làm gì theo thứ tự nào. Nguồn sự thật chi tiết vẫn là `CLAUDE.md`, các spec/plan trong `docs/superpowers/`, ledger `.superpowers/sdd/` và git. Cập nhật cuối: 2026-12-19 (đã commit kết quả sau HNSW, bổ sung + kiểm chứng Step 6 phủ đủ L1–L5/B1–B5 + 23 cross_doc + hỗ trợ `--use-prefer-laws`; đính chính nguyên nhân gốc của độ trễ ~7,2s).
 
-## 1. Trạng thái tổng quan (đã kiểm chứng 2026-12-17)
+## 1. Trạng thái tổng quan (đã kiểm chứng 2026-12-19)
 
 | Mảng | Trạng thái | Còn lại |
 |---|---|---|
 | Frontend | Xong 58/58 step, đã merge `main`; chạy mock MSW, **chưa nối backend thật** | Nối API thật khi backend deploy |
 | Agent | Xong 49 step code, đã chạy provider thật 2026-12-16 (exit 0 qua B1–B5) | 19 dòng checkbox "Commit ..." trong plan agent chưa tick (chỉ là sổ sách) |
 | Backend | Xong 34/34 step code; **chưa deploy**, mặc định vẫn dùng fixture giả | Deploy, bật demo mẫu, nối frontend |
-| Kho luật / retrieval | Đủ 18/18 văn bản, 9.398 đoạn đã sync Neon (73 MB); **165 câu `reviewed`** (10 `must_not`, phủ đủ L1–L5 & B1–B5, 23 `cross_doc`, 59 `contract_type`); đo sau HNSW 2026-12-17: recall giữ nguyên, `must_not` 0; giữ `syllable_bigram@1`; đã có `--use-prefer-laws`/`--prefer-bonus` | Push/merge `feat/law-retrieval` vào `main`; tối ưu độ trễ Neon/UsageStore (ưu tiên 2) |
+| Kho luật / retrieval | **Xong, đã merge `main` (2026-12-19)**: đủ 18/18 văn bản, 9.398 đoạn đã sync Neon (73 MB); **165 câu `reviewed`** (10 `must_not`, phủ đủ L1–L5 & B1–B5, 23 `cross_doc`, 59 `contract_type`); đo sau HNSW 2026-12-17: recall giữ nguyên, `must_not` 0; giữ `syllable_bigram@1`; đã có `--use-prefer-laws`/`--prefer-bonus` | Tối ưu độ trễ Neon/UsageStore (ưu tiên 2) + chạy quét `--use-prefer-laws` nếu muốn |
 | Quy tắc / checklist | 3 quy tắc đợt 1 (`rules/illegal/TM-301-PENALTY-CAP.yaml`, 2 quy tắc unfavorable); `checklists/` trống | Plan rules Task 10–11 (cần người dùng duyệt pháp lý) |
 | Eval | Có code Task 1–11; 12 hợp đồng (mb/ld/dv + clean) đã soạn nhưng **cả 41 nhãn còn `draft`**; thiếu `tm-`/`tt-`/`vay-` và `rb-01..03`; `evals/judge/calibration.yaml` trống; chưa có baseline | Plan eval Task 12–15 |
-| Kiểm chứng | `pytest`: 1328 passed, 46 skipped; `mypy`: sạch 130 file; `ruff`: sạch | Chạy lại sau mỗi thay đổi |
+| Kiểm chứng | `pytest`: 1332 passed, 46 skipped; `mypy`: sạch 130 file; `ruff`: sạch; frontend `vitest`: 132 passed | Chạy lại sau mỗi thay đổi |
 
 ### Lưu ý môi trường
 
@@ -32,18 +32,19 @@ Ngày lập: 2026-12-17. Tài liệu này dành cho agent làm việc ở phiên
 - **Session 2026-12-17 (CodeBuddy — MiniMax + Deepseek + Kimi):** chia working tree thành 5 commit (`32bafa0`, `23f8f13`, `8f39577`, `5675b32`, `2af84f9`); chạy lại `eval_retrieval` sau HNSW cho 3 tokenizer (`evals/results/retrieval-2026-12-17.json`); dừng sáng 18/12 do hết credit.
 - **Session 2026-12-19:** commit 6 file sau HNSW (`0f8cecb`); bổ sung schema `cross_doc`/`contract_type` + cờ `--use-prefer-laws`/`--prefer-bonus` kèm unit test; bổ sung và kiểm chứng tận nơi nguyên văn 16 câu `q153`–`q168` (phủ đủ L3, B2–B5) + 43 câu cũ gắn `group`/`cross_doc`/`contract_type` (tổng 165 `reviewed`, 23 `cross_doc`).
 
-## 3. Thay đổi đã commit (tính đến 2026-12-17)
+## 3. Thay đổi đã commit & merge `main` (tính đến 2026-12-19)
 
-Nhánh hiện tại `feat/law-retrieval` (hơn `main` 7 commit). Working tree **có thay đổi chưa commit** (2026-12-17): `CLAUDE.md`, `README.md`, `docs/superpowers/plans/2026-12-04-law-retrieval.md`, `docs/superpowers/specs/2026-12-04-law-retrieval-design.md`, `docs/handoff.md` và file mới `evals/results/retrieval-2026-12-17.json`; 72 mục chưa commit lúc lập handoff trước đó đã chia thành 4 commit nhỏ:
+Toàn bộ nhánh `feat/law-retrieval` đã được commit sạch, merge vào `main` và push lên `origin/main` ngày 2026-12-19:
 
 | Commit | Nội dung |
 |---|---|
 | `32bafa0` | HNSW: `migrations/versions/0003_law_hnsw.py`, `src/retrieval/repo.py` (`HNSW_SESSION_SETTINGS`, `SET LOCAL hnsw.iterative_scan='strict_order'`, `hnsw.ef_search=100`), `src/retrieval/tables.py` (khai báo index), `tests/retrieval/test_repo_contract.py` (test migration 0002/0003 + GUC); spec §8.2/§8.4 và `docs/tech-stack.md` |
 | `23f8f13` | Retrieval queries + kết quả: `evals/retrieval/queries.yaml` (149 reviewed, 10 must_not), `evals/retrieval/review/` (18 phiếu + INDEX + 5 proposals), `evals/results/retrieval-2026-12-16.json`; plan Step 7 + Step 7b |
 | `8f39577` | Eval dataset Task 12: `evals/datasets/contracts/{mb,ld,dv}-01..03`, `clean-01..03`, `evals/datasets/coverage.yaml`, `evals/datasets/frames/`, `docs/eval/review/` (9 phiếu) |
-| `5675b32` | `CLAUDE.md` (cập nhật trạng thái) + `docs/handoff.md` |
-
-Chưa push, chưa merge vào `main` (cần người dùng quyết, mục 6.1).
+| `5675b32`, `2af84f9` | `CLAUDE.md` (cập nhật trạng thái) + `docs/handoff.md` |
+| `0f8cecb` | Kết quả đo sau HNSW 3 tokenizer (`evals/results/retrieval-2026-12-17.json`), Phụ lục A `README.md`, spec §16 |
+| `ea76479` | Schema `EvalQuery` (`cross_doc`, `contract_type` + validator) & cờ `--use-prefer-laws` / `--prefer-bonus` + unit test |
+| `ac1ca32` + commit rà cuối | 16 câu mới đã kiểm chứng nguyên văn (`q153`–`q168`) phủ đủ `L3`, `B2`–`B5`, 23 câu `cross_doc`, 59 câu `contract_type`, validator `group`, cập nhật `INDEX.md`/docs |
 
 ## 4. Số liệu retrieval hiện có
 
@@ -73,8 +74,8 @@ Sau HNSW 2026-12-17 (`evals/results/retrieval-2026-12-17.json`, cùng 149 câu, 
 
 | Ưu tiên | Việc | Ghi chú |
 |---|---|---|
-| 0 | ~~**Chốt và commit working tree**~~ — **xong 2026-12-17**, 4 commit trên `feat/law-retrieval` (xem mục 3). Chưa push, chưa merge | Cần người dùng quyết khi nào push/merge vào `main` |
-| 1 | ~~**Plan law-retrieval Step 6–9**~~ — **xong code & dữ liệu 2026-12-19** (165 câu reviewed phủ đủ L1–L5/B1–B5, 23 cross_doc, `--use-prefer-laws`/`--prefer-bonus`, 1331+ passed, mypy/ruff sạch) | Chờ người dùng chốt push/merge `feat/law-retrieval` vào `main` |
+| 0 | ~~**Chốt và commit working tree**~~ — **xong 2026-12-17** | Đã merge `main` 2026-12-19 |
+| 1 | ~~**Plan law-retrieval Step 6–9**~~ — **xong & đã merge `main` 2026-12-19** (165 câu reviewed phủ đủ L1–L5/B1–B5, 23 cross_doc, `--use-prefer-laws`/`--prefer-bonus`, 1332 passed, mypy/ruff sạch) | Xong |
 | 2 | **Tối ưu độ trễ retrieval trên Neon + Cloudflare `bge-m3` (không đổi model free):** (a) tắt `pool_pre_ping` (dùng `pool_recycle=240`) + `AUTOCOMMIT` hoặc cache/batch `PostgresUsageStore` (vì backend chạy 1 worker) → cắt `embed()` từ **7,25 s → ~205–450 ms**; (b) gộp HNSW `set_config` vào 1 câu SQL + chỉnh `ef_search` (40/60 dùng Index Scan 1,8 ms thay vì 100 bị Seq Scan 46 ms) → cắt `dense_search` từ **2,18 s → ~243 ms**; (c) giữ chung `httpx.AsyncClient` keep-alive + batch `embed` trong `b3._collect_law_hints` (8 câu chỉ 181 ms thay vì 8 lượt tuần tự) | Đã có số liệu kiểm chứng thật từ các probe ngày 2026-12-16 (`embed_latency_probe.py`, `probe_usage_store.py`, `probe_neon.py`, `probe_hnsw_matrix.py`, `probe_opt.py`, `probe_settings.py`) |
 | 3 | **Eval Task 12:** người dùng duyệt 9 phiếu `docs/eval/review/*.md` (41 nhãn) → chuyển `reviewed` → commit batch 1 → chạy `run --split dev --repeats 3 --trace-content`, triage, chốt baseline, thêm bảng eval vào README, promote 3 hợp đồng mẫu vào `samples/` | Không phụ thuộc quy tắc đợt 2; tạo bằng chứng chất lượng cho CV |
 | 4 | **Rules Task 10–11:** viết `docs/legal-review/2026-12-rules-batch2.md` kèm nguồn vbpl, người dùng duyệt → viết 5–6 quy tắc đợt 2 + 3 checklist → `validate.py --strict` → commit | Quyết định pháp lý phải do người dùng duyệt (CLAUDE.md §12) |
@@ -84,16 +85,15 @@ Sau HNSW 2026-12-17 (`evals/results/retrieval-2026-12-17.json`, cùng 149 câu, 
 
 ## 6. Việc cần người dùng quyết
 
-1. Push/merge `feat/law-retrieval` vào `main` khi nào (7 commit đã có + các sửa đổi tài liệu/eval ngày 2026-12-17 chưa commit).
-2. Duyệt 41 nhãn eval batch 1 và phiếu pháp lý rules đợt 2.
-3. Chọn hướng xử lý embedding chậm: deadline + fallback BM25 + cache/pre-warm, hay đổi provider/model (nếu đổi model phải re-sync toàn bộ 9.398 đoạn và đo lại recall).
+1. ~~Push/merge `feat/law-retrieval` vào `main`~~ — **đã xong 2026-12-19**.
+2. Duyệt 41 nhãn eval batch 1 (`docs/eval/review/*.md`) và phiếu pháp lý rules đợt 2.
+3. Chốt triển khai tối ưu độ trễ Neon/UsageStore + `dense_search` + batch `b3` (mục 5 ưu tiên 2, giữ nguyên model Cloudflare `bge-m3` free).
 4. Thời điểm deploy backend.
-5. Có bổ sung câu hỏi/gắn nhãn nhóm L3, B2–B5, cờ cross-doc và `contract_type` cho `queries.yaml` để quét `prefer_bonus` không (mọi thay đổi bộ câu cần người dùng duyệt từng câu theo spec §11.1).
 
 ## 7. Lệnh kiểm chứng nhanh
 
 ```powershell
-.venv/Scripts/python.exe -m pytest -q          # 1328 passed, 46 skipped (khi không có TEST_DATABASE_URL)
+.venv/Scripts/python.exe -m pytest -q          # 1332 passed, 46 skipped (khi không có TEST_DATABASE_URL)
 .venv/Scripts/python.exe -m mypy               # sạch 130 file
 uv run ruff check .                            # sạch
 uv run python -m src.evals.cli validate        # chỉ còn warning

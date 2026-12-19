@@ -124,6 +124,28 @@ def test_eval_query_validates_contract_type_and_cross_doc() -> None:
             contract_type="khong_ton_tai",
         )
 
+    with pytest.raises(ValidationError):
+        EvalQuery(
+            id="q902",
+            query="Nhóm sai.",
+            style="legal",
+            on_date=date(2026, 9, 15),
+            group="B9",
+        )
+
+
+def test_repo_queries_yaml_valid_and_covered() -> None:
+    from src.retrieval.corpus import load_sources
+
+    qs = load_queries(ROOT / "evals" / "retrieval" / "queries.yaml")
+    rev = scored(qs)
+    laws = [s.law for s in load_sources(ROOT / "laws") if s.gated]
+    assert len(rev) >= 150
+    assert er.coverage_warnings(qs, laws) == []
+    groups = {item.group for item in rev if item.group is not None}
+    assert groups == {f"{p}{i}" for p in "LB" for i in range(1, 6)}
+    assert sum(1 for item in rev if item.cross_doc) >= 10
+
 
 async def test_run_eval_passes_prefer_laws_fn() -> None:
     repo = await make_repo()

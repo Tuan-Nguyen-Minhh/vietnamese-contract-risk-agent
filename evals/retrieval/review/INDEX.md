@@ -25,13 +25,7 @@ rồi báo lại để áp dụng vào `queries.yaml` (đặt `status`, `reviewe
 | 135/2025/QH15 | [135-2025-qh15.md](135-2025-qh15.md) | 7 |
 | 210/2026/NĐ-CP | [210-2026-nd-cp.md](210-2026-nd-cp.md) | 9 |
 
-Tổng: 152 câu (149 `reviewed`, 3 `rejected`). Lưu ý máy đã phát hiện: q145 kỳ vọng
-Điều 82 Luật Xây dựng 2025 nhưng on_date 2026-06-15 trước hiệu lực 2026-07-01
-(xem cảnh báo trong phiếu 135-2025-qh15).
-
-must_not hiện có 10 câu `reviewed` (q141, q143, q144, q146–q152), spec ≥10. q147–q152
-là câu lọc ngày viết tay ngày 2026-12-16, chưa có phiếu đối chiếu riêng (xem
-`queries.yaml`): q147–q148 sau mốc cắt Luật Thương mại 2005 / BVQLNTD (01/7/2027),
-q149–q152 sau mốc cắt Bộ luật Lao động 2019 (01/3/2027); các câu này đặt `expected: []`
-và chỉ kiểm `must_not`. q042/q136 đã bỏ `must_not` Điều 1 của 293/2025/NĐ-CP vì điều đó
-còn hiệu lực và không phải lọc ngày.
+Tổng: **168 câu** (**165 `reviewed`**, 3 `rejected`: `q044`, `q100`, `q142`).
+- `q001`–`q146`: 146 câu từ 18 phiếu đối chiếu phía trên (`q145` đã cập nhật `on_date: 2026-09-15` ở commit `02b4529`).
+- `q147`–`q152`: 6 câu kiểm lọc ngày viết tay ngày 2026-12-16 (`q147`–`q148` sau mốc cắt Luật Thương mại 2005 / BVQLNTD `01/7/2027`; `q149`–`q152` sau mốc cắt Bộ luật Lao động 2019 `01/3/2027`, đặt `expected: []` và chỉ kiểm `must_not`). Tổng số câu `reviewed` có `must_not` = **10 câu** (`q141, q143, q144, q146–q152`, đạt spec ≥10). `q042`/`q136` đã bỏ `must_not` Điều 1 của `293/2025/NĐ-CP` vì điều đó còn hiệu lực và không phải lọc ngày.
+- `q153`–`q168`: 16 câu bổ sung và đối chiếu trực tiếp nguyên văn `laws/parsed/` ngày 2026-12-19 để phủ đủ các nhóm còn thiếu (`L3`: 3, `B2`: 3, `B3`: 3, `B4`: 3, `B5`: 3, `L2`: +1) và mở rộng câu `cross_doc: true` lên **23 câu** (kèm `contract_type` trên 59 câu phục vụ `--use-prefer-laws`).

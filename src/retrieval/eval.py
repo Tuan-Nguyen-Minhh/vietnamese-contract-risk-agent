@@ -31,6 +31,9 @@ class LawRef(BaseModel):
     article: str
 
 
+_VALID_GROUPS: frozenset[str] = frozenset(f"{p}{i}" for p in "LB" for i in range(1, 6))
+
+
 @lru_cache(maxsize=1)
 def _valid_contract_types() -> frozenset[str]:
     return frozenset(load_codes().contract_types)
@@ -48,6 +51,14 @@ class EvalQuery(BaseModel):
     contract_type: str | None = None
     status: Literal["draft", "reviewed", "rejected"] = "draft"
     reviewed_by: str | None = None
+
+    @field_validator("group")
+    @classmethod
+    def _validate_group(cls, value: str | None) -> str | None:
+        if value is not None and value not in _VALID_GROUPS:
+            valid = ", ".join(sorted(_VALID_GROUPS))
+            raise ValueError(f"group {value!r} không hợp lệ ({valid})")
+        return value
 
     @field_validator("contract_type")
     @classmethod
