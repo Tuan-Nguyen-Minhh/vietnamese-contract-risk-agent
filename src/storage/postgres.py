@@ -33,10 +33,13 @@ def normalize_url(url: str) -> str:
 
 def make_engine(url: str) -> AsyncEngine:
     # statement_cache_size=0: an toàn với pooler PgBouncer (chế độ transaction) của Neon.
+    # Tắt pool_pre_ping (tốn ~1 RTT mỗi lần checkout trên Neon); pool_recycle=240
+    # giữ kết nối dưới ngưỡng idle timeout 5 phút của Neon.
     return create_async_engine(
         normalize_url(url),
         connect_args={"statement_cache_size": 0},
-        pool_pre_ping=True,
+        pool_pre_ping=False,
+        pool_recycle=240,
     )
 
 

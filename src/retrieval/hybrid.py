@@ -242,6 +242,44 @@ class HybridLawStore:
             self._install(new)
         logger.info("law index reloaded: status=%s", new.status)
 
+    async def aclose(self) -> None:
+        close = getattr(self._embedder, "aclose", None)
+        if callable(close):
+            await close()
+
+    async def prewarm_queries(self, queries: list[str], *, batch_size: int = 32) -> None:
+        """Nhúng theo lô các truy vấn chưa có trong cache để các lần `search()` sau trúng cache.
+
+        Lỗi embedding bị nuốt ở đây vì từng lần `search()` sau vẫn sẽ tự lùi về BM25.
+        """
+        if self._snap.status != "ok" or self._mode == "bm25" or self._embedder is None:
+            return
+        pending: list[tuple[str, str]] = []
+        seen: set[str] = set()
+        for raw in queries:
+            q = nfc(raw).strip()
+            if not q:
+                continue
+            key = hashlib.sha256(q.encode("utf-8")).hexdigest()
+            if key in seen or key in self._cache:
+                continue
+            seen.add(key)
+            pending.append((key, q))
+        if not pending:
+            return
+        step = max(1, batch_size)
+        for i in range(0, len(pending), step):
+            chunk = pending[i : i + step]
+            try:
+                vecs = await self._embedder.embed(RETRIEVAL_PURPOSE, [q for _, q in chunk])
+            except EmbeddingUnavailable:
+                return
+            for (key, _), vec in zip(chunk, vecs, strict=True):
+                self._cache[key] = vec
+                self._cache.move_to_end(key)
+            while len(self._cache) > CACHE_SIZE:
+                self._cache.popitem(last=False)
+
     async def _query_vector(self, query: str) -> list[float]:
         assert self._embedder is not None
         key = hashlib.sha256(query.encode("utf-8")).hexdigest()

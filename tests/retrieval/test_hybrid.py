@@ -543,3 +543,21 @@ async def test_cache_cleared_with_snapshot_swap() -> None:
     clock.now += 61
     await store.search("Khoản giả hai", ON, k=5)
     assert emb.calls.count(("retrieval.query", 1)) == 2
+
+
+async def test_prewarm_queries_batches_and_populates_cache() -> None:
+    repo = await make_repo()
+    store, emb, _ = await make_store(repo)
+    await store.prewarm_queries(["Khoản giả hai", "Điều giả một", "Khoản giả hai", "   "])
+    assert emb.calls == [("retrieval.query", 2)]
+    await store.search("Khoản giả hai", ON, k=5)
+    await store.search("Điều giả một", ON, k=5)
+    assert emb.calls == [("retrieval.query", 2)]
+
+
+async def test_prewarm_queries_swallows_embedding_unavailable() -> None:
+    repo = await make_repo()
+    store, emb, _ = await make_store(repo)
+    emb.fail = EmbeddingUnavailable("timeout")
+    await store.prewarm_queries(["Khoản giả hai"])
+    assert emb.calls == [("retrieval.query", 1)]

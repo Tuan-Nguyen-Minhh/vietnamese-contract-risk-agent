@@ -57,6 +57,9 @@ def create_app(settings: Settings, services: Services) -> FastAPI:
                 await task
             if services.run_manager is not None:
                 await services.run_manager.shutdown()
+            close_laws = getattr(services.law_store, "aclose", None)
+            if callable(close_laws):
+                await close_laws()
             if services.engine is not None:
                 await services.engine.dispose()
 

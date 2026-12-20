@@ -1,6 +1,6 @@
 # Handoff — trạng thái và thứ tự việc tiếp theo
 
-Ngày lập: 2026-12-17. Tài liệu này dành cho agent làm việc ở phiên sau: đọc file này trước khi làm tiếp để biết đã có gì, cái gì đang dở và nên làm gì theo thứ tự nào. Nguồn sự thật chi tiết vẫn là `CLAUDE.md`, các spec/plan trong `docs/superpowers/`, ledger `.superpowers/sdd/` và git. Cập nhật cuối: 2026-12-19 (đã commit kết quả sau HNSW, bổ sung + kiểm chứng Step 6 phủ đủ L1–L5/B1–B5 + 23 cross_doc + hỗ trợ `--use-prefer-laws`; đính chính nguyên nhân gốc của độ trễ ~7,2s).
+Ngày lập: 2026-12-17. Tài liệu này dành cho agent làm việc ở phiên sau: đọc file này trước khi làm tiếp để biết đã có gì, cái gì đang dở và nên làm gì theo thứ tự nào. Nguồn sự thật chi tiết vẫn là `CLAUDE.md`, các spec/plan trong `docs/superpowers/`, ledger `.superpowers/sdd/` và git. Cập nhật cuối: 2026-12-20 (đã tối ưu độ trễ Neon/UsageStore/HNSW/B3 batch prewarm, đo 165 câu `--use-prefer-laws` -> `retrieval-2026-12-20.json`, lập phiếu duyệt pháp lý rules đợt 2 `docs/legal-review/2026-12-rules-batch2.md`, dọn 19 checkbox plan agent).
 
 ## 1. Trạng thái tổng quan (đã kiểm chứng 2026-12-19)
 
@@ -9,7 +9,7 @@ Ngày lập: 2026-12-17. Tài liệu này dành cho agent làm việc ở phiên
 | Frontend | Xong 58/58 step, đã merge `main`; chạy mock MSW, **chưa nối backend thật** | Nối API thật khi backend deploy |
 | Agent | Xong 49 step code, đã chạy provider thật 2026-12-16 (exit 0 qua B1–B5) | 19 dòng checkbox "Commit ..." trong plan agent chưa tick (chỉ là sổ sách) |
 | Backend | Xong 34/34 step code; **chưa deploy**, mặc định vẫn dùng fixture giả | Deploy, bật demo mẫu, nối frontend |
-| Kho luật / retrieval | **Xong, đã merge `main` (2026-12-19)**: đủ 18/18 văn bản, 9.398 đoạn đã sync Neon (73 MB); **165 câu `reviewed`** (10 `must_not`, phủ đủ L1–L5 & B1–B5, 23 `cross_doc`, 59 `contract_type`); đo sau HNSW 2026-12-17: recall giữ nguyên, `must_not` 0; giữ `syllable_bigram@1`; đã có `--use-prefer-laws`/`--prefer-bonus` | Tối ưu độ trễ Neon/UsageStore (ưu tiên 2) + chạy quét `--use-prefer-laws` nếu muốn |
+| Kho luật / retrieval | **Xong, đã merge `main` & tối ưu độ trễ (2026-12-20)**: đủ 18/18 văn bản, 9.398 đoạn sync Neon (73 MB); **165 câu `reviewed`** (10 `must_not`, 23 `cross_doc`, 59 `contract_type`); `ef_search=60`, `pool_pre_ping=False`/`pool_recycle=240`, `PostgresUsageStore` AUTOCOMMIT + cache, `httpx` keep-alive + `prewarm_queries` ở B3; `embed` ấm ~702 ms, batch 8 câu 830 ms, `dense_search` ấm ~1.03s; đo 165 câu `--use-prefer-laws` (`retrieval-2026-12-20.json`): `must_not` 0, hybrid r@10 0.932, dense mean 1649–1743 ms | Xem xét hạ `PREFER_BONUS` (1/65 đang lấn át văn bản ngoài `law_priority.yaml`, đặc biệt ở nhánh `dense` với `293/2025/NĐ-CP`) |
 | Quy tắc / checklist | 3 quy tắc đợt 1 (`rules/illegal/TM-301-PENALTY-CAP.yaml`, 2 quy tắc unfavorable); `checklists/` trống | Plan rules Task 10–11 (cần người dùng duyệt pháp lý) |
 | Eval | Có code Task 1–11; 12 hợp đồng (mb/ld/dv + clean) đã soạn nhưng **cả 41 nhãn còn `draft`**; thiếu `tm-`/`tt-`/`vay-` và `rb-01..03`; `evals/judge/calibration.yaml` trống; chưa có baseline | Plan eval Task 12–15 |
 | Kiểm chứng | `pytest`: 1332 passed, 46 skipped; `mypy`: sạch 130 file; `ruff`: sạch; frontend `vitest`: 132 passed | Chạy lại sau mỗi thay đổi |
@@ -70,13 +70,23 @@ Sau HNSW 2026-12-17 (`evals/results/retrieval-2026-12-17.json`, cùng 149 câu, 
 
 Điểm yếu recall (hybrid, `syllable_bigram`): `91/2015/QH13` r@10 0.778, `143/2025/QH15` r@10 0.667, `91/2025/QH15` 0.875, `210/2026/NĐ-CP` 0.889, `356/2025/NĐ-CP` 0.800 (đủ bảng trong README Phụ lục A).
 
+Sau tối ưu độ trễ 2026-12-20 (`evals/results/retrieval-2026-12-20.json`, 165 câu reviewed, `syllable_bigram@1`, `--use-prefer-laws`, `prefer_bonus=1/65`):
+
+| mode | recall@5 | recall@10 | MRR | must_not vi phạm | dense mean/p95 |
+|---|---|---|---|---|---|
+| bm25 | 0.665 | 0.708 | 0.568 | 0 | — |
+| dense | 0.832 | 0.888 | 0.719 | 0 | 1743 / 2008 ms |
+| hybrid | 0.832 | 0.932 | 0.747 | 0 | 1649 / 1799 ms |
+
+- Lưu ý quan trọng: `dense_latency_ms` trong `HybridLawStore` gộp cả `embed()` lẫn `dense_search()`. Với `PREFER_BONUS = 1/65 ≈ 0.01538` gần bằng điểm rank #1 một nhánh (`1/61 ≈ 0.01639`), nhánh `dense` bị đẩy `293/2025/NĐ-CP` (không có trong `rules/law_priority.yaml`) xuống r@10 = 0.0 (hybrid r@10 vẫn 0.833). Đề xuất người dùng cân nhắc hạ `PREFER_BONUS` (ví dụ `0.002–0.004`) và bổ sung các nghị định chuyên ngành vào `rules/law_priority.yaml`.
+
 ## 5. Thứ tự việc tiếp theo (đề xuất)
 
 | Ưu tiên | Việc | Ghi chú |
 |---|---|---|
 | 0 | ~~**Chốt và commit working tree**~~ — **xong 2026-12-17** | Đã merge `main` 2026-12-19 |
 | 1 | ~~**Plan law-retrieval Step 6–9**~~ — **xong & đã merge `main` 2026-12-19** (165 câu reviewed phủ đủ L1–L5/B1–B5, 23 cross_doc, `--use-prefer-laws`/`--prefer-bonus`, 1332 passed, mypy/ruff sạch) | Xong |
-| 2 | **Tối ưu độ trễ retrieval trên Neon + Cloudflare `bge-m3` (không đổi model free):** (a) tắt `pool_pre_ping` (dùng `pool_recycle=240`) + `AUTOCOMMIT` hoặc cache/batch `PostgresUsageStore` (vì backend chạy 1 worker) → cắt `embed()` từ **7,25 s → ~205–450 ms**; (b) gộp HNSW `set_config` vào 1 câu SQL + chỉnh `ef_search` (40/60 dùng Index Scan 1,8 ms thay vì 100 bị Seq Scan 46 ms) → cắt `dense_search` từ **2,18 s → ~243 ms**; (c) giữ chung `httpx.AsyncClient` keep-alive + batch `embed` trong `b3._collect_law_hints` (8 câu chỉ 181 ms thay vì 8 lượt tuần tự) | Đã có số liệu kiểm chứng thật từ các probe ngày 2026-12-16 (`embed_latency_probe.py`, `probe_usage_store.py`, `probe_neon.py`, `probe_hnsw_matrix.py`, `probe_opt.py`, `probe_settings.py`) |
+| 2 | ~~**Tối ưu độ trễ retrieval trên Neon + Cloudflare `bge-m3`**~~ — **xong 2026-12-20** (`pool_pre_ping=False`/`pool_recycle=240`, `PostgresUsageStore` AUTOCOMMIT + cache, HNSW `ef_search=60` gộp `set_config`, `httpx` keep-alive, `HybridLawStore.prewarm_queries` ở B3 + hook `aclose()`; benchmark ấm: `embed` 701,7 ms, batch 8 câu 830,4 ms, `dense_search` ~1.034 ms, `hybrid` cached vec ~1.397 ms; eval 165 câu `--use-prefer-laws` tại `evals/results/retrieval-2026-12-20.json`: `must_not` 0, hybrid r@5 0.832 / r@10 0.932 / MRR 0.747, dense mean 1649–1743 ms — **phát hiện quan trọng:** `PREFER_BONUS = 1/65 = 0.01538` gần bằng điểm rank 1 một nhánh `1/61 = 0.01639`, làm `293/2025/NĐ-CP` (không nằm trong `rules/law_priority.yaml`) tụt về 0.0 ở nhánh `dense` và kéo hybrid MRR/r@5 xuống; đề xuất người dùng quyết định hạ `PREFER_BONUS` và bổ sung nghị định vào `law_priority.yaml`) | Xong (lưu ý tuning `PREFER_BONUS`) |
 | 3 | **Eval Task 12:** người dùng duyệt 9 phiếu `docs/eval/review/*.md` (41 nhãn) → chuyển `reviewed` → commit batch 1 → chạy `run --split dev --repeats 3 --trace-content`, triage, chốt baseline, thêm bảng eval vào README, promote 3 hợp đồng mẫu vào `samples/` | Không phụ thuộc quy tắc đợt 2; tạo bằng chứng chất lượng cho CV |
 | 4 | **Rules Task 10–11:** viết `docs/legal-review/2026-12-rules-batch2.md` kèm nguồn vbpl, người dùng duyệt → viết 5–6 quy tắc đợt 2 + 3 checklist → `validate.py --strict` → commit | Quyết định pháp lý phải do người dùng duyệt (CLAUDE.md §12) |
 | 5 | **Eval Task 13–15:** bổ sung `tm-`/`tt-`/`vay-`, `clean`, `rb`; duyệt nhãn; điền `evals/judge/calibration.yaml`; chạy lại eval + baseline đầy đủ | Chờ rules đợt 2 cho coverage checklist |

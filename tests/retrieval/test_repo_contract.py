@@ -25,6 +25,7 @@ from src.retrieval.chunking import Chunk, build_chunks
 from src.retrieval.corpus import load_corpus
 from src.retrieval.models import ArticleVersion, LawSource, make_version_id
 from src.retrieval.repo import (
+    HNSW_EF_SEARCH,
     HNSW_SESSION_SETTINGS,
     IndexMeta,
     LawRepo,
@@ -411,9 +412,11 @@ def test_migration_0002_matches_law_tables() -> None:
 
 
 def test_hnsw_session_settings_enable_iterative_scan() -> None:
-    joined = " ".join(HNSW_SESSION_SETTINGS)
-    assert "hnsw.iterative_scan = 'strict_order'" in joined
-    assert "hnsw.ef_search = 100" in joined
+    assert HNSW_EF_SEARCH == 60
+    assert len(HNSW_SESSION_SETTINGS) == 1
+    sql = HNSW_SESSION_SETTINGS[0]
+    assert "set_config('hnsw.iterative_scan', 'strict_order', true)" in sql
+    assert "set_config('hnsw.ef_search', '60', true)" in sql
 
 
 def test_migration_0003_creates_hnsw_index() -> None:

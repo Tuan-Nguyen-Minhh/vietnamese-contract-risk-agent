@@ -39,6 +39,8 @@ def test_normalize_url_and_engine() -> None:
     assert normalize_url("postgresql+asyncpg://u@h/db") == "postgresql+asyncpg://u@h/db"
     eng = make_engine("postgresql://u:p@h/db")
     assert eng.url.drivername == "postgresql+asyncpg"
+    assert eng.sync_engine.pool._pre_ping is False
+    assert eng.sync_engine.pool._recycle == 240
 
 
 def test_migration_matches_metadata() -> None:

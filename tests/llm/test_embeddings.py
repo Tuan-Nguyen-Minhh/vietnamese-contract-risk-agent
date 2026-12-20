@@ -494,6 +494,38 @@ def test_estimate_tokens_is_public() -> None:
     assert estimate_tokens(["bí mật"]) == len("bí mật") // 3 + 1
 
 
+async def test_owned_http_client_reused_and_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EMB_KEY", "k")
+    seen_http: list[httpx.AsyncClient] = []
+    vec = [1.0] + [0.0] * 1023
+
+    class _FakeEmbeddings:
+        async def create(self, **_: object) -> object:
+            class _Item:
+                index = 0
+                embedding = vec
+
+            class _Resp:
+                data = [_Item()]
+
+            return _Resp()
+
+    class _FakeOpenAI:
+        def __init__(self, *, http_client: httpx.AsyncClient, **_: object) -> None:
+            seen_http.append(http_client)
+            self.embeddings = _FakeEmbeddings()
+
+    monkeypatch.setattr("src.llm.embeddings.AsyncOpenAI", _FakeOpenAI)
+    c = OpenAICompatEmbeddingClient(_cfg(), InMemoryUsageStore(), MemoryTraceSink())
+    await c.embed("retrieval.query", ["một"])
+    await c.embed("retrieval.query", ["hai"])
+    assert len(seen_http) == 2
+    assert seen_http[0] is seen_http[1]
+    assert not seen_http[0].is_closed
+    await c.aclose()
+    assert seen_http[0].is_closed
+
+
 # ------------------------------------------------------------------ fake
 
 async def test_fake_deterministic_and_normalized() -> None:

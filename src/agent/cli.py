@@ -441,6 +441,9 @@ async def _run(args: argparse.Namespace) -> int:
                     await asyncio.to_thread(sub.close)
                 except Exception:
                     pass
+        close_laws = getattr(law_store, "aclose", None)
+        if callable(close_laws):
+            await close_laws()
         if engine is not None:
             await engine.dispose()
 

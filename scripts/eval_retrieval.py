@@ -123,8 +123,12 @@ async def _default_build(args: argparse.Namespace) -> EvalEnv:
             prefer_bonus=bonus,
         )
 
+    async def _close() -> None:
+        await embedder.aclose()
+        await engine.dispose()
+
     laws = [s.law for s in load_sources(args.laws_dir) if s.gated]
-    return EvalEnv(make_store, meta, laws, bonus, engine.dispose)
+    return EvalEnv(make_store, meta, laws, bonus, _close)
 
 
 async def amain(argv: list[str] | None = None, *, build: BuildFn = _default_build) -> int:

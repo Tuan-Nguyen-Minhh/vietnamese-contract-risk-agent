@@ -87,10 +87,23 @@ class OpenAICompatEmbeddingClient:
         self._trace = trace
         self.dim = dim
         self._http = http_client
+        self._owned_http: httpx.AsyncClient | None = None
         self._clock = clock
         self._timeout_s = timeout_s
         # Model theo đầu route index (config đã bảo đảm mọi provider trong route cùng model).
         self.model = self._by_name[cfg.routes["retrieval.index"][0]].model
+
+    def _http_client(self) -> httpx.AsyncClient:
+        if self._http is not None:
+            return self._http
+        if self._owned_http is None or self._owned_http.is_closed:
+            self._owned_http = httpx.AsyncClient(timeout=self._timeout_s)
+        return self._owned_http
+
+    async def aclose(self) -> None:
+        if self._owned_http is not None and not self._owned_http.is_closed:
+            await self._owned_http.aclose()
+        self._owned_http = None
 
     def _provider_for(self, purpose: str) -> EmbeddingProviderConfig:
         route = self._cfg.routes.get(purpose)
@@ -145,32 +158,28 @@ class OpenAICompatEmbeddingClient:
         client = AsyncOpenAI(
             base_url=provider.base_url,
             api_key=api_key,
-            http_client=self._http,  # type: ignore[arg-type]
+            http_client=self._http_client(),  # type: ignore[arg-type]
             timeout=self._timeout_s,
             max_retries=0,  # retry tự quản: đúng 1 lần
         )
-        try:
-            response = None
-            for attempt in range(2):
-                try:
-                    response = await client.embeddings.create(model=provider.model, input=texts)
-                    break
-                except openai.RateLimitError as exc:
-                    raise EmbeddingUnavailable("rate_limited") from exc
-                except openai.APITimeoutError as exc:
-                    if attempt == 1:
-                        raise EmbeddingUnavailable("timeout") from exc
-                except openai.APIStatusError as exc:
-                    if exc.status_code < 500 or attempt == 1:
-                        raise EmbeddingUnavailable("error") from exc
-                except openai.APIConnectionError as exc:
-                    if attempt == 1:
-                        raise EmbeddingUnavailable("error") from exc
-                except Exception as exc:
+        response = None
+        for attempt in range(2):
+            try:
+                response = await client.embeddings.create(model=provider.model, input=texts)
+                break
+            except openai.RateLimitError as exc:
+                raise EmbeddingUnavailable("rate_limited") from exc
+            except openai.APITimeoutError as exc:
+                if attempt == 1:
+                    raise EmbeddingUnavailable("timeout") from exc
+            except openai.APIStatusError as exc:
+                if exc.status_code < 500 or attempt == 1:
                     raise EmbeddingUnavailable("error") from exc
-        finally:
-            if self._http is None:
-                await client.close()
+            except openai.APIConnectionError as exc:
+                if attempt == 1:
+                    raise EmbeddingUnavailable("error") from exc
+            except Exception as exc:
+                raise EmbeddingUnavailable("error") from exc
         if response is None or len(response.data) != len(texts):
             raise EmbeddingUnavailable("bad_vector")
 

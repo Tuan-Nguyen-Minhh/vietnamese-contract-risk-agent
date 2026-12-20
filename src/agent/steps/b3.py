@@ -252,6 +252,7 @@ async def _collect_law_hints(
     hints: dict[str, list[ArticleHit]] = {}
     search_k = ctx.deps.config.search_k
     seen: set[str] = set()
+    targets: list[tuple[str, Clause]] = []
     for item in items:
         for clause_id in item.clause_ids:
             if clause_id in seen:
@@ -260,21 +261,29 @@ async def _collect_law_hints(
             if clause is None:
                 continue
             seen.add(clause_id)
-            outcome = await ctx.runner.run(
-                "search_law",
-                {
-                    "query": clause.text[:QUERY_MAX_CHARS],
-                    "k": search_k,
-                    "clause_label": clause.label,
-                },
-                step="B3",
-                by="code",
-                allowed=B3_ALLOWED,
-            )
-            if outcome.ok and isinstance(outcome.output, SearchLawOutput):
-                hints[clause_id] = list(outcome.output.hits)
-            else:
-                hints[clause_id] = []
+            targets.append((clause_id, clause))
+
+    store = getattr(ctx.tool_ctx.deps, "law_store", None) or getattr(ctx.deps, "law_store", None)
+    prewarm = getattr(store, "prewarm_queries", None)
+    if callable(prewarm) and targets:
+        await prewarm([clause.text[:QUERY_MAX_CHARS] for _, clause in targets])
+
+    for clause_id, clause in targets:
+        outcome = await ctx.runner.run(
+            "search_law",
+            {
+                "query": clause.text[:QUERY_MAX_CHARS],
+                "k": search_k,
+                "clause_label": clause.label,
+            },
+            step="B3",
+            by="code",
+            allowed=B3_ALLOWED,
+        )
+        if outcome.ok and isinstance(outcome.output, SearchLawOutput):
+            hints[clause_id] = list(outcome.output.hits)
+        else:
+            hints[clause_id] = []
     return hints
 
 

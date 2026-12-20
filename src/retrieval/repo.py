@@ -77,12 +77,14 @@ def _valid_on(on_date: date) -> sa.ColumnElement[bool]:
 
 
 # GUC phiên cho index HNSW (pgvector ≥ 0.8, spec kho luật §8.2). `strict_order` giữ đúng thứ
-# tự khoảng cách sau khi iterative scan bỏ các dòng bị lọc ngày/model; `ef_search` cao hơn
-# mặc định 40 để recall@k gần với quét tuần tự.
-HNSW_EF_SEARCH = 100
+# tự khoảng cách sau khi iterative scan bỏ các dòng bị lọc ngày/model; `ef_search = 60` cho
+# recall@10 bằng quét tuần tự / ef=100 (0.9586) và giữ Index Scan trên Neon.
+# Gộp hai set_config vào một câu SELECT để tiết kiệm 1 RTT; KHÔNG nhét vào CTE của truy vấn
+# chính dưới AUTOCOMMIT (Postgres có thể chạy CTE sau hnswbeginscan).
+HNSW_EF_SEARCH = 60
 HNSW_SESSION_SETTINGS: tuple[str, ...] = (
-    "SET LOCAL hnsw.iterative_scan = 'strict_order'",
-    f"SET LOCAL hnsw.ef_search = {HNSW_EF_SEARCH}",
+    "SELECT set_config('hnsw.iterative_scan', 'strict_order', true), "
+    f"set_config('hnsw.ef_search', '{HNSW_EF_SEARCH}', true)",
 )
 
 
@@ -109,13 +111,15 @@ def dense_search_stmt(
 class PgLawRepo:
     def __init__(self, engine: AsyncEngine) -> None:
         self._engine = engine
+        # Truy vấn chỉ đọc 1 câu dùng AUTOCOMMIT để tránh BEGIN/ROLLBACK thừa trên Neon.
+        self._ac = engine.execution_options(isolation_level="AUTOCOMMIT")
 
     async def meta(self) -> IndexMeta | None:
         m = t.law_index_meta.c
         stmt = sa.select(
             m.corpus_hash, m.embedding_model, m.dim, m.tokenizer, m.chunk_count, m.synced_at
         ).where(m.id == 1)
-        async with self._engine.connect() as conn:
+        async with self._ac.connect() as conn:
             row = (await conn.execute(stmt)).one_or_none()
         if row is None:
             return None
@@ -145,7 +149,7 @@ class PgLawRepo:
             .select_from(t.law_chunks.join(t.law_article_versions, v.version_id == c.version_id))
             .order_by(c.id)
         )
-        async with self._engine.connect() as conn:
+        async with self._ac.connect() as conn:
             rows = (await conn.execute(stmt)).all()
         return [
             ChunkRow(
@@ -183,7 +187,7 @@ class PgLawRepo:
             )
             .where(_valid_on(on_date))
         )
-        async with self._engine.connect() as conn:
+        async with self._ac.connect() as conn:
             return int((await conn.execute(stmt)).scalar_one())
 
     def _version_cols(self) -> list[sa.ColumnElement[object]]:
@@ -246,7 +250,7 @@ class PgLawRepo:
             .where(sa.tuple_(v.law, v.article).in_(pairs), _valid_on(on_date))
             .order_by(v.law, v.article, v.effective_from.desc())
         )
-        async with self._engine.connect() as conn:
+        async with self._ac.connect() as conn:
             rows = (await conn.execute(stmt)).all()
         out: dict[tuple[str, str], tuple[ArticleVersion, LawSource]] = {}
         for r in rows:

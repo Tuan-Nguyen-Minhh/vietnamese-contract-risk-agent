@@ -83,3 +83,74 @@ def test_incr_stmt_sql_adds_amount() -> None:
     assert 'ON CONFLICT (provider, "window", window_start) DO UPDATE' in sql
     assert "SET count = (llm_usage.count + %(count_1)s" in sql
     assert "RETURNING llm_usage.count" in sql
+
+
+class _FakeResult:
+    def __init__(self, value: int | None) -> None:
+        self._value = value
+
+    def scalar_one(self) -> int:
+        assert self._value is not None
+        return self._value
+
+    def scalar_one_or_none(self) -> int | None:
+        return self._value
+
+
+class _FakeConn:
+    def __init__(self, engine: "_FakeEngine") -> None:
+        self._engine = engine
+
+    async def __aenter__(self) -> "_FakeConn":
+        return self
+
+    async def __aexit__(self, *_: object) -> None:
+        return None
+
+    async def execute(self, stmt: object) -> _FakeResult:
+        sql = str(stmt)
+        self._engine.executed.append(sql)
+        if sql.startswith("INSERT"):
+            self._engine.value += 1
+            return _FakeResult(self._engine.value)
+        if sql.startswith("DELETE"):
+            return _FakeResult(None)
+        return _FakeResult(self._engine.value)
+
+
+class _FakeEngine:
+    def __init__(self, initial: int = 0) -> None:
+        self.value = initial
+        self.executed: list[str] = []
+        self.isolation_levels: list[str | None] = []
+
+    def execution_options(self, *, isolation_level: str | None = None) -> "_FakeEngine":
+        self.isolation_levels.append(isolation_level)
+        return self
+
+    def connect(self) -> _FakeConn:
+        return _FakeConn(self)
+
+
+async def test_postgres_usage_store_autocommit_and_cache() -> None:
+    eng = _FakeEngine(initial=7)
+    store = PostgresUsageStore(eng)  # type: ignore[arg-type]
+    assert eng.isolation_levels == ["AUTOCOMMIT"]
+
+    # First get hits DB; repeat hits cache.
+    assert await store.get("cf", "day", 100) == 7
+    assert await store.get("cf", "day", 100) == 7
+    assert len(eng.executed) == 1
+
+    # incr writes through and updates cache so subsequent get makes 0 DB calls.
+    assert await store.incr("cf", "day", 100) == 8
+    assert len(eng.executed) == 2
+    assert await store.get("cf", "day", 100) == 8
+    assert len(eng.executed) == 2
+
+    # delete_before evicts older cached keys.
+    await store.delete_before(200)
+    assert len(eng.executed) == 3
+    eng.value = 0
+    assert await store.get("cf", "day", 100) == 0
+    assert len(eng.executed) == 4

@@ -687,3 +687,50 @@ async def test_answer_for_truncated_request_is_rejected_as_unknown() -> None:
     assert rejected[0]["reason"] == "unknown_request"
     assert rejected[0]["request_id"] is None
     assert ctx.findings == {}
+
+
+async def test_collect_law_hints_prewarms_unique_queries_once() -> None:
+    clauses = [
+        _clause("c1", "Điều khoản phạt vi phạm thứ nhất."),
+        _clause("c2", "Điều khoản phạt vi phạm thứ hai."),
+    ]
+    ctx, _sink, _trace = _make(
+        FakeLLM(script={"b3.loop": [FakeLLM.json({"findings": []})]}), clauses, window=None
+    )
+    prewarm_calls: list[list[str]] = []
+
+    class _PrewarmStore:
+        def __init__(self, inner: object) -> None:
+            self._inner = inner
+
+        async def prewarm_queries(self, queries: list[str]) -> None:
+            prewarm_calls.append(list(queries))
+
+        def __getattr__(self, name: str) -> object:
+            return getattr(self._inner, name)
+
+    wrapped = _PrewarmStore(ctx.deps.law_store)
+    ctx.deps.law_store = wrapped  # type: ignore[assignment]
+    ctx.tool_ctx.deps = wrapped  # type: ignore[assignment]
+
+    plan = Plan(
+        items=[
+            PlanItem(
+                clause_ids=["c1", "c2"],
+                topic="phat",
+                checks=["illegal"],
+                reason="test",
+            ),
+            PlanItem(
+                clause_ids=["c1"],
+                topic="khac",
+                checks=["illegal"],
+                reason="dup",
+            ),
+        ],
+        prefer_laws=[],
+    )
+    await run_b3(ctx, _b1_for(clauses), plan)
+
+    assert len(prewarm_calls) == 1
+    assert prewarm_calls[0] == [clauses[0].text, clauses[1].text]
