@@ -7,12 +7,12 @@ Ngày lập: 2026-12-17. Tài liệu này dành cho agent làm việc ở phiên
 | Mảng | Trạng thái | Còn lại |
 |---|---|---|
 | Frontend | Xong 58/58 step, đã merge `main`; chạy mock MSW, **chưa nối backend thật** | Nối API thật khi backend deploy |
-| Agent | Xong 49 step code, đã chạy provider thật 2026-12-16 (exit 0 qua B1–B5) | 19 dòng checkbox "Commit ..." trong plan agent chưa tick (chỉ là sổ sách) |
+| Agent | Xong 49 step code, đã chạy provider thật 2026-12-16 (exit 0 qua B1–B5); 19 checkbox commit trong plan đã tick (squash `1e1da22` / PR #3 `dddfc28`) | — |
 | Backend | Xong 34/34 step code; **chưa deploy**, mặc định vẫn dùng fixture giả | Deploy, bật demo mẫu, nối frontend |
 | Kho luật / retrieval | **Xong, đã merge `main` & tối ưu độ trễ (2026-12-20)**: đủ 18/18 văn bản, 9.398 đoạn sync Neon (73 MB); **165 câu `reviewed`** (10 `must_not`, 23 `cross_doc`, 59 `contract_type`); `ef_search=60`, `pool_pre_ping=False`/`pool_recycle=240`, `PostgresUsageStore` AUTOCOMMIT + cache, `httpx` keep-alive + `prewarm_queries` ở B3; `embed` ấm ~702 ms, batch 8 câu 830 ms, `dense_search` ấm ~1.03s; đo 165 câu `--use-prefer-laws` (`retrieval-2026-12-20.json`): `must_not` 0, hybrid r@10 0.932, dense mean 1649–1743 ms | Xem xét hạ `PREFER_BONUS` (1/65 đang lấn át văn bản ngoài `law_priority.yaml`, đặc biệt ở nhánh `dense` với `293/2025/NĐ-CP`) |
 | Quy tắc / checklist | 3 quy tắc đợt 1 (`rules/illegal/TM-301-PENALTY-CAP.yaml`, 2 quy tắc unfavorable); `checklists/` trống; đã lập phiếu duyệt pháp lý Task 10 (`docs/legal-review/2026-12-rules-batch2.md`) | Chờ người dùng duyệt phiếu Task 10 để sang Task 11 |
 | Eval | Có code Task 1–11; 12 hợp đồng (mb/ld/dv + clean) đã soạn nhưng **cả 41 nhãn còn `draft`**; thiếu `tm-`/`tt-`/`vay-` và `rb-01..03`; `evals/judge/calibration.yaml` trống; chưa có baseline | Plan eval Task 12–15 |
-| Kiểm chứng | `pytest`: 1332 passed, 46 skipped; `mypy`: sạch 130 file; `ruff`: sạch; frontend `vitest`: 132 passed | Chạy lại sau mỗi thay đổi |
+| Kiểm chứng | `pytest`: 1337 passed, 46 skipped; `mypy`: sạch 130 file; `ruff`: sạch; `evals validate`: exit 0 (chỉ warning); `rules validate`: exit 0; frontend `vitest`: 132 passed | Chạy lại sau mỗi thay đổi |
 
 ### Lưu ý môi trường
 
@@ -91,19 +91,19 @@ Sau tối ưu độ trễ 2026-12-20 (`evals/results/retrieval-2026-12-20.json`,
 | 4 | **Rules Task 10–11:** **Task 10 xong 2026-12-20** — đã lập `docs/legal-review/2026-12-rules-batch2.md` đối chiếu nguyên văn `laws/parsed/` + `laws/sources.yaml`/`laws/effective/`; chờ người dùng duyệt (`reviewed_by`, `reviewed_at`) rồi mới làm Task 11 (5–6 quy tắc đợt 2 + 3 checklist → `validate.py --strict`) | Quyết định pháp lý phải do người dùng duyệt (CLAUDE.md §12) |
 | 5 | **Eval Task 13–15:** bổ sung `tm-`/`tt-`/`vay-`, `clean`, `rb`; duyệt nhãn; điền `evals/judge/calibration.yaml`; chạy lại eval + baseline đầy đủ | Chờ rules đợt 2 cho coverage checklist |
 | 6 | **Deploy backend + nối frontend thật:** deploy backend (nền tảng free + Neon), bật demo mẫu, đổi frontend từ MSW sang API thật, smoke test bằng `samples/`, cập nhật link demo + bảng eval vào README | Mục tiêu cuối của repo |
-| 7 | **Dọn sổ sách:** tick 19 dòng commit còn sót trong `docs/superpowers/plans/2026-12-03-agent.md`, cập nhật trạng thái cuối, xoá worktree/nhánh cũ nếu không dùng | Không ảnh hưởng code |
+| 7 | ~~**Dọn sổ sách:**~~ — **xong 2026-12-20** (tick 19 checkbox commit trong `docs/superpowers/plans/2026-12-03-agent.md` — đều nằm trong squash `1e1da22` / PR #3 `dddfc28`; cập nhật số liệu kiểm chứng mới) | Xong |
 
 ## 6. Việc cần người dùng quyết
 
 1. ~~Push/merge `feat/law-retrieval` vào `main`~~ — **đã xong 2026-12-19**.
-2. Duyệt 41 nhãn eval batch 1 (`docs/eval/review/*.md`) và phiếu pháp lý rules đợt 2.
-3. Chốt triển khai tối ưu độ trễ Neon/UsageStore + `dense_search` + batch `b3` (mục 5 ưu tiên 2, giữ nguyên model Cloudflare `bge-m3` free).
+2. Duyệt 41 nhãn eval batch 1 (`docs/eval/review/*.md`) và phiếu pháp lý rules đợt 2 (`docs/legal-review/2026-12-rules-batch2.md`, điền `reviewed_by`, `reviewed_at` + chốt 7 câu `[CHỜ QUYẾT]` để mở khóa Task 11).
+3. ~~Chốt triển khai tối ưu độ trễ Neon/UsageStore + `dense_search` + batch `b3`~~ — **đã xong 2026-12-20**. Mới phát sinh: quyết định có hạ `PREFER_BONUS` (hiện `1/65 ≈ 0.01538` gần bằng rank #1 một nhánh `1/61 ≈ 0.01639`, làm `293/2025/NĐ-CP` tụt về 0.0 ở nhánh `dense`) và bổ sung các nghị định chuyên ngành vào `rules/law_priority.yaml`.
 4. Thời điểm deploy backend.
 
 ## 7. Lệnh kiểm chứng nhanh
 
 ```powershell
-.venv/Scripts/python.exe -m pytest -q          # 1332 passed, 46 skipped (khi không có TEST_DATABASE_URL)
+.venv/Scripts/python.exe -m pytest -q          # 1337 passed, 46 skipped (khi không có TEST_DATABASE_URL)
 .venv/Scripts/python.exe -m mypy               # sạch 130 file
 uv run ruff check .                            # sạch
 uv run python -m src.evals.cli validate        # chỉ còn warning
