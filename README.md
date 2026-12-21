@@ -10,7 +10,7 @@ Mỗi vấn đề đều chỉ rõ vị trí trong hợp đồng, trích nguyên
 > **Lưu ý:** Kết quả của agent chỉ mang tính tham khảo, **không thay thế ý kiến tư vấn của luật sư**. Văn bản pháp luật thay đổi thường xuyên, luôn kiểm tra hiệu lực văn bản trước khi áp dụng.
 
 <p align="center">
-  <img src="docs/assets/architecture.gif" alt="Kiến trúc tổng thể vietnamese-contract-risk-agent" width="100%" />
+  <img src="docs/assets/architecture.svg" alt="Kiến trúc tổng thể vietnamese-contract-risk-agent" width="100%" />
 </p>
 <p align="center">
   <sub>Kiến trúc tổng thể hệ thống · Chi tiết kỹ thuật: <a href="docs/architecture.md">docs/architecture.md</a> · <a href="docs/tech-stack.md">docs/tech-stack.md</a></sub>
@@ -47,7 +47,7 @@ Mỗi vấn đề đều chỉ rõ vị trí trong hợp đồng, trích nguyên
 ## 1. Trải nghiệm người dùng
 
 <p align="center">
-  <img src="docs/assets/user-flow.gif" alt="Luồng trải nghiệm người dùng từ Upload đến Báo cáo và Hỏi tiếp" width="100%" />
+  <img src="docs/assets/user-flow.svg" alt="Luồng trải nghiệm người dùng từ Upload đến Báo cáo và Hỏi tiếp" width="100%" />
 </p>
 
 1. **Upload** file `.docx` hoặc `.pdf` có lớp chữ. Bản scan cần OCR, chưa hỗ trợ.
@@ -264,7 +264,7 @@ Vì vậy, mọi văn bản luật và mọi quy tắc đều có **khoảng hi�
 ### 5.1. Luồng xử lý khi upload
 
 <p align="center">
-  <img src="docs/assets/agent-pipeline.gif" alt="Luồng xử lý bên trong AI Agent B1 đến B5" width="100%" />
+  <img src="docs/assets/agent-pipeline.svg" alt="Luồng xử lý bên trong AI Agent B1 đến B5" width="100%" />
 </p>
 
 Nguyên tắc thiết kế là **code giữ khung và quyết định cuối, LLM tự quyết bên trong khung**. Agent tự chạy một mạch từ **B1 → B5** mà không dừng lại hỏi giữa chừng:
@@ -304,7 +304,7 @@ Quy tắc nào kiểm được bằng code thì thực thi bằng code; prompt c
 ### 5.4. Kho luật & tìm kiếm kết hợp (Hybrid RAG)
 
 <p align="center">
-  <img src="docs/assets/hybrid-rag.gif" alt="Luồng tra cứu kho luật kết hợp Hybrid RAG" width="100%" />
+  <img src="docs/assets/hybrid-rag.svg" alt="Luồng tra cứu kho luật kết hợp Hybrid RAG" width="100%" />
 </p>
 
 - **Nguồn chuẩn:** 18 văn bản luật dạng YAML trong `laws/` được nạp qua pipeline `fetch → parse → validate → review → sync_db` thành **9.398 đoạn** trên PostgreSQL (Neon, 73 MB).
@@ -313,7 +313,7 @@ Quy tắc nào kiểm được bằng code thì thực thi bằng code; prompt c
 ### 5.5. Luồng sự kiện SSE & nối lại không mất dữ liệu
 
 <p align="center">
-  <img src="docs/assets/sse-stream.gif" alt="Luồng sự kiện SSE ghi Postgres trước và nối lại bằng after_seq" width="100%" />
+  <img src="docs/assets/sse-stream.svg" alt="Luồng sự kiện SSE ghi Postgres trước và nối lại bằng after_seq" width="100%" />
 </p>
 
 - **Ghi DB trước, đẩy sau:** mọi sự kiện (`step_started`, `tool_call`, `finding`, `finding_retracted`, `run_finished`...) được gắn `seq` tăng dần, ghi vào bảng `run_events` trên PostgreSQL trước rồi mới đẩy qua `Broadcaster` trong bộ nhớ.
@@ -369,7 +369,7 @@ vietnamese-contract-risk-agent/
 ├── scripts/             # Pipeline nạp luật (fetch/parse/validate/sync_db) & eval
 ├── evals/               # Bộ câu hỏi retrieval (165 câu) & hợp đồng có đáp án
 ├── samples/             # Hợp đồng mẫu cho chế độ demo
-├── docs/                # Kiến trúc, tech-stack, spec/plan và sơ đồ GIF
+├── docs/                # Kiến trúc, tech-stack, spec/plan và sơ đồ SVG động
 └── tests/               # 1.383 test Python (pytest) + 132 test Frontend (vitest)
 ```
 
