@@ -34,9 +34,9 @@ labels:
     giá trị phần nghĩa vụ bị vi phạm; điều khoản đặt mức phạt 10,5% vi phạm quy định
     này.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: mb-02-l5
   category: illegal
   group: L5
@@ -53,9 +53,9 @@ labels:
     dung vi phạm điều cấm của luật thì vô hiệu; điều khoản quy định mục đích buôn
     bán chất cấm vi phạm điều cấm của luật.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: mb-02-l2
   category: illegal
   group: L2
@@ -69,13 +69,15 @@ labels:
   rule_id: null
   disadvantaged: []
   severity: critical
-  rationale: Khoản 1 Điều 11 Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 quy định dữ
-    liệu cá nhân được thu thập phải được sự đồng ý của chủ thể dữ liệu trước khi thu
-    thập; điều khoản cho phép thu thập mà không cần đồng ý vi phạm quy định này.
+  rationale: Khoản 1 Điều 11 Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 quy định việc
+    thu thập dữ liệu cá nhân (trong hợp đồng giữa hai doanh nghiệp là dữ liệu cá nhân
+    của người đại diện, nhân sự Bên B) phải được sự đồng ý của chủ thể dữ liệu, trừ
+    trường hợp pháp luật có quy định khác (Điều 19); điều khoản cho phép thu thập,
+    sử dụng không cần đồng ý vi phạm quy định này.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: mb-02-b1
   category: unfavorable
   group: B1
@@ -91,9 +93,9 @@ labels:
   rationale: Điều khoản đặt điều kiện thanh toán trước 100% và từ chối quyền hoàn
     tiền khi hàng không đạt chất lượng, gây thiệt hại cho Bên B.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: mb-02-b5
   category: unfavorable
   group: B5
@@ -112,9 +114,9 @@ labels:
     3 tháng cho số lượng, 6 tháng cho chất lượng; điều khoản rút ngắn thời hạn xuống
     15 ngày và 30 ngày gây thiệt hại cho bên mua.'
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 acceptable: []
 negatives: []
 expect_basis_out_of_window: false

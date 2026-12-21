@@ -22,18 +22,18 @@ labels:
   category: unfavorable
   group: B4
   also_accept_groups: []
-  anchor: một trăm triệu đồng
+  anchor: Tổng giá trị hợp đồng là 200.000.000 đồng (một trăm triệu đồng).
   checklist_topic: null
   legal_basis: []
   rule_id: GEN-AMOUNT-WORDS-MISMATCH
   disadvantaged: []
   severity: medium
-  rationale: Tổng giá trị hợp đồng ghi bằng số là 200.000.000 đồng nhưng bằng chữ là
-    một trăm triệu đồng, hai số không khớp nhau.
+  rationale: Tổng giá trị hợp đồng ghi bằng số là 200.000.000 đồng nhưng bằng chữ
+    là một trăm triệu đồng, hai số không khớp nhau.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: mb-03-l5
   category: illegal
   group: L5
@@ -52,9 +52,9 @@ labels:
     hiệu; hợp đồng tự ghi việc mua bán là giao dịch giả tạo nhằm che giấu giao dịch
     thuê lại hàng hóa.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: mb-03-b5
   category: unfavorable
   group: B5
@@ -69,13 +69,13 @@ labels:
   disadvantaged:
   - B
   severity: medium
-  rationale: Thời hạn khiếu nại chỉ 5 ngày, trong khi Điều 318 Luật Thương mại
-    36/2005/QH11 quy định thời gian khiếu nại mặc định là 3 tháng cho số lượng và 6
-    tháng cho chất lượng hàng hóa.
+  rationale: Thời hạn khiếu nại chỉ 5 ngày, trong khi Điều 318 Luật Thương mại 36/2005/QH11
+    quy định thời gian khiếu nại mặc định là 3 tháng cho số lượng và 6 tháng cho chất
+    lượng hàng hóa.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: mb-03-b1
   category: unfavorable
   group: B1
@@ -92,9 +92,9 @@ labels:
     Bên A không có quyền chấm dứt tương ứng khi Bên B chậm thanh toán; bất lợi một
     chiều cho Bên A.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 acceptable: []
 negatives:
 - anchor: Phí bảo hành là 10.000.000 đồng (mười triệu đồng)

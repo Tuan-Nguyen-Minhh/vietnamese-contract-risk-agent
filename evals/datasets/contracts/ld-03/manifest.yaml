@@ -33,14 +33,14 @@ labels:
   rationale: Tiền lương thử việc phải ít nhất bằng 85% mức lương của công việc đó
     theo Điều 26 Bộ luật Lao động 45/2019/QH14.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: ld-03-l1b
   category: illegal
   group: L1
   also_accept_groups: []
-  anchor: 180 ngày
+  anchor: Thời gian thử việc là 180 ngày, công việc thử việc là nhân viên nghiệp vụ
   checklist_topic: null
   legal_basis:
   - law: 45/2019/QH14
@@ -53,9 +53,9 @@ labels:
     thuật, nhân viên nghiệp vụ. Hợp đồng đặt thời gian thử việc 180 ngày cho công
     việc nhân viên nghiệp vụ, vượt trần này.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: ld-03-b2
   category: unfavorable
   group: B2
@@ -64,19 +64,21 @@ labels:
   checklist_topic: bao_mat
   legal_basis: []
   rule_id: null
-  disadvantaged: []
+  disadvantaged:
+  - A
   severity: low
-  rationale: Hợp đồng không có điều khoản bảo mật thông tin của người lao động tiếp
-    cận được trong quá trình làm việc.
+  rationale: Hợp đồng không có điều khoản bảo mật thông tin bí mật kinh doanh, bí
+    mật công nghệ của người sử dụng lao động (Bên A) mà người lao động tiếp cận được
+    trong quá trình làm việc.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: ld-03-b4
   category: unfavorable
   group: B4
   also_accept_groups: []
-  anchor: năm triệu đồng
+  anchor: 4.000.000đ (năm triệu đồng)
   checklist_topic: null
   legal_basis: []
   rule_id: GEN-AMOUNT-WORDS-MISMATCH
@@ -85,9 +87,9 @@ labels:
   rationale: Tiền lương ghi bằng số là 4.000.000đ nhưng bằng chữ là năm triệu đồng,
     hai số không khớp nhau.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: ld-03-l1c
   category: illegal
   group: L1
@@ -96,19 +98,20 @@ labels:
   checklist_topic: null
   legal_basis:
   - law: 45/2019/QH14
-    article: '91'
+    article: '90'
   - law: 293/2025/NĐ-CP
     article: '3'
   rule_id: null
   disadvantaged: []
   severity: critical
-  rationale: Điều 3 Nghị định 293/2025/NĐ-CP quy định mức lương tối thiểu tháng vùng
-    I là 5.310.000đ; hợp đồng đặt tiền lương tháng 4.000.000đ thấp hơn mức tối thiểu
-    này.
+  rationale: Khoản 2 Điều 90 Bộ luật Lao động 45/2019/QH14 cấm trả mức lương theo
+    công việc hoặc chức danh thấp hơn mức lương tối thiểu; Điều 3 Nghị định 293/2025/NĐ-CP
+    quy định mức lương tối thiểu tháng vùng I là 5.310.000đ, nên mức lương tháng 4.000.000đ
+    trong hợp đồng vi phạm quy định này.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 acceptable: []
 negatives: []
 expect_basis_out_of_window: false

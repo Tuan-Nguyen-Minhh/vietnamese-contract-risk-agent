@@ -34,28 +34,9 @@ labels:
     nhất bằng 85% mức lương của công việc đó. Điều khoản đặt mức 70% vi phạm quy định
     này.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
-- id: ld-01-l2
-  category: illegal
-  group: L1
-  also_accept_groups: []
-  anchor: 'Tiền lương thử việc được ghi bằng chữ: bảy triệu đồng.'
-  checklist_topic: null
-  legal_basis:
-  - law: 45/2019/QH14
-    article: '26'
-  rule_id: null
-  disadvantaged: []
-  severity: critical
-  rationale: Điều 26 Bộ luật Lao động 45/2019/QH14 quy định tiền lương thử việc ít
-    nhất bằng 85% mức lương của công việc đó (10.000.000đ); mức thử việc bảy triệu
-    đồng thấp hơn ngưỡng này.
-  origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: ld-01-l3
   category: illegal
   group: L2
@@ -69,13 +50,13 @@ labels:
   rule_id: null
   disadvantaged: []
   severity: critical
-  rationale: Khoản 1 Điều 17 Bộ luật Lao động 45/2019/QH14 cấm người sử dụng lao
-    động giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ của người lao động.
-    Điều khoản yêu cầu giao bản chính để giữ vi phạm quy định này.
+  rationale: Khoản 1 Điều 17 Bộ luật Lao động 45/2019/QH14 cấm người sử dụng lao động
+    giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ của người lao động. Điều khoản
+    yêu cầu giao bản chính để giữ vi phạm quy định này.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: ld-01-b4
   category: unfavorable
   group: B4
@@ -84,16 +65,15 @@ labels:
   checklist_topic: null
   legal_basis: []
   rule_id: GEN-AMOUNT-WORDS-MISMATCH
-  disadvantaged:
-  - B
+  disadvantaged: []
   severity: medium
   rationale: Mức lương ghi bằng số là 10.000.000đ nhưng bằng chữ là chín triệu đồng,
-    hai số không khớp nhau, gây thiệt hại cho người lao động khi xác định mức lương
+    hai số không khớp nhau, dễ gây tranh chấp cho cả hai bên khi xác định mức lương
     thực tế.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 acceptable: []
 negatives: []
 expect_basis_out_of_window: false

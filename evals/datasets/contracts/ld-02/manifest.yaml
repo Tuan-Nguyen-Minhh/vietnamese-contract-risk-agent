@@ -34,9 +34,9 @@ labels:
     nhất bằng 85% mức lương của công việc đó. Điều khoản đặt mức 80% vi phạm quy định
     này.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: ld-02-l1-02
   category: illegal
   group: L1
@@ -54,9 +54,9 @@ labels:
     thuật, nhân viên nghiệp vụ. Hợp đồng đặt thời gian thử việc 90 ngày cho công việc
     nhân viên kỹ thuật trình độ trung cấp, vượt trần này.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: ld-02-l2-01
   category: illegal
   group: L2
@@ -69,19 +69,19 @@ labels:
   rule_id: null
   disadvantaged: []
   severity: critical
-  rationale: Khoản 2 Điều 17 Bộ luật Lao động 45/2019/QH14 cấm yêu cầu người lao
-    động thực hiện biện pháp bảo đảm bằng tiền hoặc tài sản khác cho việc thực hiện
-    hợp đồng lao động. Điều khoản đặt cọc 2 tháng lương vi phạm quy định này.
+  rationale: Khoản 2 Điều 17 Bộ luật Lao động 45/2019/QH14 cấm yêu cầu người lao động
+    thực hiện biện pháp bảo đảm bằng tiền hoặc tài sản khác cho việc thực hiện hợp
+    đồng lao động. Điều khoản đặt cọc 2 tháng lương vi phạm quy định này.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: ld-02-b3-01
   category: unfavorable
   group: B3
   also_accept_groups: []
-  anchor: Người lao động chịu các chi phí phát sinh khác liên quan đến việc thực
-    hiện công việc
+  anchor: Người lao động chịu các chi phí phát sinh khác liên quan đến việc thực hiện
+    công việc
   checklist_topic: null
   legal_basis: []
   rule_id: GEN-VAGUE-TERMS
@@ -91,9 +91,9 @@ labels:
   rationale: Cụm "các chi phí phát sinh khác" không có giới hạn về loại chi phí hay
     mức tối đa nên dễ gây tranh chấp khi áp dụng.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: ld-02-l3-01
   category: illegal
   group: L3
@@ -110,9 +110,9 @@ labels:
     lao động xác định thời hạn thỏa thuận trong thời gian không quá 36 tháng. Điều
     khoản đặt thời hạn 48 tháng vi phạm giới hạn này.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 acceptable: []
 negatives: []
 expect_basis_out_of_window: false

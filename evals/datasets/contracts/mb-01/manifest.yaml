@@ -33,9 +33,9 @@ labels:
   rationale: Mức phạt vi phạm trong hợp đồng vượt quá mức tối đa 8% quy định tại Điều
     301 Luật Thương mại 36/2005/QH11.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: mb-01-l4
   category: illegal
   group: L4
@@ -46,17 +46,20 @@ labels:
   legal_basis:
   - law: 59/2020/QH14
     article: '12'
+  - law: 91/2015/QH13
+    article: '142'
   rule_id: null
   disadvantaged: []
   severity: critical
   rationale: Người ký bên phía Bên A không phải người đại diện theo pháp luật của
-    doanh nghiệp và không có ủy quyền làm người đại diện ký kết; khoản 1 Điều 12 Luật
-    Doanh nghiệp 59/2020/QH14 quy định người đại diện theo pháp luật là cá nhân đại
-    diện cho doanh nghiệp thực hiện giao dịch của doanh nghiệp.
+    doanh nghiệp (khoản 1 Điều 12 Luật Doanh nghiệp 59/2020/QH14) và không có ủy quyền
+    ký kết; theo Điều 142 Bộ luật Dân sự 91/2015/QH13, giao dịch dân sự do người không
+    có quyền đại diện xác lập không làm phát sinh quyền, nghĩa vụ đối với người được
+    đại diện (trừ các trường hợp ngoại lệ luật định).
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: mb-01-b1
   category: unfavorable
   group: B1
@@ -69,13 +72,15 @@ labels:
   disadvantaged:
   - A
   severity: medium
-  rationale: Chỉ Bên A phải bồi thường 15% giá trị lô hàng khi giao trễ, không có
-    nghĩa vụ bồi thường tương ứng khi Bên B chậm thanh toán; bất lợi một chiều cho
-    Bên A.
+  rationale: Bên A giao hàng trễ hạn phải chịu mức bồi thường ấn định 15% giá trị
+    lô hàng (không dựa trên thiệt hại thực tế theo Điều 302 Luật Thương mại, dễ tiệm
+    cận bản chất phạt vi phạm), trong khi Bên B chậm thanh toán chỉ chịu phạt 8% tại
+    Điều 5 và không có nghĩa vụ bồi thường tương ứng; mất cân đối bất lợi cho Bên
+    A.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: mb-01-b2
   category: unfavorable
   group: B2
@@ -86,12 +91,12 @@ labels:
   rule_id: null
   disadvantaged: []
   severity: low
-  rationale: Hợp đồng không có điều khoản luật áp dụng, không xác định pháp luật
-    điều chỉnh hợp đồng.
+  rationale: Hợp đồng không có điều khoản luật áp dụng, không xác định pháp luật điều
+    chỉnh hợp đồng.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 acceptable: []
 negatives:
 - anchor: Bên B chậm thanh toán chịu phạt 8% giá trị phần nghĩa vụ bị vi phạm

@@ -22,19 +22,18 @@ labels:
   category: unfavorable
   group: B4
   also_accept_groups: []
-  anchor: hai triệu đồng
+  anchor: Tổng giá trị hợp đồng là 1.000.000 đ (hai triệu đồng).
   checklist_topic: null
   legal_basis: []
   rule_id: GEN-AMOUNT-WORDS-MISMATCH
-  disadvantaged:
-  - B
+  disadvantaged: []
   severity: medium
   rationale: Tổng giá trị hợp đồng ghi bằng số là 1.000.000 đ nhưng bằng chữ là hai
-    triệu đồng, hai số không khớp nhau.
+    triệu đồng, hai số không khớp nhau, dễ gây tranh chấp cho cả hai bên.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: dv-01-b1
   category: unfavorable
   group: B1
@@ -47,29 +46,29 @@ labels:
   disadvantaged:
   - B
   severity: medium
-  rationale: Chỉ Bên A được đơn phương chấm dứt hợp đồng bất cứ lúc nào với thông báo
-    trước 3 ngày, Bên B không có quyền chấm dứt tương ứng; bất lợi một chiều cho Bên
-    B.
+  rationale: Chỉ Bên A được đơn phương chấm dứt hợp đồng bất cứ lúc nào với thông
+    báo trước 3 ngày, Bên B không có quyền chấm dứt tương ứng; bất lợi một chiều cho
+    Bên B.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: dv-01-b2
   category: unfavorable
   group: B2
   also_accept_groups: []
   anchor: null
-  checklist_topic: bao_hanh
+  checklist_topic: luat_ap_dung
   legal_basis: []
   rule_id: null
   disadvantaged: []
   severity: low
-  rationale: Hợp đồng không có điều khoản bảo hành đối với kết quả dịch vụ, không xác
-    định thời hạn và điều kiện bảo hành.
+  rationale: Hợp đồng không có điều khoản luật áp dụng, không xác định rõ pháp luật
+    điều chỉnh để thống nhất cách giải thích điều khoản và thời hiệu khởi kiện.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: dv-01-l1
   category: illegal
   group: L1
@@ -86,9 +85,9 @@ labels:
     giá trị phần nghĩa vụ hợp đồng bị vi phạm; điều khoản đặt mức phạt 10 % vượt trần
     này.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: dv-01-b5
   category: unfavorable
   group: B5
@@ -102,13 +101,13 @@ labels:
   disadvantaged:
   - B
   severity: medium
-  rationale: Điều 318 Luật Thương mại 36/2005/QH11 quy định thời hạn khiếu nại mặc
-    định là 3 tháng cho số lượng hàng hóa, 6 tháng cho chất lượng và 9 tháng cho các
-    vi phạm khác; điều khoản rút ngắn thời hạn khiếu nại xuống 1 tháng.
+  rationale: Khoản 3 Điều 318 Luật Thương mại 36/2005/QH11 quy định thời hạn khiếu
+    nại mặc định đối với các vi phạm khác (áp dụng cho hợp đồng dịch vụ) là 9 tháng;
+    điều khoản rút ngắn thời hạn khiếu nại xuống 1 tháng gây bất lợi cho Bên B.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 acceptable: []
 negatives: []
 expect_basis_out_of_window: false

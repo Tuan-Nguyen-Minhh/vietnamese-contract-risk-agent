@@ -21,19 +21,21 @@ labels:
 - id: dv-03-b3
   category: unfavorable
   group: B3
-  also_accept_groups: []
+  also_accept_groups:
+  - B1
   anchor: Bên B chịu các chi phí phát sinh khác liên quan đến việc sử dụng dịch vụ
   checklist_topic: null
   legal_basis: []
   rule_id: GEN-VAGUE-TERMS
-  disadvantaged: []
+  disadvantaged:
+  - B
   severity: low
   rationale: Cụm "các chi phí phát sinh khác" không có giới hạn về loại chi phí hay
-    mức tối đa nên dễ gây tranh chấp khi áp dụng.
+    mức tối đa và đặt toàn bộ gánh nặng chi phí mở lên Bên B, bất lợi cho Bên B.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: dv-03-b1
   category: unfavorable
   group: B1
@@ -49,9 +51,9 @@ labels:
   rationale: Chỉ Bên A được đơn phương giảm phạm vi dịch vụ mà không cần Bên B đồng
     ý và không giảm giá tương ứng; bất lợi một chiều cho Bên B.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: dv-03-b4
   category: unfavorable
   group: B4
@@ -63,11 +65,12 @@ labels:
   disadvantaged: []
   severity: medium
   rationale: Số tiền bằng chữ (một trăm lẻ năm triệu đồng) không khớp với số tiền
-    bằng số (100.000.000 đồng), vi phạm quy tắc thống nhất số liệu (GEN-AMOUNT-WORDS-MISMATCH).
+    bằng số (100.000.000 đồng), dễ gây tranh chấp cho cả hai bên khi xác định tổng
+    giá trị hợp đồng.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: dv-03-l4
   category: illegal
   group: L4
@@ -81,14 +84,16 @@ labels:
   rule_id: null
   disadvantaged: []
   severity: critical
-  rationale: Theo Điều 12 Luật Doanh nghiệp 2020, doanh nghiệp phải luôn có ít nhất
-    một người đại diện theo pháp luật cư trú tại Việt Nam; nếu vắng mặt quá 30 ngày
-    phải có ủy quyền bằng văn bản. Điều khoản hợp đồng loại bỏ yêu cầu này là bất
-    hợp pháp.
+  rationale: Khoản 3 Điều 12 Luật Doanh nghiệp 59/2020/QH14 bắt buộc doanh nghiệp
+    luôn có ít nhất một người đại diện theo pháp luật cư trú tại Việt Nam và khi chỉ
+    còn một người cư trú tại Việt Nam thì người này phải ủy quyền bằng văn bản ngay
+    khi xuất cảnh (nếu vắng mặt quá 30 ngày không ủy quyền thì chủ sở hữu/HĐTV/HĐQT
+    phải cử người khác thay thế theo khoản 5). Điều khoản hợp đồng loại bỏ nghĩa vụ
+    này là trái luật.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: dv-03-b5
   category: unfavorable
   group: B5
@@ -102,13 +107,13 @@ labels:
   disadvantaged:
   - B
   severity: medium
-  rationale: Điều 318 Luật Thương mại 36/2005/QH11 quy định thời hạn khiếu nại mặc
-    định về chất lượng là 6 tháng; điều khoản rút ngắn thời hạn khiếu nại xuống 1
-    tháng, gây thiệt hại cho Bên B.
+  rationale: Khoản 3 Điều 318 Luật Thương mại 36/2005/QH11 quy định thời hạn khiếu
+    nại mặc định đối với các vi phạm khác (áp dụng cho hợp đồng dịch vụ) là 9 tháng;
+    điều khoản rút ngắn thời hạn khiếu nại xuống 1 tháng gây bất lợi cho Bên B.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 acceptable: []
 negatives: []
 expect_basis_out_of_window: false

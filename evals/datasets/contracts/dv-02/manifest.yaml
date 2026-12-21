@@ -22,8 +22,8 @@ labels:
   category: unfavorable
   group: B3
   also_accept_groups: []
-  anchor: Bên B thanh toán trong thời gian hợp lý kể từ ngày nghiệm thu kết quả
-    dịch vụ
+  anchor: Bên B thanh toán trong thời gian hợp lý kể từ ngày nghiệm thu kết quả dịch
+    vụ
   checklist_topic: null
   legal_basis: []
   rule_id: GEN-VAGUE-TERMS
@@ -32,9 +32,9 @@ labels:
   rationale: Cụm "trong thời gian hợp lý" không có giới hạn cụ thể về thời hạn thanh
     toán nên dễ gây tranh chấp khi áp dụng.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: dv-02-b1
   category: unfavorable
   group: B1
@@ -50,15 +50,15 @@ labels:
     Bên B không có quyền thương lượng hay chấm dứt tương ứng; bất lợi một chiều cho
     Bên B.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: dv-02-l2
   category: illegal
   group: L2
   also_accept_groups: []
-  anchor: Bên A được thu thập và xử lý dữ liệu cá nhân của Bên B mà không cần sự
-    đồng ý của Bên B
+  anchor: Bên A được thu thập và xử lý dữ liệu cá nhân của Bên B mà không cần sự đồng
+    ý của Bên B
   checklist_topic: null
   legal_basis:
   - law: 91/2025/QH15
@@ -66,13 +66,15 @@ labels:
   rule_id: null
   disadvantaged: []
   severity: critical
-  rationale: Khoản 1 Điều 11 Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 quy định dữ
-    liệu cá nhân được thu thập phải được sự đồng ý của chủ thể dữ liệu trước khi thu
-    thập; điều khoản cho phép thu thập mà không cần đồng ý vi phạm quy định này.
+  rationale: Khoản 1 Điều 11 Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 quy định việc
+    thu thập, xử lý dữ liệu cá nhân (trong hợp đồng giữa hai doanh nghiệp là dữ liệu
+    cá nhân của người đại diện, nhân sự Bên B) phải được sự đồng ý của chủ thể dữ
+    liệu, trừ trường hợp pháp luật có quy định khác (Điều 19); điều khoản cho phép
+    thu thập, xử lý không cần đồng ý vi phạm quy định này.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 - id: dv-02-l1
   category: illegal
   group: L1
@@ -90,9 +92,9 @@ labels:
     giá trị phần nghĩa vụ hợp đồng bị vi phạm; điều khoản đặt tổng mức phạt mười lăm
     phần trăm vượt trần này.
   origin: seeded
-  status: draft
-  reviewed_by: null
-  reviewed_on: null
+  status: reviewed
+  reviewed_by: tuan
+  reviewed_on: '2026-12-21'
 acceptable: []
 negatives:
 - anchor: '9.2. Hậu quả chấm dứt: Bên chấm dứt phải thông báo trước 10 ngày; các nghĩa
