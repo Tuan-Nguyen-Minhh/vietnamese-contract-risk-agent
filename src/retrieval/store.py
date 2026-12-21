@@ -24,8 +24,9 @@ from src.guardrails.text import nfc
 _ARTICLE_PREFIX_RE = re.compile(r"^điều\s*", re.IGNORECASE)
 _WORD_RE = re.compile(r"\w+", re.UNICODE)
 
-# `prefer_laws` không lọc cứng; cộng thêm điểm nhỏ (spec kho luật mục 9.2).
-PREFER_BONUS: float = 1.0 / 65.0
+# `prefer_laws` không lọc cứng; cộng điểm nhỏ đóng vai trò tie-breaker (~4-5 hạng ở hybrid
+# RRF k=60, không để hạng thấp của luật ưu tiên đè hạng #1 của luật chuyên ngành ngoài danh sách).
+PREFER_BONUS: float = 0.002
 
 _SNIPPET_CHARS = 240
 

@@ -330,9 +330,16 @@ async def test_prefer_laws_from_law_priority() -> None:
     ctx, sink = make_ctx(llm)
     plan = await run_b2(ctx, _b1(contract_type="lao_dong"))
 
-    assert plan.prefer_laws == ["45/2019/QH14", "91/2015/QH13"]
+    assert plan.prefer_laws == [
+        "45/2019/QH14",
+        "145/2020/NĐ-CP",
+        "293/2025/NĐ-CP",
+        "91/2015/QH13",
+        "91/2025/QH15",
+        "356/2025/NĐ-CP",
+    ]
     summary = sink.events[-1].data["summary"]
-    assert "2 văn bản luật ưu tiên" in summary
+    assert "6 văn bản luật ưu tiên" in summary
 
 
 async def test_prefer_laws_empty_for_unknown_contract_type() -> None:

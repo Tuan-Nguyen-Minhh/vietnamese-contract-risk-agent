@@ -28,6 +28,7 @@ from src.retrieval.eval import (
 )
 from src.retrieval.hybrid import HybridLawStore
 from src.retrieval.models import ArticleVersion
+from src.retrieval.store import PREFER_BONUS
 from tests.retrieval.test_hybrid import LAW, Clock, make_repo
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -261,7 +262,7 @@ async def test_eval_retrieval_use_prefer_laws_flag(tmp_path: Path) -> None:
 
     async def build(args) -> er.EvalEnv:  # type: ignore[no-untyped-def]
         seen_bonus.append(args.prefer_bonus)
-        bonus = 1 / 65 if args.prefer_bonus is None else args.prefer_bonus
+        bonus = PREFER_BONUS if args.prefer_bonus is None else args.prefer_bonus
         meta = await repo.meta()
         assert meta is not None
         return er.EvalEnv(
@@ -291,7 +292,14 @@ async def test_eval_retrieval_use_prefer_laws_flag(tmp_path: Path) -> None:
     assert seen_bonus == [0.05]
     # Ba chế độ bm25, dense, hybrid đều nhận prefer_laws của mua_ban_hang_hoa
     assert len(seen) == 3
-    assert all(p == ["36/2005/QH11", "91/2015/QH13"] for p in seen)
+    expected_laws = [
+        "36/2005/QH11",
+        "91/2015/QH13",
+        "19/2023/QH15",
+        "54/2010/QH12",
+        "20/2023/QH15",
+    ]
+    assert all(p == expected_laws for p in seen)
     (result,) = outdir.glob("retrieval-*.json")
     data = json.loads(result.read_text(encoding="utf-8"))
     assert data["prefer_bonus"] == 0.05
