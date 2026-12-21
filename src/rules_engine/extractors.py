@@ -16,7 +16,7 @@ from src.rules_engine.vn_numbers import NumberSpan, find_numbers, parse_digits, 
 
 __all__ = ["extract"]
 
-_NEGATION_WINDOW = 20
+_NEGATION_WINDOW = 45
 _PAIR_GAP = 5
 # Chữ số, rồi (tùy chọn) đơn vị tiền tệ nguyên từ, rồi "(".
 _UNIT_PAREN_RE = re.compile(r"[ \t]*(?:(?:đồng|đ|vnđ|vnd)(?!\w))?[ \t]*\(", re.IGNORECASE)
@@ -179,7 +179,10 @@ def _phrase_facts(spec: FactSpec, text: str, clause_id: str, rule_id: str, name:
             if (m.start(), m.end()) in seen:
                 continue
             lo = max(0, m.start() - _NEGATION_WINDOW)
-            if any(n.end() <= m.start() for n in _NEGATION_RE.finditer(text, lo, m.start())):
+            if any(
+                n.end() <= m.start() and _BOUNDARY_RE.search(text, n.end(), m.start()) is None
+                for n in _NEGATION_RE.finditer(text, lo, m.start())
+            ):
                 continue
             seen.add((m.start(), m.end()))
             out.append(

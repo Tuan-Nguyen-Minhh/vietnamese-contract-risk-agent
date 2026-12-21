@@ -14,12 +14,21 @@ facts:
     phrases:
       - "trong thời gian hợp lý"
       - "theo quyết định của Bên A"
+      - "theo quyết định của Bên B"
       - "các chi phí phát sinh khác"
+      - "sớm nhất có thể"
+      - "tùy từng thời điểm"
+      - "các khoản phí hợp lý khác"
+      - "số lượng tương đương"
+      - "chất lượng tương đương"
 condition: "term.matched != None"
 explanation: "Cụm \"{term.matched}\" không có giới hạn cụ thể nên dễ gây tranh chấp khi áp dụng."
 suggestion: "Thay cụm \"{term.matched}\" bằng mốc thời gian, tiêu chí hoặc mức giới hạn cụ thể."
 review:
-  reviewed_by: null   # danh sách cụm từ nháp từ README §2.2; bản chính thức ở Task 11, chờ người dùng duyệt
+  reviewed_by: "tuan"
+  reviewed_at: 2026-12-21
+  sources:
+    - "docs/legal-review/2026-12-rules-batch2.md"
 tests:
   - text: "Bên B thanh toán trong thời gian hợp lý kể từ ngày nhận hàng."
     topics: [thanh_toan]

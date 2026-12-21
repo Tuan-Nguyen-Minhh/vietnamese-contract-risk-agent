@@ -1,0 +1,49 @@
+id: TM-318-SHORT-CLAIM-PERIOD
+category: unfavorable
+group: B5
+title: "Thời hạn khiếu nại ngắn hơn mốc mặc định luật định"
+contract_types: [mua_ban_hang_hoa, dich_vu, thuong_mai]
+topics: [khieu_nai]
+severity: low
+confidence: medium
+legal_basis:
+  - {law: "36/2005/QH11", article: "318"}
+basis_kind: default
+effective_from: 2006-01-01
+effective_to: 2027-06-30
+disadvantaged_role: ben_mua
+params:
+  min_months: 3
+  days_per_month: 30
+  days_per_week: 7
+facts:
+  claim_period:
+    kind: duration
+    near: ["khiếu nại"]
+    hint: "thời hạn khiếu nại về số lượng, chất lượng hoặc vi phạm khác"
+    llm_fallback: true
+condition: "(claim_period.unit == 'month' and claim_period.value < params.min_months) or (claim_period.unit == 'day' and claim_period.value < params.min_months * params.days_per_month) or (claim_period.unit == 'week' and claim_period.value * params.days_per_week < params.min_months * params.days_per_month)"
+explanation: "Thời hạn khiếu nại ({claim_period.value} {claim_period.unit}) ngắn hơn mốc mặc định thấp nhất {params.min_months} tháng theo Điều 318 Luật Thương mại 2005 (trừ dịch vụ logistics tại điểm đ khoản 1 Điều 237), gây bất lợi cho bên có quyền khiếu nại."
+suggestion: "Kéo dài thời hạn khiếu nại lên ít nhất {params.min_months} tháng hoặc áp dụng đúng mốc mặc định tương ứng tại Điều 318 Luật Thương mại 2005."
+review:
+  reviewed_by: "tuan"
+  reviewed_at: 2026-12-21
+  sources:
+    - "https://vbpl.vn/van-ban/chi-tiet/luat-thuong-mai-so-36-2005-qh11--26117"
+tests:
+  - text: "Thời hạn khiếu nại về chất lượng hàng hóa là 15 ngày kể từ ngày giao hàng."
+    topics: [khieu_nai]
+    expect: {hit: true, measured: {claim_period: "15 ngày"}}
+  - text: "Thời hạn khiếu nại là một tháng kể từ ngày giao hàng."
+    topics: [khieu_nai]
+    expect: {hit: true}
+  - text: "Thời hạn khiếu nại về số lượng hàng hóa là 3 tháng kể từ ngày giao hàng."
+    topics: [khieu_nai]
+    expect: {hit: false}
+  - text: "Thời hạn khiếu nại là 90 ngày kể từ ngày giao hàng."
+    topics: [khieu_nai]
+    expect: {hit: false}
+  - text: "Thời hạn khiếu nại là 15 ngày kể từ ngày giao hàng."
+    topics: [khieu_nai]
+    on_date: 2027-07-01
+    expect: {hit: false}

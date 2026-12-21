@@ -1,9 +1,9 @@
 # Phiếu duyệt pháp lý — Quy tắc đợt 2 và Checklist (Task 10)
 
 - **Ngày lập phiếu:** 2026-12-20
-- **Trạng thái:** **Chờ người dùng duyệt** (CHƯA triển khai Task 11)
-- **Người duyệt (`reviewed_by`):** `null`
-- **Ngày duyệt (`reviewed_at`):** `null`
+- **Trạng thái:** **Đã duyệt** (2026-12-21 — mở khóa Task 11)
+- **Người duyệt (`reviewed_by`):** `tuan`
+- **Ngày duyệt (`reviewed_at`):** `2026-12-21`
 - **Nguồn đối chiếu:** nguyên văn đã qua cổng duyệt trong `laws/parsed/` và metadata hiệu lực trong `laws/sources.yaml`, `laws/effective/`. Các URL trỏ tới `vbpl.vn` là URL nguồn đã lưu trong `laws/sources.yaml` (cần người dùng xác nhận lại nếu có văn bản hợp nhất / luật sửa đổi mới hơn).
 
 > **Lưu ý tuân thủ `CLAUDE.md` §7 & §12:** Chỉ sang Task 11 (tạo YAML quy tắc đợt 2 + checklist) sau khi người dùng điền `reviewed_by`, `reviewed_at` và chốt các câu hỏi mở đánh dấu `[CHỜ QUYẾT]` bên dưới. Các con số không nêu rõ trong nguyên văn luật được giữ trống / đánh dấu `chưa xác nhận`.
@@ -29,7 +29,7 @@
 ## 2. Bộ luật Lao động 2019 (`45/2019/QH14`)
 
 - **URL:** https://vbpl.vn/van-ban/chi-tiet/bo-luat-lao-dong-so-45-2019-qh14--139264
-- **Ngày đối chiếu trong `laws/parsed/45-2019-qh14.yaml`:** 2026-12-20
+- **Ngày đối chiếu từ `laws/parsed/45-2019-qh14.yaml`:** 2026-12-20
 
 ### 2.1. Điều 17 — Hành vi người sử dụng lao động không được làm khi giao kết, thực hiện hợp đồng lao động
 
@@ -76,14 +76,14 @@ Danh sách `phrases` đề xuất (khớp không phân biệt hoa thường, b�
 > Tiền lương của người lao động trong thời gian thử việc do hai bên thỏa thuận nhưng ít nhất phải bằng 85% mức lương của công việc đó.
 
 **Số liệu trích từ nguyên văn:**
-- Tỷ lệ tối thiểu: **85%** (`params: {min_pct: 85}`).
+- Tỷ lệ tối thiểu: **85%** (`params: {min_pct: 85}` cho `BLLD-26-PROBATION-WAGE-PCT`; `params: {min_pct: 85, pct_base: 100}`, `scope: contract`, `anchor: probation_wage`, `confidence: medium` cho `BLLD-26-PROBATION-WAGE-AMOUNT`).
 
 ---
 
 ## 3. Bộ luật Dân sự 2015 (`91/2015/QH13`)
 
 - **URL:** https://vbpl.vn/van-ban/chi-tiet/bo-luat-dan-su-so-91-2015-qh13--95942
-- **Ngày đối chiếu trong `laws/parsed/91-2015-qh13.yaml`:** 2026-12-20
+- **Ngày đối chiếu từ `laws/parsed/91-2015-qh13.yaml`:** 2026-12-20
 
 ### 3.1. Điều 468 — Lãi suất
 
@@ -106,7 +106,7 @@ Danh sách `phrases` đề xuất (khớp không phân biệt hoa thường, b�
 ## 4. Luật Thương mại 2005 (`36/2005/QH11`)
 
 - **URL:** https://vbpl.vn/van-ban/chi-tiet/luat-thuong-mai-so-36-2005-qh11--26117
-- **Ngày đối chiếu trong `laws/parsed/36-2005-qh11.yaml`:** 2026-12-20
+- **Ngày đối chiếu từ `laws/parsed/36-2005-qh11.yaml`:** 2026-12-20
 
 ### 4.1. Điều 318 — Thời hạn khiếu nại
 
@@ -192,12 +192,12 @@ Mỗi mục theo schema spec §11.1 (`topic`, `roles`, `title`, `severity`, `why
 
 ---
 
-## 7. Danh sách quyết định cần người dùng chốt trước khi sang Task 11
+## 7. Quyết định đã chốt (2026-12-21, `reviewed_by: tuan`)
 
-1. Xác nhận `effective_from` và mốc cắt `effective_to` cho 3 bộ luật (đặc biệt `TM-318` dùng `2027-06-30` hay `2027-12-31`).
-2. Duyệt danh sách `phrases` cho `BLLD-17-DOCS-DEPOSIT` (giữ hay bỏ các biến thể ở mục 2.1).
-3. Duyệt `BLLD-25-PROBATION-DURATION`: dùng `max_days: 180` và có quy đổi `tháng/tuần → ngày` hay không.
-4. Duyệt `BLDS-468-INTEREST-CAP`: chỉ bắt `%/năm` hay duyệt thêm hệ số `months_per_year: 12` để bắt `%/tháng`.
-5. Duyệt `TM-318-SHORT-CLAIM-PERIOD`: dùng ngưỡng `3 tháng` (mốc thấp nhất) hay tách theo loại khiếu nại; có quy đổi `days_per_month: 30` không.
-6. Duyệt danh sách cụm từ cuối cùng cho `GEN-VAGUE-TERMS` (mục 5).
-7. Duyệt nội dung 3 checklist nháp (`mua_ban_hang_hoa`, `dich_vu`, `lao_dong`) và xác nhận có giữ `legal_basis` cho mục `khieu_nai` không.
+1. **Hiệu lực & mốc cắt 3 bộ luật:** `BLLD-*`: `2021-01-01..2027-02-28`; `BLDS-468`: `2017-01-01..null`; `TM-318` (cùng `TM-301` và checklist `khieu_nai`): `2006-01-01..2027-06-30` (khớp `corpus.build_versions()`).
+2. **`BLLD-17-DOCS-DEPOSIT`:** giữ toàn bộ 10 cụm ở mục 2.1; nới `_NEGATION_WINDOW` từ 20 lên 45 ký tự (kèm chặn ranh giới câu) trong `src/rules_engine/extractors.py`.
+3. **`BLLD-25-PROBATION-DURATION`:** dùng `max_days: 180`, duyệt quy đổi `days_per_month: 30`, `days_per_week: 7`, `days_per_year: 365` trong `params`.
+4. **`BLDS-468-INTEREST-CAP`:** chọn Option B (`cap: 20, months_per_year: 12`), giữ `default_per: null`, ghi chú ngoại lệ tổ chức tín dụng trong `explanation`.
+5. **`TM-318-SHORT-CLAIM-PERIOD`:** dùng 1 quy tắc với ngưỡng an toàn `min_months: 3`, duyệt `days_per_month: 30`, `disadvantaged_role: ben_mua`, `effective_to: 2027-06-30`, ghi chú ngoại lệ Đ.237 (logistics).
+6. **`GEN-VAGUE-TERMS`:** chốt 9 cụm (3 cụm cũ + `"theo quyết định của Bên B"`, `"sớm nhất có thể"`, `"tùy từng thời điểm"`, `"các khoản phí hợp lý khác"`, `"số lượng tương đương"`, `"chất lượng tương đương"`); bỏ `"kịp thời"` và `"theo quy định của Bên A/B"`.
+7. **3 checklist (`mua_ban_hang_hoa`, `dich_vu`, `lao_dong`):** duyệt bộ 8 / 7 / 5 mục (bổ sung `suggestion` bắt buộc theo schema), giữ `legal_basis` Đ.318 cho `khieu_nai` với `effective_to: 2027-06-30`.

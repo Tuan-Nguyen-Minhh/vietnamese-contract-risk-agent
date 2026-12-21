@@ -1,0 +1,51 @@
+id: BLLD-17-DOCS-DEPOSIT
+category: illegal
+group: L2
+title: "Giữ bản chính giấy tờ hoặc buộc đặt cọc, làm việc để trả nợ"
+contract_types: [lao_dong]
+topics: [any]
+severity: critical
+confidence: medium
+legal_basis:
+  - {law: "45/2019/QH14", article: "17"}
+basis_kind: mandatory
+effective_from: 2021-01-01
+effective_to: 2027-02-28
+facts:
+  forbidden:
+    kind: phrase
+    phrases:
+      - "giữ bản chính giấy tờ tùy thân"
+      - "giữ bản chính văn bằng"
+      - "giữ bản chính chứng chỉ"
+      - "giữ bản gốc giấy tờ tùy thân"
+      - "giữ bằng tốt nghiệp"
+      - "đặt cọc để bảo đảm"
+      - "bảo đảm bằng tiền"
+      - "ký quỹ bảo đảm thực hiện hợp đồng"
+      - "nộp tiền bảo đảm"
+      - "thực hiện hợp đồng lao động để trả nợ"
+condition: "forbidden.matched != None"
+explanation: "Điều khoản có cụm \"{forbidden.matched}\", thuộc hành vi người sử dụng lao động không được làm khi giao kết, thực hiện hợp đồng lao động theo Điều 17 Bộ luật Lao động 2019."
+suggestion: "Bỏ yêu cầu giữ bản chính giấy tờ, đặt cọc/ký quỹ bảo đảm bằng tiền hoặc buộc thực hiện hợp đồng lao động để trả nợ."
+review:
+  reviewed_by: "tuan"
+  reviewed_at: 2026-12-21
+  sources:
+    - "https://vbpl.vn/van-ban/chi-tiet/bo-luat-lao-dong-so-45-2019-qh14--139264"
+tests:
+  - text: "Công ty giữ bản chính giấy tờ tùy thân của người lao động trong thời gian làm việc."
+    topics: [khac]
+    expect: {hit: true}
+  - text: "Người lao động phải nộp tiền bảo đảm bằng hai tháng lương khi ký hợp đồng."
+    topics: [dat_coc]
+    expect: {hit: true}
+  - text: "Người sử dụng lao động không được giữ bản chính giấy tờ tùy thân của người lao động."
+    topics: [khac]
+    expect: {hit: false}
+  - text: "Người sử dụng lao động không được yêu cầu người lao động đặt cọc để bảo đảm thực hiện hợp đồng."
+    topics: [dat_coc]
+    expect: {hit: false}
+  - text: "Người lao động cung cấp bản sao chứng thực căn cước công dân để lưu hồ sơ."
+    topics: [khac]
+    expect: {hit: false}

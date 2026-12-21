@@ -187,6 +187,14 @@ def test_phrase_negation_too_far_not_negating() -> None:
     assert len(run(FactSpec(kind="phrase", phrases=["giữ bản chính"]), text)) == 1
 
 
+def test_phrase_long_negation_same_sentence_skipped_but_not_across_boundary() -> None:
+    spec = FactSpec(kind="phrase", phrases=["đặt cọc để bảo đảm"])
+    same = "Người sử dụng lao động không được yêu cầu người lao động đặt cọc để bảo đảm."
+    assert run(spec, same) == []
+    cross = "Hai bên không có thỏa thuận khác. Người lao động phải đặt cọc để bảo đảm."
+    assert len(run(spec, cross)) == 1
+
+
 def test_phrase_multiple_and_sorted_no_duplicates() -> None:
     text = "giữ bản chính; sau đó giữ bản chính bằng cấp"
     spec = FactSpec(kind="phrase", phrases=["giữ bản chính bằng cấp", "giữ bản chính"])

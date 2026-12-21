@@ -1,0 +1,65 @@
+contract_type: dich_vu
+items:
+  - topic: thanh_toan
+    roles: [ben_cung_cap_dich_vu, ben_su_dung_dich_vu]
+    title: "Phí dịch vụ, lịch thanh toán và hóa đơn"
+    severity: medium
+    why: "Thiếu mốc thanh toán, điều kiện tạm ứng/quyết toán và chứng từ thuế dễ phát sinh tranh chấp công nợ."
+    suggestion: "Quy định rõ tổng phí hoặc đơn giá, lịch tạm ứng/quyết toán, thời hạn xuất hóa đơn và phương thức thanh toán."
+    legal_basis: []
+    effective_from: 2006-01-01
+    effective_to: null
+  - topic: nghiem_thu
+    roles: [ben_cung_cap_dich_vu, ben_su_dung_dich_vu]
+    title: "Tiêu chí và thủ tục nghiệm thu dịch vụ"
+    severity: medium
+    why: "Dịch vụ là sản phẩm vô hình; không có tiêu chí nghiệm thu và thời hạn phản hồi khiến khó xác nhận hoàn thành hoặc yêu cầu chỉnh sửa."
+    suggestion: "Bổ sung tiêu chuẩn bàn giao, thời hạn phản hồi nghiệm thu và quy trình chỉnh sửa nếu kết quả chưa đạt."
+    legal_basis: []
+    effective_from: 2006-01-01
+    effective_to: null
+  - topic: bao_mat
+    roles: [ben_cung_cap_dich_vu, ben_su_dung_dich_vu]
+    title: "Bảo mật thông tin và dữ liệu"
+    severity: medium
+    why: "Quá trình cung cấp dịch vụ thường trao đổi dữ liệu nội bộ, khách hàng; thiếu điều khoản bảo mật dễ dẫn đến rò rỉ không có căn cứ bồi thường."
+    suggestion: "Bổ sung phạm vi thông tin bảo mật, thời hạn bảo mật sau khi kết thúc hợp đồng và trách nhiệm khi vi phạm."
+    legal_basis: []
+    effective_from: 2006-01-01
+    effective_to: null
+  - topic: don_phuong_cham_dut
+    roles: [ben_cung_cap_dich_vu, ben_su_dung_dich_vu]
+    title: "Điều kiện chấm dứt hợp đồng trước hạn"
+    severity: medium
+    why: "Thiếu thời hạn báo trước và cách quyết toán phần dịch vụ đã thực hiện dễ gây thiệt hại đột ngột khi một bên ngừng hợp tác."
+    suggestion: "Quy định rõ các trường hợp được chấm dứt trước hạn, thời hạn thông báo trước và nguyên tắc đối soát, thanh toán phần việc đã làm."
+    legal_basis: []
+    effective_from: 2006-01-01
+    effective_to: null
+  - topic: bat_kha_khang
+    roles: [ben_cung_cap_dich_vu, ben_su_dung_dich_vu]
+    title: "Sự kiện bất khả kháng"
+    severity: medium
+    why: "Thiếu quy định tạm hoãn và phân bổ rủi ro khi xảy ra sự kiện bất khả kháng ảnh hưởng đến tiến độ dịch vụ."
+    suggestion: "Bổ sung định nghĩa sự kiện bất khả kháng, nghĩa vụ thông báo kịp thời và cơ chế tạm hoãn hoặc chấm dứt hợp đồng."
+    legal_basis: []
+    effective_from: 2006-01-01
+    effective_to: null
+  - topic: giai_quyet_tranh_chap
+    roles: [ben_cung_cap_dich_vu, ben_su_dung_dich_vu]
+    title: "Cơ chế giải quyết tranh chấp"
+    severity: medium
+    why: "Thiếu quy định cơ quan giải quyết tranh chấp làm tăng thời gian và chi phí khi phát sinh bất đồng."
+    suggestion: "Bổ sung cơ chế thương lượng và xác định rõ tòa án hoặc trung tâm trọng tài có thẩm quyền."
+    legal_basis: []
+    effective_from: 2006-01-01
+    effective_to: null
+  - topic: luat_ap_dung
+    roles: [ben_cung_cap_dich_vu, ben_su_dung_dich_vu]
+    title: "Luật áp dụng"
+    severity: low
+    why: "Nên nêu rõ pháp luật điều chỉnh để thống nhất cách giải thích điều khoản và thời hiệu khởi kiện."
+    suggestion: "Bổ sung điều khoản xác định pháp luật Việt Nam điều chỉnh hợp đồng."
+    legal_basis: []
+    effective_from: 2006-01-01
+    effective_to: null

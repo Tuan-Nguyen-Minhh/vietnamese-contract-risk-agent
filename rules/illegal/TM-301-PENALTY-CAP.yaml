@@ -22,6 +22,11 @@ facts:
 condition: "penalty_rate.per == 'total' and penalty_rate.value > params.cap"
 explanation: "Mức phạt {penalty_rate.value}% vượt trần {params.cap}% giá trị phần nghĩa vụ bị vi phạm."
 suggestion: "Giảm mức phạt xuống tối đa {params.cap}% giá trị phần nghĩa vụ bị vi phạm."
+review:
+  reviewed_by: "tuan"
+  reviewed_at: 2026-12-21
+  sources:
+    - "https://vbpl.vn/van-ban/chi-tiet/luat-thuong-mai-so-36-2005-qh11--26117"
 tests:
   - text: "Bên vi phạm nghĩa vụ giao hàng phải chịu phạt 15% giá trị hợp đồng."
     topics: [phat_vi_pham]

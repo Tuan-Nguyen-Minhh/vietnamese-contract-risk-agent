@@ -1,0 +1,59 @@
+id: BLLD-26-PROBATION-WAGE-AMOUNT
+category: illegal
+group: L1
+title: "Số tiền lương thử việc thấp hơn mức tối thiểu so với lương chính thức"
+contract_types: [lao_dong]
+topics: [thu_viec, tien_luong]
+severity: critical
+confidence: medium
+legal_basis:
+  - {law: "45/2019/QH14", article: "26"}
+basis_kind: mandatory
+effective_from: 2021-01-01
+effective_to: 2027-02-28
+params:
+  min_pct: 85
+  pct_base: 100
+anchor: probation_wage
+facts:
+  probation_wage:
+    kind: money
+    scope: contract
+    topics: [thu_viec]
+    near: ["thử việc"]
+    hint: "số tiền lương trong thời gian thử việc"
+    llm_fallback: true
+  official_wage:
+    kind: money
+    scope: contract
+    topics: [tien_luong]
+    near: ["lương"]
+    hint: "số tiền lương chính thức của công việc"
+    llm_fallback: true
+condition: "probation_wage.amount / official_wage.amount * params.pct_base < params.min_pct"
+explanation: "Tiền lương thử việc ({probation_wage.amount} đồng) thấp hơn mức tối thiểu {params.min_pct}% so với lương chính thức ({official_wage.amount} đồng) theo Điều 26 Bộ luật Lao động 2019."
+suggestion: "Nâng tiền lương thử việc lên tối thiểu bằng {params.min_pct}% mức lương công việc."
+review:
+  reviewed_by: "tuan"
+  reviewed_at: 2026-12-21
+  sources:
+    - "https://vbpl.vn/van-ban/chi-tiet/bo-luat-lao-dong-so-45-2019-qh14--139264"
+tests:
+  - clauses:
+      - text: "Tiền lương thử việc là 4.000.000 đ mỗi tháng."
+        topics: [thu_viec]
+      - text: "Mức lương chính thức của công việc là 5.000.000 đ mỗi tháng."
+        topics: [tien_luong]
+    expect: {hit: true, confidence: medium}
+  - clauses:
+      - text: "Tiền lương thử việc là 4.500.000 đ mỗi tháng."
+        topics: [thu_viec]
+      - text: "Mức lương chính thức của công việc là 5.000.000 đ mỗi tháng."
+        topics: [tien_luong]
+    expect: {hit: false}
+  - clauses:
+      - text: "Tiền lương thử việc là bốn triệu đồng mỗi tháng."
+        topics: [thu_viec]
+      - text: "Mức lương chính thức là năm triệu đồng mỗi tháng."
+        topics: [tien_luong]
+    expect: {hit: true, confidence: medium}

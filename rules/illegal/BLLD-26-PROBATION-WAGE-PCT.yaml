@@ -1,0 +1,46 @@
+id: BLLD-26-PROBATION-WAGE-PCT
+category: illegal
+group: L1
+title: "Tiền lương thử việc thấp hơn tỷ lệ tối thiểu luật định"
+contract_types: [lao_dong]
+topics: [thu_viec, tien_luong]
+severity: critical
+confidence: high
+legal_basis:
+  - {law: "45/2019/QH14", article: "26"}
+basis_kind: mandatory
+effective_from: 2021-01-01
+effective_to: 2027-02-28
+params:
+  min_pct: 85
+facts:
+  probation_pct:
+    kind: percent
+    near: ["thử việc"]
+    hint: "tỷ lệ phần trăm tiền lương thử việc so với lương chính thức"
+    llm_fallback: true
+condition: "probation_pct.per == 'total' and probation_pct.value < params.min_pct"
+explanation: "Tiền lương thử việc bằng {probation_pct.value}% mức lương công việc, thấp hơn mức tối thiểu {params.min_pct}% theo Điều 26 Bộ luật Lao động 2019."
+suggestion: "Điều chỉnh tiền lương thử việc ít nhất bằng {params.min_pct}% mức lương của công việc đó."
+review:
+  reviewed_by: "tuan"
+  reviewed_at: 2026-12-21
+  sources:
+    - "https://vbpl.vn/van-ban/chi-tiet/bo-luat-lao-dong-so-45-2019-qh14--139264"
+tests:
+  - text: "Lương thử việc bằng 80% mức lương của công việc."
+    topics: [thu_viec]
+    expect: {hit: true, measured: {probation_pct: "80%"}}
+  - text: "Lương thử việc bằng bảy mươi phần trăm mức lương của công việc."
+    topics: [thu_viec]
+    expect: {hit: true}
+  - text: "Lương thử việc bằng 85% mức lương của công việc."
+    topics: [thu_viec]
+    expect: {hit: false}
+  - text: "Lương thử việc bằng tám mươi lăm phần trăm mức lương của công việc."
+    topics: [thu_viec]
+    expect: {hit: false}
+  - text: "Lương thử việc bằng 80% mức lương của công việc."
+    topics: [thu_viec]
+    on_date: 2027-03-01
+    expect: {hit: false}

@@ -1,0 +1,49 @@
+id: BLLD-25-PROBATION-DURATION
+category: illegal
+group: L1
+title: "Thời gian thử việc vượt mức tối đa luật định"
+contract_types: [lao_dong]
+topics: [thu_viec]
+severity: critical
+confidence: medium
+legal_basis:
+  - {law: "45/2019/QH14", article: "25"}
+basis_kind: mandatory
+effective_from: 2021-01-01
+effective_to: 2027-02-28
+params:
+  max_days: 180
+  days_per_week: 7
+  days_per_month: 30
+  days_per_year: 365
+facts:
+  duration:
+    kind: duration
+    near: ["thử việc"]
+    hint: "thời gian thử việc theo ngày, tuần, tháng hoặc năm"
+    llm_fallback: true
+condition: "(duration.unit == 'day' and duration.value > params.max_days) or (duration.unit == 'week' and duration.value * params.days_per_week > params.max_days) or (duration.unit == 'month' and duration.value * params.days_per_month > params.max_days) or (duration.unit == 'year' and duration.value * params.days_per_year > params.max_days)"
+explanation: "Thời gian thử việc ({duration.value} {duration.unit}) vượt mức tối đa cao nhất {params.max_days} ngày theo Điều 25 Bộ luật Lao động 2019."
+suggestion: "Điều chỉnh thời gian thử việc phù hợp trình độ công việc và không vượt quá {params.max_days} ngày."
+review:
+  reviewed_by: "tuan"
+  reviewed_at: 2026-12-21
+  sources:
+    - "https://vbpl.vn/van-ban/chi-tiet/bo-luat-lao-dong-so-45-2019-qh14--139264"
+tests:
+  - text: "Thời gian thử việc là 200 ngày kể từ ngày nhận việc."
+    topics: [thu_viec]
+    expect: {hit: true, measured: {duration: "200 ngày"}}
+  - text: "Thời gian thử việc là bảy tháng kể từ ngày ký hợp đồng."
+    topics: [thu_viec]
+    expect: {hit: true}
+  - text: "Thời gian thử việc là 60 ngày kể từ ngày nhận việc."
+    topics: [thu_viec]
+    expect: {hit: false}
+  - text: "Thời gian thử việc là 6 tháng đối với chức danh quản lý doanh nghiệp."
+    topics: [thu_viec]
+    expect: {hit: false}
+  - text: "Thời gian thử việc là 200 ngày kể từ ngày nhận việc."
+    topics: [thu_viec]
+    on_date: 2027-03-01
+    expect: {hit: false}

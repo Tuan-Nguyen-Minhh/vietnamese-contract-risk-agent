@@ -1,0 +1,75 @@
+contract_type: mua_ban_hang_hoa
+items:
+  - topic: thanh_toan
+    roles: [ben_ban, ben_mua]
+    title: "Thời hạn và phương thức thanh toán"
+    severity: medium
+    why: "Thiếu mốc thanh toán và chứng từ yêu cầu dễ dẫn tới chậm trả hoặc tranh chấp thời điểm phát sinh nghĩa vụ trả tiền."
+    suggestion: "Bổ sung mốc thanh toán cụ thể, phương thức chuyển khoản/tiền mặt, bộ chứng từ thanh toán và xử lý khi chậm trả."
+    legal_basis: []
+    effective_from: 2006-01-01
+    effective_to: null
+  - topic: giao_hang
+    roles: [ben_ban, ben_mua]
+    title: "Địa điểm, thời hạn giao hàng và chuyển rủi ro"
+    severity: medium
+    why: "Không quy định rõ thời điểm, địa điểm giao nhận và chuyển rủi ro sẽ gây tranh chấp khi hàng mất mát, hư hỏng trên đường vận chuyển."
+    suggestion: "Quy định rõ thời hạn, địa điểm giao hàng, bên chịu chi phí vận chuyển và thời điểm chuyển rủi ro đối với hàng hóa."
+    legal_basis: []
+    effective_from: 2006-01-01
+    effective_to: null
+  - topic: nghiem_thu
+    roles: [ben_ban, ben_mua]
+    title: "Thủ tục kiểm tra, nghiệm thu hàng hóa"
+    severity: medium
+    why: "Thiếu tiêu chí và thời hạn kiểm tra khiến một bên khó xác nhận hoàn thành giao hàng hoặc khiếu nại hàng lỗi."
+    suggestion: "Quy định rõ tiêu chuẩn kiểm tra số lượng/chất lượng, thời hạn ký biên bản nghiệm thu và quy trình xử lý hàng không đạt yêu cầu."
+    legal_basis: []
+    effective_from: 2006-01-01
+    effective_to: null
+  - topic: bao_hanh
+    roles: [ben_mua]
+    title: "Bảo hành và khắc phục khuyết tật hàng hóa"
+    severity: low
+    why: "Thiếu nghĩa vụ và thời hạn bảo hành khiến bên mua chịu rủi ro khi phát sinh lỗi chất lượng sau khi nhận hàng."
+    suggestion: "Bổ sung thời hạn bảo hành, phạm vi lỗi được bảo hành và thời hạn khắc phục/đổi mới hàng hóa."
+    legal_basis: []
+    effective_from: 2006-01-01
+    effective_to: null
+  - topic: khieu_nai
+    roles: [ben_mua, ben_ban]
+    title: "Thời hạn và thủ tục khiếu nại"
+    severity: low
+    why: "Không quy định rõ cách gửi thông báo khiếu nại dễ gây tranh chấp về quyền khiếu nại khi hàng thiếu hoặc lỗi (khi không thỏa thuận, áp dụng mặc định Điều 318 Luật Thương mại 2005)."
+    suggestion: "Bổ sung hình thức thông báo, hồ sơ chứng minh và thời hạn khiếu nại phù hợp với tính chất hàng hóa."
+    legal_basis:
+      - {law: "36/2005/QH11", article: "318"}
+    effective_from: 2006-01-01
+    effective_to: 2027-06-30
+  - topic: bat_kha_khang
+    roles: [ben_ban, ben_mua]
+    title: "Sự kiện bất khả kháng và miễn trách nhiệm"
+    severity: medium
+    why: "Thiếu định nghĩa, nghĩa vụ thông báo và phương án xử lý khi có bất khả kháng dễ dẫn đến phạt vi phạm ngoài ý muốn."
+    suggestion: "Quy định rõ phạm vi sự kiện bất khả kháng, thời hạn thông báo, nghĩa vụ chứng minh và quyền gia hạn hoặc chấm dứt hợp đồng."
+    legal_basis: []
+    effective_from: 2006-01-01
+    effective_to: null
+  - topic: giai_quyet_tranh_chap
+    roles: [ben_ban, ben_mua]
+    title: "Cơ chế giải quyết tranh chấp"
+    severity: medium
+    why: "Thiếu cơ chế thương lượng, trọng tài hoặc tòa án có thẩm quyền làm kéo dài thời gian và tăng chi phí xử lý tranh chấp."
+    suggestion: "Bổ sung quy trình thương lượng và chỉ rõ tòa án hoặc trung tâm trọng tài có thẩm quyền giải quyết tranh chấp."
+    legal_basis: []
+    effective_from: 2006-01-01
+    effective_to: null
+  - topic: luat_ap_dung
+    roles: [ben_ban, ben_mua]
+    title: "Luật áp dụng"
+    severity: low
+    why: "Nên nêu rõ pháp luật điều chỉnh để tránh tranh cãi khi có yếu tố liên tỉnh, quốc tế hoặc chuyển tiếp luật mới."
+    suggestion: "Bổ sung điều khoản xác định rõ hợp đồng được điều chỉnh và giải thích theo pháp luật Việt Nam."
+    legal_basis: []
+    effective_from: 2006-01-01
+    effective_to: null

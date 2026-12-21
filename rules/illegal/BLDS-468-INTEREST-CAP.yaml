@@ -1,0 +1,50 @@
+id: BLDS-468-INTEREST-CAP
+category: illegal
+group: L1
+title: "Lãi suất vay vượt trần luật định"
+contract_types: [vay]
+topics: [lai_suat]
+severity: critical
+confidence: high
+legal_basis:
+  - {law: "91/2015/QH13", article: "468"}
+basis_kind: mandatory
+effective_from: 2017-01-01
+effective_to: null
+params:
+  cap: 20
+  months_per_year: 12
+facts:
+  rate:
+    kind: percent
+    near: ["lãi suất", "lãi"]
+    default_per: null
+    hint: "mức lãi suất vay kèm kỳ tính lãi (năm hoặc tháng)"
+    llm_fallback: true
+condition: "(rate.per == 'year' and rate.value > params.cap) or (rate.per == 'month' and rate.value * params.months_per_year > params.cap)"
+explanation: "Lãi suất thỏa thuận ({rate.value}% theo kỳ {rate.per}) vượt mức trần {params.cap}% mỗi năm tại khoản 1 Điều 468 Bộ luật Dân sự 2015 (trừ trường hợp luật khác có liên quan như Luật Các tổ chức tín dụng quy định khác)."
+suggestion: "Điều chỉnh lãi suất vay không vượt quá {params.cap}% mỗi năm (hoặc xác nhận giao dịch thuộc đối tượng điều chỉnh của luật chuyên ngành)."
+review:
+  reviewed_by: "tuan"
+  reviewed_at: 2026-12-21
+  sources:
+    - "https://vbpl.vn/van-ban/chi-tiet/bo-luat-dan-su-so-91-2015-qh13--95942"
+tests:
+  - text: "Hai bên thỏa thuận lãi suất 24%/năm trên số tiền vay."
+    topics: [lai_suat]
+    expect: {hit: true, measured: {rate: "24%/năm"}}
+  - text: "Hai bên thỏa thuận lãi suất hai mươi bốn phần trăm mỗi năm."
+    topics: [lai_suat]
+    expect: {hit: true}
+  - text: "Bên vay trả lãi suất 2%/tháng trên dư nợ gốc."
+    topics: [lai_suat]
+    expect: {hit: true}
+  - text: "Hai bên thỏa thuận lãi suất 18%/năm trên số tiền vay."
+    topics: [lai_suat]
+    expect: {hit: false}
+  - text: "Bên vay trả lãi suất 1,5%/tháng trên dư nợ gốc."
+    topics: [lai_suat]
+    expect: {hit: false}
+  - text: "Hai bên thỏa thuận lãi suất 24%."
+    topics: [lai_suat]
+    expect: {hit: false}

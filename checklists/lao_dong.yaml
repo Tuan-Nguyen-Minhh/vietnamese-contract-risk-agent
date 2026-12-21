@@ -1,0 +1,47 @@
+contract_type: lao_dong
+items:
+  - topic: tien_luong
+    roles: [nguoi_lao_dong, nguoi_su_dung_lao_dong]
+    title: "Mức lương, phụ cấp và kỳ hạn trả lương"
+    severity: medium
+    why: "Thiếu mức lương cụ thể, hình thức và ngày trả lương dễ phát sinh tranh chấp về thu nhập và chậm lương."
+    suggestion: "Ghi rõ mức lương theo công việc hoặc chức danh, phụ cấp, hình thức trả lương và ngày trả lương hằng tháng."
+    legal_basis: []
+    effective_from: 2021-01-01
+    effective_to: null
+  - topic: thoi_han
+    roles: [nguoi_lao_dong, nguoi_su_dung_lao_dong]
+    title: "Loại hợp đồng và thời hạn làm việc"
+    severity: medium
+    why: "Không ghi rõ loại hợp đồng và ngày bắt đầu, kết thúc gây nhầm lẫn về quyền lợi và thủ tục gia hạn hoặc chấm dứt."
+    suggestion: "Ghi rõ hợp đồng xác định thời hạn hay không xác định thời hạn, kèm ngày bắt đầu và ngày kết thúc (nếu có)."
+    legal_basis: []
+    effective_from: 2021-01-01
+    effective_to: null
+  - topic: don_phuong_cham_dut
+    roles: [nguoi_lao_dong, nguoi_su_dung_lao_dong]
+    title: "Quy trình và thời hạn báo trước khi chấm dứt"
+    severity: medium
+    why: "Thiếu điều khoản nhắc rõ điều kiện và thời hạn báo trước khiến các bên dễ vi phạm thủ tục khi nghỉ việc hoặc chấm dứt hợp đồng."
+    suggestion: "Bổ sung điều khoản dẫn chiếu điều kiện đơn phương chấm dứt, thời hạn báo trước và thủ tục bàn giao, thanh toán khi nghỉ việc."
+    legal_basis: []
+    effective_from: 2021-01-01
+    effective_to: null
+  - topic: bao_mat
+    roles: [nguoi_su_dung_lao_dong]
+    title: "Bảo mật thông tin kinh doanh, công nghệ"
+    severity: low
+    why: "Người lao động tiếp cận thông tin nội bộ; thiếu điều khoản bảo mật làm giảm khả năng bảo vệ bí mật kinh doanh của doanh nghiệp."
+    suggestion: "Bổ sung điều khoản bảo mật bí mật kinh doanh, bí mật công nghệ theo khoản 2 Điều 21 Bộ luật Lao động 2019."
+    legal_basis: []
+    effective_from: 2021-01-01
+    effective_to: null
+  - topic: giai_quyet_tranh_chap
+    roles: [nguoi_lao_dong, nguoi_su_dung_lao_dong]
+    title: "Cơ chế giải quyết tranh chấp lao động"
+    severity: low
+    why: "Nêu rõ kênh trao đổi, hòa giải nội bộ giúp giảm nguy cơ tranh chấp kéo dài."
+    suggestion: "Bổ sung quy trình trao đổi nội bộ, hòa giải viên lao động và cơ quan có thẩm quyền theo pháp luật lao động."
+    legal_basis: []
+    effective_from: 2021-01-01
+    effective_to: null

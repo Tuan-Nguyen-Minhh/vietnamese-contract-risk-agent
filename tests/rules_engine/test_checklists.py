@@ -132,3 +132,18 @@ def test_nfc_applied(codes: Codes, tmp_path: Path) -> None:
     _write(tmp_path, "mua_ban_hang_hoa", data)
     items = YamlChecklists.load(tmp_path, codes).get("mua_ban_hang_hoa", "ben_mua", ON)
     assert items[0].title == unicodedata.normalize("NFC", "Bảo hành")
+
+
+def test_repo_checklists_loaded_for_all_three_types(codes: Codes) -> None:
+    repo_checklists = Path(__file__).resolve().parents[2] / "checklists"
+    loaded = YamlChecklists.load(repo_checklists, codes)
+    for role in ("ben_ban", "ben_mua"):
+        topics = _topics(loaded.get("mua_ban_hang_hoa", role, ON))
+        assert "bat_kha_khang" in topics
+        assert "luat_ap_dung" in topics
+    assert "luat_ap_dung" in _topics(loaded.get("dich_vu", "ben_su_dung_dich_vu", ON))
+    assert "bao_mat" in _topics(loaded.get("lao_dong", "nguoi_su_dung_lao_dong", ON))
+    assert "bao_mat" not in _topics(loaded.get("lao_dong", "nguoi_lao_dong", ON))
+    # khieu_nai hết hiệu lực sau 2027-06-30 theo mốc cắt Luật Thương mại trong kho.
+    assert "khieu_nai" in _topics(loaded.get("mua_ban_hang_hoa", "ben_mua", date(2027, 6, 30)))
+    assert "khieu_nai" not in _topics(loaded.get("mua_ban_hang_hoa", "ben_mua", date(2027, 7, 1)))
