@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from collections.abc import Callable
 from dataclasses import replace
@@ -300,6 +301,52 @@ async def test_hybrid_law_store_not_synced_raises(tmp_path: Path) -> None:
 
     with pytest.raises(RuntimeError, match="Kho luật chưa đồng bộ"):
         await run_eval(opts, _factory(law_store=store), [_case()], None, TODAY)
+
+
+async def test_hybrid_law_store_concurrent_start_waits_for_first(tmp_path: Path) -> None:
+    """Khi concurrency > 1, lượt 2 phải chờ start() xong thay vì thấy empty."""
+    from src.retrieval.repo import IndexMeta
+
+    class _SlowStartHybridStore(HybridLawStore):
+        def __init__(self) -> None:
+            super().__init__(
+                MemoryLawRepo(
+                    [],
+                    [],
+                    [],
+                    {},
+                    {},
+                    IndexMeta(
+                        corpus_hash="h",
+                        embedding_model="m",
+                        tokenizer="syllable_bigram",
+                        dim=1024,
+                        chunk_count=1,
+                        synced_at="2026-12-22T00:00:00Z",
+                    ),
+                ),
+                None,
+                MemoryTraceSink(),
+            )
+            self.start_calls = 0
+            self._ready = False
+
+        @property
+        def status(self) -> str:
+            return "ready" if self._ready else "empty"
+
+        async def start(self) -> None:
+            self.start_calls += 1
+            await asyncio.sleep(0.05)
+            self._ready = True
+
+    store = _SlowStartHybridStore()
+    opts = _opts(tmp_path, repeats=2, concurrency=2)
+
+    eval_id = await run_eval(opts, _factory(law_store=store), [_case()], None, TODAY)
+    assert store.start_calls == 1
+    assert (opts.results_root / "runs" / eval_id / "tst-01" / "0" / "events.jsonl").exists()
+    assert (opts.results_root / "runs" / eval_id / "tst-01" / "1" / "events.jsonl").exists()
 
 
 def test_run_options_quick_when_repeats1_or_contracts(tmp_path: Path) -> None:

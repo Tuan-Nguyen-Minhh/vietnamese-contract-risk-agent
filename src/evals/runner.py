@@ -98,20 +98,24 @@ def _should_skip(run_dir: Path, *, retry_failed: bool) -> bool:
     return kind == "error" and not retry_failed
 
 
-async def _ensure_law_store_ready(deps: AgentDeps, started: set[int]) -> None:
+async def _ensure_law_store_ready(
+    deps: AgentDeps, started: set[int], lock: asyncio.Lock
+) -> None:
     """Nạp kho luật một lần theo từng instance; kho Postgres rỗng thì dừng trước khi chạy.
 
     Dùng API sẵn có của `HybridLawStore` (`start()` + `status`): InMemory và
     các store giả trong test không có hai thứ này (hoặc `status` khác
-    `"empty"`) nên không bị ảnh hưởng.
+    `"empty"`) nên không bị ảnh hưởng. Khóa `lock` tránh race khi nhiều lượt
+    song song cùng chờ `start()` lần đầu.
     """
     store = deps.law_store
-    start = getattr(store, "start", None)
-    if callable(start) and id(store) not in started:
-        started.add(id(store))
-        result = start()
-        if inspect.isawaitable(result):
-            await result
+    async with lock:
+        start = getattr(store, "start", None)
+        if callable(start) and id(store) not in started:
+            result = start()
+            if inspect.isawaitable(result):
+                await result
+            started.add(id(store))
     if isinstance(store, HybridLawStore) and store.status == "empty":
         raise RuntimeError("Kho luật chưa đồng bộ")
 
@@ -207,6 +211,7 @@ async def run_eval(
 
     semaphore = asyncio.Semaphore(opts.concurrency)
     started_stores: set[int] = set()
+    store_lock = asyncio.Lock()
 
     async def run_one(case: ContractCase, index: int) -> None:
         async with semaphore:
@@ -229,7 +234,7 @@ async def run_eval(
             )
             try:
                 deps = deps_factory(trace)
-                await _ensure_law_store_ready(deps, started_stores)
+                await _ensure_law_store_ready(deps, started_stores, store_lock)
                 if run_dir.exists():
                     shutil.rmtree(run_dir)
                 run_dir.mkdir(parents=True, exist_ok=True)
