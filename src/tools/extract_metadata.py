@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field, field_validator
 from src.agent.cancel import Cancelled
 from src.domain.codes import Codes
 from src.domain.types import Clause, ContentOrigin
-from src.guardrails.text import nfc
+from src.guardrails.text import nfc, normalize_for_match
 from src.guardrails.wrap import CONTRACT_DATA_NOTE, sanitize, wrap_clauses
 from src.llm.client import LLMBadOutput, LLMLike, LLMUnavailable
 from src.llm.types import Message
@@ -187,13 +187,33 @@ def _normalize_topic(value: str, known: set[str]) -> str:
     return code if code in known else DEFAULT_TOPIC
 
 
+def _build_clause_key_map(clauses: list[Clause]) -> dict[str, str]:
+    """Ánh xạ cả `clause.id` lẫn `clause.label` chuẩn hóa về `clause.id`."""
+    mapping: dict[str, str] = {}
+    label_counts: dict[str, int] = {}
+    for clause in clauses:
+        mapping[_norm_code(clause.id)] = clause.id
+        if clause.label:
+            norm_lbl = normalize_for_match(clause.label)
+            if norm_lbl:
+                label_counts[norm_lbl] = label_counts.get(norm_lbl, 0) + 1
+    for clause in clauses:
+        if clause.label:
+            norm_lbl = normalize_for_match(clause.label)
+            if norm_lbl and label_counts.get(norm_lbl) == 1:
+                mapping.setdefault(norm_lbl, clause.id)
+    return mapping
+
+
 def _normalize_topics_for_clauses(
-    raw: dict[str, list[str]], known_clause_ids: set[str], known_topics: set[str]
+    raw: dict[str, list[str]], clauses: list[Clause], known_topics: set[str]
 ) -> dict[str, list[str]]:
+    key_map = _build_clause_key_map(clauses)
     result: dict[str, list[str]] = {}
     for clause_id, topics in raw.items():
-        cid = _norm_code(str(clause_id))
-        if cid not in known_clause_ids:
+        raw_key = _norm_code(str(clause_id))
+        cid = key_map.get(raw_key) or key_map.get(normalize_for_match(raw_key))
+        if cid is None:
             continue
         normalized = [_normalize_topic(str(t), known_topics) for t in topics if str(t).strip()]
         result[cid] = normalized or [DEFAULT_TOPIC]
@@ -299,7 +319,6 @@ async def _extract_metadata_fn(ctx: ToolContext, args: BaseModel) -> BaseModel:
     prompt_versions = dict(rendered.versions)
 
     known_topics = set(codes.clause_topics.keys()) or {DEFAULT_TOPIC}
-    known_clause_ids = {c.id for c in clauses}
 
     contract_len = len(contract_text)
     short = contract_len <= metadata_max_chars
@@ -347,11 +366,17 @@ async def _extract_metadata_fn(ctx: ToolContext, args: BaseModel) -> BaseModel:
 
     if short:
         clause_topics.update(
-            _normalize_topics_for_clauses(
-                meta_out.clause_topics, known_clause_ids, known_topics
-            )
+            _normalize_topics_for_clauses(meta_out.clause_topics, clauses, known_topics)
         )
-    else:
+
+    need_topic_pass = (not short) or (
+        len(clauses) >= 3
+        and (
+            not clause_topics
+            or all(topics == [DEFAULT_TOPIC] for topics in clause_topics.values())
+        )
+    )
+    if need_topic_pass:
         for start in range(0, len(clauses), topic_batch_size):
             batch = clauses[start : start + topic_batch_size]
             if not batch:
@@ -372,13 +397,17 @@ async def _extract_metadata_fn(ctx: ToolContext, args: BaseModel) -> BaseModel:
             except Cancelled:
                 raise
             except (LLMUnavailable, LLMBadOutput, ValueError) as e:
+                if short:
+                    # Đã có metadata từ lời gọi đầu; bỏ qua nếu lượt gắn chủ đề phụ lỗi.
+                    break
                 raise _llm_error(e) from e
-            for clause_id, topics in topic_out.clause_topics.items():
-                cid = _norm_code(str(clause_id))
-                if cid not in known_clause_ids:
-                    continue
-                normalized = [_normalize_topic(t, known_topics) for t in topics if t.strip()]
-                clause_topics[cid] = normalized or [DEFAULT_TOPIC]
+            except Exception:
+                if short:
+                    break
+                raise
+            clause_topics.update(
+                _normalize_topics_for_clauses(topic_out.clause_topics, batch, known_topics)
+            )
 
     # Đảm bảo mọi clause id có nhãn.
     normalized_topics: dict[str, list[str]] = {}

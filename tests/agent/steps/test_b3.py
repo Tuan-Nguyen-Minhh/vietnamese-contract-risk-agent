@@ -734,3 +734,40 @@ async def test_collect_law_hints_prewarms_unique_queries_once() -> None:
 
     assert len(prewarm_calls) == 1
     assert prewarm_calls[0] == [clauses[0].text, clauses[1].text]
+
+
+def test_hint_rows_caps_count_and_truncates_snippets() -> None:
+    from src.agent.steps.b3 import HINT_MAX_ROWS_PER_BATCH, HINT_SNIPPET_MAX_CHARS, _hint_rows
+    from src.retrieval.store import ArticleHit
+
+    long_snippet = "A" * (HINT_SNIPPET_MAX_CHARS + 120)
+    hints = {
+        "c1": [
+            ArticleHit(
+                law="36/2005/QH11",
+                article=str(i),
+                title=f"Tiêu đề {i}",
+                label=f"Điều {i}",
+                snippet=long_snippet,
+                score=1.0,
+            )
+            for i in range(1, 7)
+        ],
+        "c2": [
+            ArticleHit(
+                law="91/2015/QH13",
+                article=str(i),
+                title=f"Tiêu đề {i}",
+                label=f"Điều {i}",
+                snippet=long_snippet,
+                score=1.0,
+            )
+            for i in range(1, 7)
+        ],
+    }
+    rows = _hint_rows(["c1", "c2"], hints)
+    assert len(rows) == HINT_MAX_ROWS_PER_BATCH
+    # Round-robin: lấy xen kẽ c1 và c2
+    assert rows[0]["law"] == "36/2005/QH11"
+    assert rows[1]["law"] == "91/2015/QH13"
+    assert all(len(r["snippet"]) <= HINT_SNIPPET_MAX_CHARS + 1 for r in rows)

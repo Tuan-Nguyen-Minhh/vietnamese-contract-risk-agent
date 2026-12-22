@@ -619,3 +619,69 @@ def test_cli_run_chains_score_report_and_skips_judge_with_fake_llm(
     assert (results / f"{eval_id}.md").exists()
     assert "Bỏ qua judge" in captured.err
     assert "eval.judge" in captured.err
+
+
+def test_build_summary_filters_cases_to_configured_contracts(tmp_path: Path) -> None:
+    """Đợt chạy `--split dev` không được bị pha loãng bởi hợp đồng holdout không chạy."""
+    results = tmp_path / "results"
+    base = _case()
+    dev_case = base.model_copy(
+        update={"manifest": base.manifest.model_copy(update={"id": "tst-dev"})}
+    )
+    holdout_case = base.model_copy(
+        update={
+            "manifest": base.manifest.model_copy(
+                update={"id": "tst-holdout", "split": "holdout"}
+            )
+        }
+    )
+    eval_id = "eval-dev-only"
+    run_root = _write_run(
+        results,
+        eval_id,
+        {
+            "parts": {
+                "git_sha": "abc1234",
+                "prompt_versions": {"eval_judge": 1},
+                "rules_hash": "ruleshash",
+                "corpus_hash": "corpushash",
+                "routes": {},
+                "contracts": ["tst-dev"],
+                "repeats": 1,
+            },
+            "quick": True,
+        },
+    )
+    run_dir = run_root / "tst-dev" / "0"
+    run_dir.mkdir(parents=True)
+    events = [
+        _event("run_started", 1, {}),
+        _event("finding", 2, _finding("f-ok", quote="Điều khoản kiểm tra", clause_id="c1")),
+        _event(
+            "run_finished",
+            3,
+            {
+                "stats": {
+                    "steps": 5,
+                    "tool_calls": 1,
+                    "llm_calls": 1,
+                    "tokens_in": 10,
+                    "tokens_out": 5,
+                    "duration_ms": 100,
+                    "models": ["fake/model"],
+                    "incomplete": False,
+                }
+            },
+        ),
+    ]
+    (run_dir / "events.jsonl").write_text(
+        "".join(json.dumps(event, ensure_ascii=False) + "\n" for event in events),
+        encoding="utf-8",
+    )
+    (run_dir / "trace.jsonl").write_text("", encoding="utf-8")
+
+    summary = build_summary(
+        eval_id, results_root=results, cases=[dev_case, holdout_case], demo_ids=set()
+    )
+    assert summary.contracts == ["tst-dev"]
+    assert all(entry.contract_id == "tst-dev" for entry in summary.unmatched_labels)

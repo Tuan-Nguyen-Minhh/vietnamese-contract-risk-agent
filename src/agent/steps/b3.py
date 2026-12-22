@@ -58,6 +58,9 @@ B3_PROMPT_ID = "b3_loop"
 
 #: `query=clause.text[:500]`; `SEARCH_LAW` giới hạn `max_length=500`.
 QUERY_MAX_CHARS = 500
+#: Cắt bớt gợi ý luật mỗi lô để tránh vượt trần payload/TPM (ví dụ Groq 413).
+HINT_SNIPPET_MAX_CHARS = 350
+HINT_MAX_ROWS_PER_BATCH = 8
 
 BATCH_FAILED_REASON = "batch_failed"
 BUDGET_EXHAUSTED_REASON = "budget_exhausted"
@@ -295,18 +298,29 @@ async def _collect_law_hints(
 def _hint_rows(
     batch_clause_ids: list[str], hints: dict[str, list[ArticleHit]]
 ) -> list[dict[str, str]]:
-    """Gợi ý luật `(law, article, label, snippet)`, dedup, cho clause trong lô."""
+    """Gợi ý luật `(law, article, label, snippet)`, dedup và giới hạn kích thước mỗi lô."""
     rows: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
-    for clause_id in batch_clause_ids:
-        for hit in hints.get(clause_id, []):
+    # Lấy theo vòng rank (hit #1 mỗi clause trước) để không bỏ sót clause sau.
+    max_depth = max((len(hints.get(cid, [])) for cid in batch_clause_ids), default=0)
+    for rank in range(max_depth):
+        for clause_id in batch_clause_ids:
+            clause_hits = hints.get(clause_id, [])
+            if rank >= len(clause_hits):
+                continue
+            hit = clause_hits[rank]
             key = (hit.law, hit.article)
             if key in seen:
                 continue
             seen.add(key)
+            snippet = hit.snippet
+            if len(snippet) > HINT_SNIPPET_MAX_CHARS:
+                snippet = snippet[:HINT_SNIPPET_MAX_CHARS].rstrip() + "…"
             rows.append(
-                {"law": hit.law, "article": hit.article, "label": hit.label, "snippet": hit.snippet}
+                {"law": hit.law, "article": hit.article, "label": hit.label, "snippet": snippet}
             )
+            if len(rows) >= HINT_MAX_ROWS_PER_BATCH:
+                return rows
     return rows
 
 

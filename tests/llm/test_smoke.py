@@ -63,7 +63,7 @@ def test_example_config_loads() -> None:
     names = {p.name for p in cfg.providers}
     assert names == {
         "groq", "groq-oss20", "zai", "gemini", "gemini-25",
-        "openrouter", "openrouter-muse", "cohere", "paid_example",
+        "openrouter", "openrouter-glm5", "cohere", "paid_example",
     }
     assert {p.name for p in cfg.providers if p.paid} == {"paid_example"}
     assert all(p.family for p in cfg.providers)

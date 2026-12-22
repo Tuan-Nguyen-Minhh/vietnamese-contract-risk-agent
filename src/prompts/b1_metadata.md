@@ -1,6 +1,6 @@
 ---
 id: b1_metadata
-version: 2
+version: 3
 ---
 
 Đọc nội dung hợp đồng trong `<contract_data>` và trích xuất metadata. Chỉ trả JSON đúng schema.
@@ -15,7 +15,10 @@ Chọn đúng một mã trong danh sách; không chắc hoặc không khớp th�
 
 ## Mã chủ đề điều khoản (`clause_topics`)
 
-Với mỗi điều khoản, gán các mã chủ đề trong danh sách; chủ đề không có trong danh sách thì dùng `khac`:
+BẮT BUỘC điền `clause_topics` cho MỌI thẻ `<clause id="...">` có trong `<contract_data>`, không được bỏ trống `{}`.
+- Khóa JSON phải là đúng thuộc tính `id` của thẻ `<clause>` (ví dụ `"c1"`, `"c2"`, `"c3"`, ...), KHÔNG dùng tiêu đề điều khoản làm khóa.
+- Giá trị là mảng 1–3 mã chủ đề trong danh sách dưới đây; chỉ dùng `khac` khi điều khoản không thuộc chủ đề nào trong danh sách (ví dụ phần mở đầu, thông tin các bên, phần chữ ký).
+- Ví dụ: `{"c1": ["khac"], "c2": ["doi_tuong"], "c3": ["thanh_toan"], "c7": ["phat_vi_pham", "boi_thuong"]}`.
 
 {% for code, label in clause_topics.items() %}
 - `{{ code }}`: {{ label }}

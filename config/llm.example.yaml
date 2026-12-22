@@ -90,12 +90,12 @@ providers:
     price_in_per_mtok: 0.0
     price_out_per_mtok: 0.0
 
-  # Xoay nội bộ OpenRouter: muse-ember có cả tools lẫn response_format
-  # (probe live 2026-12-16), đứng trước nemotron ở route structured.
-  - name: openrouter-muse
+  # Xoay nội bộ OpenRouter: thay meta/muse-ember-1.1:free (404 ngày 2026-12-22)
+  # bằng z-ai/glm-5.3:free (ctx 1M, có cả tools lẫn response_format theo /models).
+  - name: openrouter-glm5
     family: openrouter
     base_url: "https://openrouter.ai/api/v1"
-    model: "meta/muse-ember-1.1:free"
+    model: "z-ai/glm-5.3:free"
     api_key_env: "OPENROUTER_API_KEY"
     supports_tools: true
     supports_json: true
@@ -136,16 +136,17 @@ providers:
 
 # Routing: purpose -> ordered list of provider names.
 # The first available provider (by capability and rate limit) is used.
+# Giữ riêng `cohere` cho `eval.judge` để luôn có ít nhất một họ khác agent khi chấm eval.
 routes:
-  b1.metadata: ["groq", "groq-oss20", "gemini", "gemini-25", "zai"]
-  b2.plan: ["groq", "groq-oss20", "openrouter-muse", "openrouter", "zai", "gemini", "gemini-25"]
-  b3.extract: ["groq", "groq-oss20", "gemini", "gemini-25", "zai"]
-  b3.loop: ["groq", "groq-oss20", "openrouter", "openrouter-muse", "gemini", "gemini-25", "zai", "cohere"]
-  b4.loop: ["groq", "groq-oss20", "openrouter", "openrouter-muse", "gemini", "gemini-25", "zai", "cohere"]
-  b5.critique: ["gemini", "gemini-25", "cohere", "openrouter-muse", "openrouter", "zai"]
-  qa.loop: ["groq", "groq-oss20", "openrouter", "openrouter-muse", "zai", "cohere"]
+  b1.metadata: ["groq", "groq-oss20", "gemini", "gemini-25", "zai", "openrouter-glm5"]
+  b2.plan: ["groq", "groq-oss20", "zai", "gemini", "gemini-25", "openrouter-glm5", "openrouter"]
+  b3.extract: ["groq", "groq-oss20", "gemini", "gemini-25", "zai", "openrouter-glm5"]
+  b3.loop: ["groq", "groq-oss20", "zai", "gemini", "gemini-25", "openrouter-glm5", "openrouter"]
+  b4.loop: ["groq", "groq-oss20", "zai", "gemini", "gemini-25", "openrouter-glm5", "openrouter"]
+  b5.critique: ["gemini", "gemini-25", "zai", "openrouter-glm5", "openrouter"]
+  qa.loop: ["groq", "groq-oss20", "zai", "openrouter-glm5", "openrouter"]
   eval.draft_queries: ["groq", "groq-oss20", "gemini", "gemini-25", "zai"]
-  eval.judge: ["paid_example", "gemini", "gemini-25", "groq", "groq-oss20"]
+  eval.judge: ["paid_example", "cohere", "zai", "openrouter-glm5", "gemini", "gemini-25", "groq", "groq-oss20"]
   eval.draft: ["gemini", "gemini-25", "groq", "groq-oss20", "zai"]
 
 # When true, providers with trains_on_data: true may receive upload content.

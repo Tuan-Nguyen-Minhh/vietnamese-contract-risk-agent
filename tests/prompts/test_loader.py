@@ -63,7 +63,7 @@ def test_system_for_composes_base_step_and_contract_type() -> None:
     ps = PromptSet.load()
     rendered = ps.system_for("b1_metadata", "mua_ban_hang_hoa", **_codes_vars())
     assert rendered.versions["base"] == 1
-    assert rendered.versions["b1_metadata"] == 2
+    assert rendered.versions["b1_metadata"] == 3
     # Không có file types/mua_ban_hang_hoa.md thì không ghép thêm.
     assert "types/mua_ban_hang_hoa" not in rendered.versions
 
