@@ -37,7 +37,7 @@ providers:
     price_out_per_mtok: 0.0
 
   - name: zai
-    family: zai
+    family: glm
     base_url: "https://api.z.ai/api/paas/v4"
     model: "glm-4.5-flash"
     api_key_env: "ZAI_API_KEY"
@@ -78,7 +78,7 @@ providers:
     price_out_per_mtok: 0.0
 
   - name: openrouter
-    family: openrouter
+    family: nemotron
     base_url: "https://openrouter.ai/api/v1"
     model: "nvidia/nemotron-3-ultra-550b-a55b:free"
     api_key_env: "OPENROUTER_API_KEY"
@@ -93,7 +93,7 @@ providers:
   # Xoay nội bộ OpenRouter: thay meta/muse-ember-1.1:free (404 ngày 2026-12-22)
   # bằng z-ai/glm-5.3:free (ctx 1M, có cả tools lẫn response_format theo /models).
   - name: openrouter-glm5
-    family: openrouter
+    family: glm
     base_url: "https://openrouter.ai/api/v1"
     model: "z-ai/glm-5.3:free"
     api_key_env: "OPENROUTER_API_KEY"

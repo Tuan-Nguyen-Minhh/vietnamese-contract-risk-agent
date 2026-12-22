@@ -7,6 +7,9 @@ vào vòng sửa JSON và nhận về metadata rỗng/hết thời gian tool.
 Schema phải chấp nhận số và ép về chuỗi.
 """
 
+import pytest
+
+from src.agent.budget import BudgetExhausted
 from src.domain.codes import Codes
 from src.domain.types import Clause
 from src.llm.fake import FakeLLM
@@ -16,6 +19,7 @@ from src.tools.extract_metadata import (
     ExtractMetadataInput,
     MetadataLLMOut,
     MetadataOut,
+    TopicsLLMOut,
     _normalize_topics_for_clauses,
 )
 from src.tools.registry import ToolContext
@@ -163,3 +167,71 @@ async def test_short_contract_empty_clause_topics_triggers_fallback_pass() -> No
         "c3": ["phat_vi_pham"],
     }
     assert len(llm.calls) == 2
+    # Đảm bảo không bọc kép _wrap_contract(wrap_clauses(...)) làm hỏng thẻ <clause>
+    first_user_msg = llm.calls[0][1][1].content or ""
+    assert '<clause id="c1"' in first_user_msg
+    assert "‹clause" not in first_user_msg
+
+
+def test_topics_llm_out_null_becomes_empty() -> None:
+    assert TopicsLLMOut.model_validate_json('{"clause_topics": null}').clause_topics == {}
+
+
+async def test_fallback_topic_pass_propagates_budget_exhausted() -> None:
+    clauses = [
+        Clause(
+            id="c1", label="Điều 1", heading="Đối tượng", text="Điều 1. Đối tượng", start=0, end=17
+        ),
+        Clause(
+            id="c2",
+            label="Điều 2",
+            heading="Thanh toán",
+            text="Điều 2. Thanh toán",
+            start=18,
+            end=36,
+        ),
+        Clause(
+            id="c3",
+            label="Điều 3",
+            heading="Phạt vi phạm",
+            text="Điều 3. Phạt vi phạm 10%",
+            start=37,
+            end=60,
+        ),
+    ]
+    llm = FakeLLM(
+        {
+            "b1.metadata": [
+                FakeLLM.json(
+                    {
+                        "contract_type": "mua_ban_hang_hoa",
+                        "title": "Hợp đồng",
+                        "parties": [],
+                        "clause_topics": {},
+                    }
+                ),
+                BudgetExhausted("hết ngân sách"),
+            ]
+        }
+    )
+
+    class _Deps:
+        def __init__(self) -> None:
+            self.llm = llm
+            self.codes = Codes(
+                contract_types={"mua_ban_hang_hoa": "Mua bán hàng hóa", "khac": "Khác"},
+                clause_topics={"doi_tuong": "Đối tượng", "khac": "Khác"},
+            )
+            self.prompts = PromptSet.load()
+
+    ctx = ToolContext(
+        signed_date=None,
+        contract_text="\n".join(c.text for c in clauses),
+        clauses=clauses,
+        topics={},
+        metadata=None,
+        provenance={},
+        deps=_Deps(),
+    )
+    with pytest.raises(BudgetExhausted):
+        await EXTRACT_METADATA.fn(ctx, ExtractMetadataInput())

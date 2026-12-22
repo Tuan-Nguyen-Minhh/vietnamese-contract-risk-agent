@@ -378,16 +378,18 @@ def build_summary(
     config = _read_json_object(config_path) if config_path.exists() else {}
     parts = _config_parts(config)
     configured_ids = _pick(config, parts, "contracts")
-    if isinstance(configured_ids, list) and configured_ids:
+    if isinstance(configured_ids, list):
         selected_set = {str(cid) for cid in configured_ids}
         selected_cases = [case for case in actual_cases if case.manifest.id in selected_set]
+        selected_scores = [s for s in actual_scores if s.contract_id in selected_set]
     else:
         selected_cases = actual_cases
-    summary = summarize(eval_id, config, selected_cases, actual_scores, actual_demo_ids)
-    summary.judge = _judge_summary(eval_id, results_root, selected_cases, actual_scores, config)
+        selected_scores = actual_scores
+    summary = summarize(eval_id, config, selected_cases, selected_scores, actual_demo_ids)
+    summary.judge = _judge_summary(eval_id, results_root, selected_cases, selected_scores, config)
     summary.retrieval = _retrieval_summary(results_root)
     summary.unmatched_labels, summary.false_positives = _report_entries(
-        selected_cases, actual_scores
+        selected_cases, selected_scores
     )
     return summary
 
