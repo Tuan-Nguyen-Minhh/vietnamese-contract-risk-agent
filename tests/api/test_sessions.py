@@ -6,13 +6,17 @@ OTHER = {"X-Client-Id": "223e4567-e89b-42d3-a456-426614174000"}
 async def _create(
     client: httpx.AsyncClient, headers: dict[str, str], **data: str
 ) -> httpx.Response:
-    data.setdefault("sample_id", "sales")
+    data.setdefault("sample_id", "mb-01")
     return await client.post("/api/sessions", data=data, headers=headers)
 
 
 async def test_samples_public(client: httpx.AsyncClient) -> None:
     r = await client.get("/api/samples")
-    assert r.json() == [{"id": "sales", "label": "Hợp đồng mua bán"}]
+    assert r.json() == [
+        {"id": "mb-01", "label": "Hợp đồng mua bán"},
+        {"id": "ld-01", "label": "Hợp đồng lao động"},
+        {"id": "tt-01", "label": "Hợp đồng thuê tài sản"},
+    ]
 
 
 async def test_create_list_isolation(client: httpx.AsyncClient, headers: dict[str, str]) -> None:
@@ -36,7 +40,7 @@ async def test_create_list_isolation(client: httpx.AsyncClient, headers: dict[st
 async def test_source_errors(client: httpx.AsyncClient, headers: dict[str, str]) -> None:
     r = await client.post(
         "/api/sessions",
-        data={"sample_id": "sales"},
+        data={"sample_id": "mb-01"},
         files={"file": ("a.pdf", b"%PDF-1.4", "application/pdf")},
         headers=headers,
     )
@@ -52,8 +56,8 @@ async def test_source_errors(client: httpx.AsyncClient, headers: dict[str, str])
 
 
 async def test_role_stored(client: httpx.AsyncClient, headers: dict[str, str]) -> None:
-    sid = (await _create(client, headers, role="ben_mua")).json()["session_id"]
-    assert (await client.get(f"/api/sessions/{sid}", headers=headers)).json()["role"] == "ben_mua"
+    sid = (await _create(client, headers, role="ben_ban")).json()["session_id"]
+    assert (await client.get(f"/api/sessions/{sid}", headers=headers)).json()["role"] == "ben_ban"
 
 
 async def test_patch_title(client: httpx.AsyncClient, headers: dict[str, str]) -> None:

@@ -35,7 +35,7 @@ async def new_client(app) -> httpx.AsyncClient:  # type: ignore[no-untyped-def]
 
 
 async def make_session(c: httpx.AsyncClient) -> str:
-    r = await c.post("/api/sessions", headers=H, data={"sample_id": "sales"})
+    r = await c.post("/api/sessions", headers=H, data={"sample_id": "mb-01"})
     assert r.status_code == 201, r.text
     return str(r.json()["session_id"])
 
@@ -60,7 +60,7 @@ async def test_initial_stream_then_invalid_and_rerun(make_run_app) -> None:  # t
         d = (await c.get(f"/api/sessions/{sid}", headers=H)).json()
         assert d["runs"][0]["events"] == events
         assert d["runs"][0]["request"] == {"kind": "initial"}
-        assert d["role"] == "auto" and d["source_name"]
+        assert d["role"] == "ben_mua" and d["source_name"]
 
         r = await run(c, sid, {"kind": "initial"})
         assert r.status_code == 409 and r.json()["error"]["code"] == "invalid_run_kind"
@@ -76,9 +76,9 @@ async def test_rerun_with_role_updates_session(make_run_app) -> None:  # type: i
     async with await new_client(app) as c:
         sid = await make_session(c)
         await run(c, sid, {"kind": "initial"})
-        r = await run(c, sid, {"kind": "rerun", "role": "ben_mua"})
+        r = await run(c, sid, {"kind": "rerun", "role": "ben_ban"})
         assert r.status_code == 200
-        assert (await c.get(f"/api/sessions/{sid}", headers=H)).json()["role"] == "ben_mua"
+        assert (await c.get(f"/api/sessions/{sid}", headers=H)).json()["role"] == "ben_ban"
 
 
 async def test_invalid_body_is_400(make_run_app) -> None:  # type: ignore[no-untyped-def]

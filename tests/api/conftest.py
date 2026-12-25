@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterator
+from pathlib import Path
 
 import httpx
 import pytest
@@ -18,6 +19,7 @@ def settings() -> Settings:
         frontend_origin="http://localhost:5173",
         ip_hash_secret="test-secret",
         upload_max_bytes=2_097_152,
+        llm_config_path=Path("config/llm.example.yaml"),
     )
 
 
@@ -50,6 +52,7 @@ def make_client():  # type: ignore[no-untyped-def]
 
     @asynccontextmanager
     async def _make(clock=None, **overrides):  # type: ignore[no-untyped-def]
+        overrides.setdefault("llm_config_path", Path("config/llm.example.yaml"))
         s = Settings(_env_file=None, ip_hash_secret="test-secret", **overrides)  # type: ignore[call-arg]
         services = build_services(s)
         if clock is not None:
@@ -99,6 +102,33 @@ def gate() -> Gate:
     return Gate()
 
 
+class _EmptyTailLLM:
+    """Trả kết quả rỗng khi hợp đồng mẫu thật có nhiều lô B3/B4 hơn kịch bản `mua_ban_gia`."""
+
+    _TAIL: dict[str, dict[str, list[object]]] = {
+        "b3.loop": {"findings": []},
+        "b4.loop": {"findings": []},
+        "b5.critique": {"verdicts": []},
+    }
+
+    def __init__(self, inner) -> None:  # type: ignore[no-untyped-def]
+        self._inner = inner
+
+    async def call(self, purpose: str, *a, **k):  # type: ignore[no-untyped-def]
+        from src.llm.fake import FakeLLM
+
+        try:
+            return await self._inner.call(purpose, *a, **k)
+        except IndexError:
+            if purpose not in self._TAIL:
+                raise
+            resp = FakeLLM.json(self._TAIL[purpose])
+            model = k.get("response_model")
+            if model is not None and resp.content:
+                resp.parsed = model.model_validate_json(resp.content)
+            return resp
+
+
 @pytest.fixture
 def make_run_app():  # type: ignore[no-untyped-def]
     """App với `RunManager` dùng `FakeLLM` (kịch bản mới mỗi run); `gate` tùy chọn chặn B3."""
@@ -108,11 +138,13 @@ def make_run_app():  # type: ignore[no-untyped-def]
     from tests.runs.test_manager import make_deps
 
     def _make(gate: Gate | None = None, capacity: int = 1000, **overrides):  # type: ignore[no-untyped-def]
+        overrides.setdefault("llm_config_path", Path("config/llm.example.yaml"))
         s = Settings(_env_file=None, ip_hash_secret="test-secret", **overrides)  # type: ignore[call-arg]
         services = build_services(s)
 
         def factory(cancel, trace):  # type: ignore[no-untyped-def]
             deps = make_deps(cancel, trace)
+            deps.llm = _EmptyTailLLM(deps.llm)
             if gate is not None:
                 deps.llm = GatedLLM(deps.llm, gate, cancel)
             return deps

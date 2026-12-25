@@ -1,6 +1,19 @@
 samples:
-  - id: sales
-    label: Hợp đồng mua bán
-    file: samples/mua-ban-mau.txt
-    mime: text/plain
-    default_role: auto
+- id: mb-01
+  label: Hợp đồng mua bán
+  file: samples/mb-01.docx
+  mime: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+  default_role: ben_mua
+  eval_id_ref: mb-01
+- id: ld-01
+  label: Hợp đồng lao động
+  file: samples/ld-01.docx
+  mime: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+  default_role: nguoi_lao_dong
+  eval_id_ref: ld-01
+- id: tt-01
+  label: Hợp đồng thuê tài sản
+  file: samples/tt-01.docx
+  mime: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+  default_role: ben_thue
+  eval_id_ref: tt-01

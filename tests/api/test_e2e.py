@@ -40,7 +40,7 @@ async def test_full_flow(make_run_app) -> None:  # type: ignore[no-untyped-def]
     async with client_for(app) as c:
         cfg = (await c.get("/api/config", headers=H)).json()
         assert cfg["quota"]["runs_left_today"] == 10
-        r = await c.post("/api/sessions", headers=H, data={"sample_id": "sales"})
+        r = await c.post("/api/sessions", headers=H, data={"sample_id": "mb-01"})
         assert r.status_code == 201
         sid = r.json()["session_id"]
 
@@ -105,7 +105,7 @@ async def test_upload_content_never_leaks(make_run_app, caplog) -> None:  # type
 async def test_other_client_sees_nothing(make_run_app) -> None:  # type: ignore[no-untyped-def]
     app, _ = make_run_app()
     async with client_for(app) as c:
-        sid = (await c.post("/api/sessions", headers=H, data={"sample_id": "sales"})).json()[
+        sid = (await c.post("/api/sessions", headers=H, data={"sample_id": "mb-01"})).json()[
             "session_id"
         ]
         r = await post_run(c, sid, {"kind": "initial"})

@@ -18,7 +18,9 @@ def test_build_services_memory_without_database_url() -> None:
     assert isinstance(s.usage, InMemoryUsageStore)
     assert s.llm_cfg.providers  # rơi về config/llm.example.yaml
     assert s.run_manager is None
-    assert s.samples is not None and s.samples.get("sales") is not None
+    assert s.samples is not None
+    for sample_id in ("mb-01", "ld-01", "tt-01"):
+        assert s.samples.get(sample_id) is not None
     assert s.clock().tzinfo is not None
 
 
