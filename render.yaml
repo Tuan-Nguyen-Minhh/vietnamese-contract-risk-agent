@@ -19,9 +19,9 @@ services:
       - key: CLOUDFLARE_API_TOKEN
         sync: false
 
-      # CORS: điền URL Cloudflare Pages sau khi deploy frontend (ví dụ https://xxx.pages.dev).
+      # CORS: URL Cloudflare Pages của project `vietnamese-contract-risk`.
       - key: FRONTEND_ORIGIN
-        sync: false
+        value: https://vietnamese-contract-risk.pages.dev
       # Bí mật băm IP: Render tự sinh chuỗi ngẫu nhiên.
       - key: IP_HASH_SECRET
         generateValue: true

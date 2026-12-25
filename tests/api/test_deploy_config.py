@@ -163,7 +163,8 @@ def test_render_blueprint_matches_production_requirements() -> None:
     assert env_by_key["RULES_PATH"]["value"] == "rules"
     assert env_by_key["CHECKLISTS_PATH"]["value"] == "checklists"
     assert env_by_key["TRUST_PROXY"]["value"] == "true"
+    assert env_by_key["FRONTEND_ORIGIN"]["value"] == "https://vietnamese-contract-risk.pages.dev"
     assert env_by_key["IP_HASH_SECRET"].get("generateValue") is True
-    for secret_key in ("DATABASE_URL", "CLOUDFLARE_API_TOKEN", "GROQ_API_KEY", "FRONTEND_ORIGIN"):
+    for secret_key in ("DATABASE_URL", "CLOUDFLARE_API_TOKEN", "GROQ_API_KEY"):
         assert env_by_key[secret_key].get("sync") is False
         assert "value" not in env_by_key[secret_key]
