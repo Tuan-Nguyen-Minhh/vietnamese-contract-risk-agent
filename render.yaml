@@ -1,0 +1,66 @@
+# Render Blueprint cho backend FastAPI (spec backend mục 3, 12).
+# Tạo dịch vụ trên Render: New -> Blueprint -> chọn repo GitHub này.
+# Các biến `sync: false` cần điền trực tiếp trên dashboard Render (không commit secret).
+
+services:
+  - type: web
+    name: vietnamese-contract-risk-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      # Bắt buộc: Neon Postgres đã đồng bộ kho luật và Cloudflare Workers AI embedding.
+      - key: DATABASE_URL
+        sync: false
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
+
+      # CORS: điền URL Cloudflare Pages sau khi deploy frontend (ví dụ https://xxx.pages.dev).
+      - key: FRONTEND_ORIGIN
+        sync: false
+      # Bí mật băm IP: Render tự sinh chuỗi ngẫu nhiên.
+      - key: IP_HASH_SECRET
+        generateValue: true
+      # Bắt buộc bật sau reverse proxy của Render để lấy đúng IP thật cho quota/rate limit.
+      - key: TRUST_PROXY
+        value: "true"
+
+      # Đường dẫn quy tắc, checklist và cấu hình LLM trong Docker image.
+      - key: RULES_PATH
+        value: rules
+      - key: CHECKLISTS_PATH
+        value: checklists
+      - key: LLM_CONFIG_PATH
+        value: config/llm.example.yaml
+
+      # Chế độ demo: tắt upload mặc định (chỉ 3 mẫu demo). Đổi thành "true" trên dashboard nếu muốn mở upload.
+      - key: UPLOAD_ENABLED
+        value: "false"
+      - key: UPLOAD_ALLOW_TRAINING_PROVIDERS
+        value: "false"
+
+      # Khóa API các provider LLM free (config/llm.example.yaml).
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ZAI_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: COHERE_API_KEY
+        sync: false
+
+      # Tùy chọn: Langfuse Cloud (EU) cho tracing; để trống thì sink tự tắt.
+      - key: LANGFUSE_PUBLIC_KEY
+        sync: false
+      - key: LANGFUSE_SECRET_KEY
+        sync: false
+      - key: LANGFUSE_HOST
+        value: https://cloud.langfuse.com
+      - key: LANGFUSE_SAMPLE_RATE
+        value: "1.0"

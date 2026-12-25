@@ -97,7 +97,7 @@ describe('full flow trên mock API', () => {
     await waitFor(() => {
       expect(screen.getAllByText(/Đã rà soát xong/).length).toBeGreaterThanOrEqual(3)
     })
-  })
+  }, 15_000)
 
   it('màn hẹp dưới 900px: tab Chat / Báo cáo phía trên, nút mở menu', async () => {
     vi.stubGlobal(

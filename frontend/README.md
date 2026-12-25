@@ -27,8 +27,34 @@ Khi `VITE_USE_MOCK=1`, MSW phát lại các fixture `.jsonl` trong `src/mocks/fi
 Có sẵn hợp đồng mẫu; không cần đăng nhập. Độ trễ giả lập chỉnh bằng `MOCK_DELAY_MS` / `VITE_MOCK_DELAY_MS`
 (mặc định 400ms trong trình duyệt, 0 trong test).
 
-Khi chạy với backend thật, đừng đặt `VITE_USE_MOCK`, trỏ `VITE_API_BASE` tới máy chủ FastAPI.
-Biến môi trường chỉ đọc lúc build/dev; **không đưa API key vào frontend** (CLAUDE.md mục 7).
+Biến môi trường `VITE_*` chỉ đọc lúc build/dev và được nhúng vào bundle trình duyệt;
+**không đưa API key hay bí mật vào frontend** (CLAUDE.md mục 7). Xem danh sách biến mẫu ở `.env.example`.
+
+## Chạy với backend thật và triển khai
+
+### Dev cục bộ với backend thật
+
+1. Ở thư mục gốc repo, khởi động backend FastAPI (không đặt `DATABASE_URL` sẽ dùng `InMemoryStore`; cần `.env` và `config/llm.yaml` khi chạy kho luật / LLM thật):
+
+```powershell
+uv run uvicorn src.api.app:app --reload
+```
+
+2. Trong thư mục `frontend/`, chạy dev server không bật mock (tùy chọn sao chép `.env.example` thành `.env`, để `VITE_USE_MOCK=0` và `VITE_API_BASE=`):
+
+```powershell
+npm run dev
+```
+
+`vite.config.ts` tự proxy mọi request `/api/*` (gồm cả luồng SSE `POST /api/sessions/:id/runs` và `GET .../events`) sang `VITE_DEV_API_PROXY` (mặc định `http://127.0.0.1:8000`), nên gọi cùng origin mà không vướng CORS.
+
+### Build và triển khai tĩnh (production)
+
+- **Biến môi trường build frontend:** đặt `VITE_API_BASE` bằng URL gốc của backend đã triển khai (ví dụ `https://your-api.onrender.com`, không có dấu `/` ở cuối) và `VITE_USE_MOCK=0` (hoặc không đặt) trước khi chạy `npm run build`.
+- **CORS trên backend:** đặt biến `FRONTEND_ORIGIN` trên dịch vụ backend khớp đúng origin của frontend (ví dụ `https://your-app.vercel.app`, không có dấu `/` ở cuối) để middleware CORS (`src/api/app.py`) cho phép trình duyệt gọi API kèm các header `X-Client-Id`, `Content-Type`, `Last-Event-ID`.
+- **Rewrite SPA cho deep link (`/s/:sessionId`):** repo đã có sẵn hai file cấu hình fallback mọi đường dẫn về `index.html` khi tải lại trang:
+  - `vercel.json` cho Vercel.
+  - `public/_redirects` cho Cloudflare Pages và Netlify (Vite tự chép thành `dist/_redirects` khi build).
 
 ## Cấu trúc `src/`
 

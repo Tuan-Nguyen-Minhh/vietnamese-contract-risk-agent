@@ -9,18 +9,22 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY src/ src/
+# Đóng gói dữ liệu tĩnh chạy thật của agent (`samples/`, `rules/`, `checklists/`);
+# không đưa `tests/fixtures/` vào image sản xuất. Kho luật nằm trong Postgres
+# (`HybridLawStore`), nên image không chứa `laws/` hay kho luật giả (spec kho luật
+# mục 14) và bắt buộc có `DATABASE_URL`.
 COPY samples/ samples/
 COPY rules/ rules/
+COPY checklists/ checklists/
 COPY config/llm.example.yaml config/llm.example.yaml
-# Kho luật nằm trong Postgres (`HybridLawStore`): image không chứa `laws/` hay kho
-# luật giả (spec kho luật mục 14), nên image bắt buộc có `DATABASE_URL`.
-COPY tests/fixtures/rules/ tests/fixtures/rules/
-COPY tests/fixtures/checklists/ tests/fixtures/checklists/
 COPY alembic.ini ./
 COPY migrations/ migrations/
 
 # Không có config/llm.yaml trong image; dùng bản mẫu (khóa lấy từ biến môi trường).
+# Đặt RULES_PATH và CHECKLISTS_PATH trỏ vào thư mục thật để nạp YamlRulesEngine /
+# YamlChecklists thay vì mặc định fixture giả trong Settings (dùng cho unit test).
 ENV LLM_CONFIG_PATH=config/llm.example.yaml
+ENV RULES_PATH=rules CHECKLISTS_PATH=checklists
 
 # Thiếu DATABASE_URL thì dừng ngay tại đây với thông báo rõ ràng thay vì crash lúc
 # import (image không có kho luật giả để chạy dự phòng, xem ghi chú ở trên); có
