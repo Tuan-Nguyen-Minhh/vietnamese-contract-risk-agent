@@ -69,6 +69,9 @@ def create_app(settings: Settings, services: Services) -> FastAPI:
     app.state.minute_limiter = MinuteLimiter(
         settings.requests_per_client_per_minute, time.monotonic
     )
+    app.state.ip_minute_limiter = MinuteLimiter(
+        settings.requests_per_ip_per_minute, time.monotonic
+    )
 
     # Thứ tự: middleware thêm sau nằm ngoài; giới hạn body trong cùng (log thấy 413),
     # log nằm trong CORS để preflight và 413 vẫn có header.

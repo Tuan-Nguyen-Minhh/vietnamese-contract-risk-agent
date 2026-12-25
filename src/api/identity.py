@@ -50,4 +50,6 @@ async def current_client(request: Request) -> Client:
     client = Client(hashlib.sha256(client_id.encode()).hexdigest(), ip_hash)
     if not request.app.state.minute_limiter.hit(client.hash):
         raise ApiError(429, "rate_limited", "Bạn gửi yêu cầu quá nhanh, thử lại sau ít phút")
+    if client.ip_hash is not None and not request.app.state.ip_minute_limiter.hit(client.ip_hash):
+        raise ApiError(429, "rate_limited", "Bạn gửi yêu cầu quá nhanh, thử lại sau ít phút")
     return client

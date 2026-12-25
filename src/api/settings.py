@@ -16,9 +16,12 @@ class Settings(BaseSettings):
     upload_max_pages: int = 30
     runs_per_client_per_day: int = 10
     uploads_per_client_per_day: int = 3
+    uploads_per_ip_per_day: int = 10
+    uploads_global_per_day: int = 50
     runs_per_ip_per_day: int = 30
     runs_global_per_day: int = 150
     requests_per_client_per_minute: int = 60
+    requests_per_ip_per_minute: int = 180
     langfuse_sample_rate: float = 1.0
     samples_path: Path = Path("samples/samples.yaml")
     llm_config_path: Path = Path("config/llm.yaml")

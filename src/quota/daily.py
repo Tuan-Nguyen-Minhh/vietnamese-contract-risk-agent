@@ -51,6 +51,9 @@ class DailyQuota:
 
     async def take_upload(self, client: Client) -> None:
         await self._take("upload", client.hash, self._s.uploads_per_client_per_day)
+        if client.ip_hash is not None:
+            await self._take("upload_ip", client.ip_hash, self._s.uploads_per_ip_per_day)
+        await self._take("upload_global", "all", self._s.uploads_global_per_day)
 
     async def left(self, client: Client) -> dict[str, object]:
         day = self.today()

@@ -60,3 +60,29 @@ async def test_take_upload_cap() -> None:
     with pytest.raises(ApiError) as e:
         await q.take_upload(c)
     assert e.value.code == "quota_exhausted"
+
+
+async def test_take_upload_ip_and_global_caps() -> None:
+    q = _quota(
+        datetime(2026, 12, 4, 5, 0, tzinfo=UTC),
+        uploads_per_client_per_day=10,
+        uploads_per_ip_per_day=1,
+        uploads_global_per_day=100,
+    )
+    await q.take_upload(Client("a", "ip1"))
+    with pytest.raises(ApiError) as e:
+        await q.take_upload(Client("b", "ip1"))
+    assert (e.value.status, e.value.code) == (429, "quota_exhausted")
+    await q.take_upload(Client("c", "ip2"))  # khác IP không bị chặn
+    await q.take_upload(Client("d", None))  # không IP: bỏ qua trần IP
+
+    g = _quota(
+        datetime(2026, 12, 4, 5, 0, tzinfo=UTC),
+        uploads_per_client_per_day=10,
+        uploads_per_ip_per_day=10,
+        uploads_global_per_day=1,
+    )
+    await g.take_upload(Client("a", "ip1"))
+    with pytest.raises(ApiError) as e2:
+        await g.take_upload(Client("b", "ip2"))
+    assert (e2.value.status, e2.value.code) == (429, "quota_exhausted")
