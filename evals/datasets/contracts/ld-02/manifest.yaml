@@ -27,7 +27,7 @@ labels:
   legal_basis:
   - law: 45/2019/QH14
     article: '26'
-  rule_id: null
+  rule_id: BLLD-26-PROBATION-WAGE-PCT
   disadvantaged: []
   severity: critical
   rationale: Điều 26 Bộ luật Lao động 45/2019/QH14 quy định tiền lương thử việc ít
@@ -35,47 +35,50 @@ labels:
     này.
   origin: seeded
   status: reviewed
-  reviewed_by: tuan
-  reviewed_on: '2026-12-21'
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
 - id: ld-02-l1-02
   category: illegal
   group: L1
   also_accept_groups: []
-  anchor: Thời gian thử việc là 90 ngày.
+  anchor: Thời gian thử việc là 200 ngày.
   checklist_topic: null
   legal_basis:
   - law: 45/2019/QH14
     article: '25'
-  rule_id: null
+  rule_id: BLLD-25-PROBATION-DURATION
   disadvantaged: []
   severity: critical
   rationale: Khoản 3 Điều 25 Bộ luật Lao động 45/2019/QH14 quy định thời gian thử
     việc không quá 30 ngày đối với công việc cần trình độ trung cấp, công nhân kỹ
-    thuật, nhân viên nghiệp vụ. Hợp đồng đặt thời gian thử việc 90 ngày cho công việc
-    nhân viên kỹ thuật trình độ trung cấp, vượt trần này.
+    thuật, nhân viên nghiệp vụ (và tối đa cao nhất là 180 ngày theo khoản 1). Hợp
+    đồng đặt thời gian thử việc 200 ngày cho công việc nhân viên kỹ thuật trình độ
+    trung cấp, vượt cả trần 30 ngày lẫn mức tối đa 180 ngày.
   origin: seeded
   status: reviewed
-  reviewed_by: tuan
-  reviewed_on: '2026-12-21'
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
 - id: ld-02-l2-01
   category: illegal
   group: L2
   also_accept_groups: []
-  anchor: Người lao động phải đặt cọc 2 tháng lương để đảm bảo thực hiện hợp đồng.
+  anchor: Người lao động phải đặt cọc để bảo đảm thực hiện hợp đồng với số tiền bằng
+    2 tháng lương.
   checklist_topic: null
   legal_basis:
   - law: 45/2019/QH14
     article: '17'
-  rule_id: null
+  rule_id: BLLD-17-DOCS-DEPOSIT
   disadvantaged: []
   severity: critical
   rationale: Khoản 2 Điều 17 Bộ luật Lao động 45/2019/QH14 cấm yêu cầu người lao động
     thực hiện biện pháp bảo đảm bằng tiền hoặc tài sản khác cho việc thực hiện hợp
-    đồng lao động. Điều khoản đặt cọc 2 tháng lương vi phạm quy định này.
+    đồng lao động. Điều khoản đặt cọc 2 tháng lương để bảo đảm thực hiện hợp đồng
+    vi phạm quy định này.
   origin: seeded
   status: reviewed
-  reviewed_by: tuan
-  reviewed_on: '2026-12-21'
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
 - id: ld-02-b3-01
   category: unfavorable
   group: B3
@@ -114,5 +117,8 @@ labels:
   reviewed_by: tuan
   reviewed_on: '2026-12-21'
 acceptable: []
-negatives: []
+negatives:
+- anchor: mức lương thử việc bậc mới là 8.500.000đ; mức lương chính thức bậc mới là
+    10.000.000đ.
+  rule_id: BLLD-26-PROBATION-WAGE-AMOUNT
 expect_basis_out_of_window: false

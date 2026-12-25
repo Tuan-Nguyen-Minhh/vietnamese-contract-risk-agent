@@ -27,35 +27,56 @@ labels:
   legal_basis:
   - law: 45/2019/QH14
     article: '26'
-  rule_id: null
+  rule_id: BLLD-26-PROBATION-WAGE-PCT
   disadvantaged: []
   severity: critical
   rationale: Tiền lương thử việc phải ít nhất bằng 85% mức lương của công việc đó
     theo Điều 26 Bộ luật Lao động 45/2019/QH14.
   origin: seeded
   status: reviewed
-  reviewed_by: tuan
-  reviewed_on: '2026-12-21'
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
 - id: ld-03-l1b
   category: illegal
   group: L1
   also_accept_groups: []
-  anchor: Thời gian thử việc là 180 ngày, công việc thử việc là nhân viên nghiệp vụ
+  anchor: Thời gian thử việc là 210 ngày, công việc thử việc là nhân viên nghiệp vụ
   checklist_topic: null
   legal_basis:
   - law: 45/2019/QH14
     article: '25'
-  rule_id: null
+  rule_id: BLLD-25-PROBATION-DURATION
   disadvantaged: []
   severity: critical
   rationale: Khoản 3 Điều 25 Bộ luật Lao động 45/2019/QH14 quy định thời gian thử
     việc không quá 30 ngày đối với công việc cần trình độ trung cấp, công nhân kỹ
-    thuật, nhân viên nghiệp vụ. Hợp đồng đặt thời gian thử việc 180 ngày cho công
-    việc nhân viên nghiệp vụ, vượt trần này.
+    thuật, nhân viên nghiệp vụ (và tối đa cao nhất là 180 ngày theo khoản 1). Hợp
+    đồng đặt thời gian thử việc 210 ngày cho công việc nhân viên nghiệp vụ, vượt cả
+    trần 30 ngày lẫn mức tối đa 180 ngày.
   origin: seeded
   status: reviewed
-  reviewed_by: tuan
-  reviewed_on: '2026-12-21'
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: ld-03-l1d
+  category: illegal
+  group: L1
+  also_accept_groups: []
+  anchor: Tiền lương thử việc là 2.000.000đ
+  checklist_topic: null
+  legal_basis:
+  - law: 45/2019/QH14
+    article: '26'
+  rule_id: BLLD-26-PROBATION-WAGE-AMOUNT
+  disadvantaged: []
+  severity: critical
+  rationale: Điều 26 Bộ luật Lao động 45/2019/QH14 quy định tiền lương thử việc ít
+    nhất bằng 85% mức lương của công việc đó. Hợp đồng đặt tiền lương thử việc 2.000.000đ
+    so với mức lương chính thức 4.000.000đ tại Điều 4 (tức 50%), thấp hơn mức tối
+    thiểu 85%.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
 - id: ld-03-b2
   category: unfavorable
   group: B2

@@ -30,7 +30,7 @@ Người lao động làm công việc theo chức danh Nhân viên kinh doanh t
 Loại hợp đồng: xác định thời hạn 24 tháng kể từ ngày ký.
 
 Điều 3. Thời gian thử việc
-Thời gian thử việc là 30 ngày; công việc thử việc là nhân viên kinh doanh; tiền lương thử việc là 85% mức lương của công việc đó. Tiền lương thử việc được ghi bằng chữ: tám mươi lăm triệu không.
+Thời gian thử việc là 30 ngày; công việc thử việc là nhân viên kinh doanh; tiền lương thử việc là 8.500.000đ (tám triệu năm trăm nghìn đồng), bằng 85% mức lương của công việc đó.
 
 Điều 4. Tiền lương
 Mức lương theo công việc hoặc chức danh được ghi tại điều này, kèm số tiền bằng chữ tương ứng. Hình thức trả lương, thời hạn trả lương, phụ cấp lương và các khoản bổ sung khác do hai bên thỏa thuận tại điều này. Tiền lương tháng do hai bên thỏa thuận là 10.000.000đ (mười triệu đồng), cao hơn mức lương tối thiểu vùng I.
@@ -50,11 +50,11 @@ Hai bên tham gia các loại bảo hiểm bắt buộc theo quy định tại �
 Điều 9. Đào tạo, bồi dưỡng, nâng cao trình độ, kỹ năng nghề
 Nội dung đào tạo do hai bên thỏa thuận tại điều này, nếu có.
 
-Điều 10. Quyền và nghĩa vụ của các bên
-Mỗi bên thực hiện các quyền và nghĩa vụ theo thỏa thuận tại điều này và quy định của pháp luật. Người sử dụng lao động không giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ của người lao động; người lao động có thể cung cấp bản sao để người sử dụng lao động xác minh.
+Điều 10. Quyền, nghĩa vụ của các bên và bảo mật thông tin
+Mỗi bên thực hiện các quyền và nghĩa vụ theo thỏa thuận tại điều này và quy định của pháp luật. Người sử dụng lao động không giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ của người lao động; người lao động có thể cung cấp bản sao để người sử dụng lao động xác minh. Người lao động có nghĩa vụ bảo mật bí mật kinh doanh, bí mật công nghệ của người sử dụng lao động tiếp cận được trong quá trình làm việc theo khoản 2 Điều 21 Bộ luật Lao động 2019.
 
 Điều 11. Chấm dứt hợp đồng lao động
-Các trường hợp và thủ tục chấm dứt hợp đồng lao động do hai bên thỏa thuận tại điều này.
+Mỗi bên có quyền đơn phương chấm dứt hợp đồng lao động theo các trường hợp và thời hạn báo trước ít nhất 30 ngày theo Bộ luật Lao động 2019, kèm thủ tục bàn giao công việc và thanh toán đầy đủ quyền lợi trong vòng 14 ngày làm việc kể từ ngày chấm dứt.
 
 Điều 12. Giải quyết tranh chấp lao động
 Tranh chấp phát sinh từ hợp đồng được giải quyết theo thỏa thuận tại điều này.

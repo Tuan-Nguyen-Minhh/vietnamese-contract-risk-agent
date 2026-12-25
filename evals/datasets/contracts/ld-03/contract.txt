@@ -4,22 +4,22 @@ CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
 Độc lập - Tự do - Hạnh phúc
 
 HỢP ĐỒNG LAO ĐỘNG
-Số: [số hợp đồng]
+Số: 2026-LD-003
 
 Căn cứ Bộ luật Lao động, người sử dụng lao động và người lao động thỏa thuận giao kết hợp đồng lao động như sau:
 
 NGƯỜI SỬ DỤNG LAO ĐỘNG:
 Công ty TNHH Thử Nghiệm Đông Dương
 Mã số thuế: 0000901234001
-Địa chỉ: [địa chỉ giả]
-Người giao kết hợp đồng lao động bên phía người sử dụng lao động: [họ tên giả], chức vụ Giám đốc
+Địa chỉ: 123 Đường Thử Nghiệm, Quận 1, Thành phố Hồ Chí Minh
+Người giao kết hợp đồng lao động bên phía người sử dụng lao động: Nguyễn Văn Quản, chức vụ Giám đốc
 Điện thoại: 0000901234
 
 NGƯỜI LAO ĐỘNG:
-Họ tên: [họ tên giả]
-Ngày tháng năm sinh: [ngày sinh giả]
-Giới tính: [giới tính]
-Nơi cư trú: [địa chỉ giả]
+Họ tên: Lê Văn Thử
+Ngày tháng năm sinh: 20/05/1995
+Giới tính: Nam
+Nơi cư trú: 321 Đường Thử Nghiệm, Quận 4, Thành phố Hồ Chí Minh
 Số thẻ Căn cước công dân: 000000000001
 Điện thoại: 0000111222
 
@@ -30,7 +30,8 @@ Người lao động làm công việc theo chức danh thỏa thuận tại đi
 Loại và thời hạn của hợp đồng lao động do hai bên thỏa thuận tại điều này.
 
 Điều 3. Thời gian thử việc
-Thời gian thử việc là 180 ngày, công việc thử việc là nhân viên nghiệp vụ, tiền lương thử việc là 50% mức lương của công việc đó.
+1. Thời gian thử việc là 210 ngày, công việc thử việc là nhân viên nghiệp vụ.
+2. Tiền lương thử việc là 2.000.000đ, bằng 50% mức lương của công việc đó.
 
 Điều 4. Tiền lương
 Mức lương theo công việc hoặc chức danh được ghi tại điều này, kèm số tiền bằng chữ tương ứng. Hình thức trả lương, thời hạn trả lương, phụ cấp lương và các khoản bổ sung khác do hai bên thỏa thuận tại điều này. Tiền lương tháng do hai bên thỏa thuận là 4.000.000đ (năm triệu đồng), thấp hơn mức lương tối thiểu vùng I.

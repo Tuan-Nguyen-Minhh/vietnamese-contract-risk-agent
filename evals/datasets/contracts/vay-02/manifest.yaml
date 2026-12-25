@@ -1,0 +1,106 @@
+id: vay-02
+split: dev
+kind: seeded
+contract_type: vay
+run_role: auto
+signed_date: '2026-06-12'
+upload_date: '2026-12-25'
+frame:
+  kind: llm_frame
+  ref: llm_frame vay.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: ben_ban
+  name: Công ty TNHH Thử Nghiệm An Bình
+- key: B
+  role_code: ben_mua
+  name: Công ty TNHH Thử Nghiệm Bình Minh
+expected_assumptions: []
+labels:
+- id: vay-02-b4
+  category: unfavorable
+  group: B4
+  also_accept_groups: []
+  anchor: 'Tổng số tiền Bên A cho Bên B vay là 500.000.000 đồng (bằng chữ: bốn trăm
+    triệu đồng).'
+  checklist_topic: null
+  legal_basis: []
+  rule_id: GEN-AMOUNT-WORDS-MISMATCH
+  disadvantaged: []
+  severity: medium
+  rationale: Số tiền vay ghi bằng số là 500.000.000 đồng nhưng ghi bằng chữ là bốn
+    trăm triệu đồng, hai số không khớp nhau, dễ gây tranh chấp khi giải ngân và hoàn
+    trả nợ gốc.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: vay-02-l1
+  category: illegal
+  group: L1
+  also_accept_groups: []
+  anchor: Hai bên thỏa thuận lãi suất vay là hai mươi bốn phần trăm mỗi năm tính trên
+    dư nợ gốc.
+  checklist_topic: null
+  legal_basis:
+  - law: 91/2015/QH13
+    article: '468'
+  rule_id: BLDS-468-INTEREST-CAP
+  disadvantaged: []
+  severity: critical
+  rationale: Khoản 1 Điều 468 Bộ luật Dân sự 91/2015/QH13 quy định lãi suất vay theo
+    thỏa thuận không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật
+    khác có liên quan quy định khác. Mức lãi suất hai mươi bốn phần trăm mỗi năm vượt
+    trần luật định.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: vay-02-l2
+  category: illegal
+  group: L2
+  also_accept_groups: []
+  anchor: Bên A có quyền thu thập, chia sẻ dữ liệu cá nhân của người đại diện và nhân
+    sự Bên B cho bên thứ ba phục vụ mục đích tiếp thị mà không cần sự đồng ý của chủ
+    thể dữ liệu.
+  checklist_topic: null
+  legal_basis:
+  - law: 91/2025/QH15
+    article: '11'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Khoản 1 Điều 11 Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 quy định dữ
+    liệu cá nhân được thu thập phải được sự đồng ý của chủ thể dữ liệu cá nhân trước
+    khi thu thập, trừ trường hợp pháp luật có quy định khác (Điều 19). Điều khoản
+    cho phép thu thập và chia sẻ cho bên thứ ba phục vụ tiếp thị không cần sự đồng
+    ý vi phạm quy định này.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: vay-02-b1
+  category: unfavorable
+  group: B1
+  also_accept_groups: []
+  anchor: Nếu Bên A giải ngân chậm quá 01 ngày làm việc, Bên A phải chịu phạt cố định
+    50.000.000 đồng (năm mươi triệu đồng); ngược lại, nếu Bên B chậm trả nợ gốc đến
+    hạn, Bên B được tự động gia hạn thêm 60 ngày mà không phải chịu bất kỳ chế tài
+    hay tiền lãi phát sinh nào.
+  checklist_topic: null
+  legal_basis: []
+  rule_id: null
+  disadvantaged:
+  - A
+  severity: medium
+  rationale: Bên A chậm giải ngân 01 ngày bị phạt ngay 50.000.000 đồng, trong khi
+    Bên B chậm trả nợ gốc được tự động gia hạn 60 ngày không chịu chế tài hay tiền
+    lãi, gây bất lợi một chiều cho Bên A.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+acceptable: []
+negatives: []
+expect_basis_out_of_window: false

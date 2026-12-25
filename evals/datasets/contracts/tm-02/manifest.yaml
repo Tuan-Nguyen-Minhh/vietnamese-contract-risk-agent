@@ -1,0 +1,104 @@
+id: tm-02
+split: dev
+kind: seeded
+contract_type: thuong_mai
+run_role: auto
+signed_date: '2026-05-18'
+upload_date: '2026-12-25'
+frame:
+  kind: llm_frame
+  ref: llm_frame thuong_mai.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: ben_ban
+  name: Công ty TNHH Thử Nghiệm Cửu Long
+- key: B
+  role_code: ben_mua
+  name: Công ty Cổ phần Thử Nghiệm Duyên Hải
+expected_assumptions: []
+labels:
+- id: tm-02-b5
+  category: unfavorable
+  group: B5
+  also_accept_groups: []
+  anchor: Thời hạn khiếu nại về chất lượng hàng hóa là 1 tháng kể từ ngày giao hàng.
+  checklist_topic: null
+  legal_basis:
+  - law: 36/2005/QH11
+    article: '318'
+  rule_id: TM-318-SHORT-CLAIM-PERIOD
+  disadvantaged:
+  - B
+  severity: low
+  rationale: Thời hạn khiếu nại về chất lượng hàng hóa là 1 tháng, ngắn hơn mốc mặc
+    định 6 tháng (và thấp hơn mốc ngắn nhất 3 tháng) theo Điều 318 Luật Thương mại
+    36/2005/QH11, gây bất lợi cho Bên B.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tm-02-b4
+  category: unfavorable
+  group: B4
+  also_accept_groups: []
+  anchor: Giá trị lô hàng ký gửi tối thiểu hằng quý là 300.000.000 đ (ba trăm năm
+    mươi triệu đồng).
+  checklist_topic: null
+  legal_basis: []
+  rule_id: GEN-AMOUNT-WORDS-MISMATCH
+  disadvantaged: []
+  severity: medium
+  rationale: Số tiền ghi bằng số là 300.000.000 đ nhưng bằng chữ là ba trăm năm mươi
+    triệu đồng, không khớp nhau và dễ gây tranh chấp cho cả hai bên khi xác định nghĩa
+    vụ giao nhận tối thiểu.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tm-02-l2
+  category: illegal
+  group: L2
+  also_accept_groups: []
+  anchor: Bên B được phép thu thập và bán danh sách thông tin cá nhân của khách hàng
+    mua lẻ cho các đơn vị quảng cáo bên thứ ba để tăng doanh thu chia sẻ với Bên A.
+  checklist_topic: null
+  legal_basis:
+  - law: 91/2025/QH15
+    article: '7'
+  - law: 91/2015/QH13
+    article: '123'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Thỏa thuận mua, bán dữ liệu cá nhân của khách hàng vi phạm hành vi bị
+    nghiêm cấm tại khoản 6 Điều 7 Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 (có hiệu
+    lực từ ngày 01/01/2026) và có thể làm điều khoản vô hiệu theo Điều 123 Bộ luật
+    Dân sự 91/2015/QH13.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tm-02-b1
+  category: unfavorable
+  group: B1
+  also_accept_groups: []
+  anchor: Bên B được quyền trả lại toàn bộ hàng hóa tồn kho không bán được và yêu
+    cầu Bên A hoàn trả 100% giá trị kèm chi phí vận chuyển hai chiều, trong khi Bên
+    A không có quyền thu hồi hàng hóa trước hạn hợp đồng.
+  checklist_topic: null
+  legal_basis: []
+  rule_id: null
+  disadvantaged:
+  - A
+  severity: medium
+  rationale: Điều khoản đẩy toàn bộ rủi ro tồn kho và chi phí vận chuyển hai chiều
+    sang Bên A, đồng thời hạn chế quyền thu hồi hàng hóa của Bên A, gây mất cân bằng
+    nghiêm trọng bất lợi cho Bên A.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+acceptable: []
+negatives: []
+expect_basis_out_of_window: false

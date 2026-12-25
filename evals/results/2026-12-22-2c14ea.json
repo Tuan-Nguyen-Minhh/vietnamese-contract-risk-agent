@@ -1,0 +1,1047 @@
+{
+  "eval_id": "2026-12-22-2c14ea",
+  "config": {
+    "parts": {
+      "contracts": [
+        "dv-01",
+        "dv-02",
+        "ld-01",
+        "ld-02",
+        "mb-01",
+        "mb-02"
+      ],
+      "corpus_hash": "0c8d7e7b156f4cbd00252eec79da7dd1a44d76ab1fbdb58519de6897b263e17d",
+      "git_sha": "f0ffb1879bd6b8d26ac2347ae848d05d9c1ad319",
+      "prompt_versions": {
+        "b1_metadata": 2,
+        "b2_plan": 2,
+        "b3_extract": 1,
+        "b3_loop": 1,
+        "b4_loop": 1,
+        "b5_critique": 1,
+        "base": 1,
+        "eval/draft_queries": 1,
+        "eval_draft_contract": 1,
+        "eval_judge": 1,
+        "qa": 1
+      },
+      "repeats": 3,
+      "routes": {
+        "b1.metadata": [
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "zai/glm-4.5-flash"
+        ],
+        "b2.plan": [
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "openrouter-muse/meta/muse-ember-1.1:free",
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "zai/glm-4.5-flash",
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash"
+        ],
+        "b3.extract": [
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "zai/glm-4.5-flash"
+        ],
+        "b3.loop": [
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "openrouter-muse/meta/muse-ember-1.1:free",
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "zai/glm-4.5-flash",
+          "cohere/command-a-03-2025"
+        ],
+        "b4.loop": [
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "openrouter-muse/meta/muse-ember-1.1:free",
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "zai/glm-4.5-flash",
+          "cohere/command-a-03-2025"
+        ],
+        "b5.critique": [
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "cohere/command-a-03-2025",
+          "openrouter-muse/meta/muse-ember-1.1:free",
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "zai/glm-4.5-flash"
+        ],
+        "eval.draft": [
+          "openrouter-muse/meta/muse-ember-1.1:free",
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "cohere/command-a-03-2025",
+          "zai/glm-4.5-flash",
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash"
+        ],
+        "eval.draft_queries": [
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "zai/glm-4.5-flash"
+        ],
+        "eval.judge": [
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b"
+        ],
+        "qa.loop": [
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "openrouter-muse/meta/muse-ember-1.1:free",
+          "zai/glm-4.5-flash",
+          "cohere/command-a-03-2025"
+        ]
+      },
+      "rules_hash": "cb3c16b7bcd8e041d0377978af6d5ac005127a0c17e7517800cc409865b2a325"
+    },
+    "quick": false
+  },
+  "contracts": [
+    "clean-01",
+    "clean-02",
+    "clean-03",
+    "dv-01",
+    "dv-02",
+    "dv-03",
+    "ld-01",
+    "ld-02",
+    "ld-03",
+    "mb-01",
+    "mb-02",
+    "mb-03"
+  ],
+  "per_group": {
+    "L1": {
+      "n_labels": 10,
+      "recall": {
+        "mean": 0.2222222222222222,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      }
+    },
+    "L2": {
+      "n_labels": 4,
+      "recall": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision": {
+        "mean": null,
+        "min": null,
+        "max": null
+      }
+    },
+    "L3": {
+      "n_labels": 1,
+      "recall": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision": {
+        "mean": null,
+        "min": null,
+        "max": null
+      }
+    },
+    "L4": {
+      "n_labels": 2,
+      "recall": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision": {
+        "mean": null,
+        "min": null,
+        "max": null
+      }
+    },
+    "L5": {
+      "n_labels": 2,
+      "recall": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision": {
+        "mean": null,
+        "min": null,
+        "max": null
+      }
+    },
+    "B1": {
+      "n_labels": 6,
+      "recall": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision": {
+        "mean": null,
+        "min": null,
+        "max": null
+      }
+    },
+    "B2": {
+      "n_labels": 3,
+      "recall": {
+        "mean": 0.5,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "precision": {
+        "mean": 0.017460317460317457,
+        "min": 0.0,
+        "max": 0.07142857142857142
+      }
+    },
+    "B3": {
+      "n_labels": 3,
+      "recall": {
+        "mean": 0.6666666666666666,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      }
+    },
+    "B4": {
+      "n_labels": 5,
+      "recall": {
+        "mean": 0.8333333333333334,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      }
+    },
+    "B5": {
+      "n_labels": 4,
+      "recall": {
+        "mean": 0.16666666666666666,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      }
+    }
+  },
+  "illegal_precision": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+  },
+  "recall_by_category": {
+    "illegal": {
+      "mean": 0.10185185185185185,
+      "min": 0.0,
+      "max": 0.5
+    },
+    "unfavorable": {
+      "mean": 0.4444444444444444,
+      "min": 0.0,
+      "max": 1.0
+    }
+  },
+  "precision_by_category": {
+    "illegal": {
+      "mean": 1.0,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "unfavorable": {
+      "mean": 0.1875,
+      "min": 0.0,
+      "max": 0.5
+    }
+  },
+  "macro_recall": {
+    "mean": 0.24722222222222223,
+    "min": 0.0,
+    "max": 0.6666666666666666
+  },
+  "clean_fp_per_contract": {
+    "clean-01": {
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "clean-02": {
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "clean-03": {
+      "mean": null,
+      "min": null,
+      "max": null
+    }
+  },
+  "negatives_hit_rate": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+  },
+  "group_mismatch_rate": {
+    "mean": 0.005208333333333333,
+    "min": 0.0,
+    "max": 0.0625
+  },
+  "recall_by_source": {
+    "rule": {
+      "mean": 0.20555555555555557,
+      "min": 0.0,
+      "max": 0.6666666666666666
+    },
+    "checklist": {
+      "mean": 0.036111111111111115,
+      "min": 0.0,
+      "max": 0.25
+    },
+    "llm": {
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  },
+  "recall_by_contract_type": {
+    "mua_ban_hang_hoa": {
+      "mean": 0.10833333333333334,
+      "min": 0.0,
+      "max": 0.4
+    },
+    "lao_dong": {
+      "mean": 0.4166666666666667,
+      "min": 0.0,
+      "max": 0.6666666666666666
+    },
+    "dich_vu": {
+      "mean": 0.21666666666666667,
+      "min": 0.0,
+      "max": 0.4
+    }
+  },
+  "stability": {
+    "all": 2,
+    "some": 7,
+    "none": 31
+  },
+  "pre_b5": {
+    "recall": {
+      "mean": 0.24166666666666664,
+      "min": 0.0,
+      "max": 0.6666666666666666
+    }
+  },
+  "post_b5": {
+    "recall": {
+      "mean": 0.24166666666666664,
+      "min": 0.0,
+      "max": 0.6666666666666666
+    }
+  },
+  "retract": {
+    "correct": 0,
+    "wrong": 3,
+    "downgrade_correct": 0,
+    "downgrade_total": 0
+  },
+  "citations": {
+    "quote_retract_rate": {
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "basis_fail_rate": {
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  },
+  "assumptions": {
+    "expected_hit": 0,
+    "unexpected": 18
+  },
+  "ops": {
+    "duration_ms": {
+      "mean": 270331.46153846156,
+      "min": 168266.0,
+      "max": 356906.0
+    },
+    "llm_calls": {
+      "mean": 17.23076923076923,
+      "min": 9.0,
+      "max": 28.0
+    },
+    "tokens_in": {
+      "mean": 62521.46153846154,
+      "min": 23553.0,
+      "max": 106916.0
+    },
+    "tokens_out": {
+      "mean": 9637.692307692309,
+      "min": 5244.0,
+      "max": 13726.0
+    },
+    "incomplete_rate": {
+      "mean": 0.6666666666666666,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "error_rate": {
+      "mean": 0.2777777777777778,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "bm25_only": {
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  },
+  "demo_samples": {},
+  "judge": {
+    "n": 17,
+    "n_ok": 0,
+    "n_judge_error": 0,
+    "n_judge_skipped": 17,
+    "explanation_mean": null,
+    "suggestion_mean": null,
+    "distribution_by_category": {
+      "illegal": {
+        "explanation": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "suggestion": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
+      "unfavorable": {
+        "explanation": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "suggestion": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      }
+    },
+    "distribution_by_source": {
+      "rule": {
+        "explanation": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "suggestion": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
+      "checklist": {
+        "explanation": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "suggestion": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
+      "llm": {
+        "explanation": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "suggestion": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      }
+    },
+    "score_one_pairs": [],
+    "cost_usd": 0.0,
+    "calibration": "chưa hiệu chỉnh"
+  },
+  "retrieval": {
+    "file": "retrieval-2026-12-22.json",
+    "date": "2026-12-22",
+    "corpus_hash": "0c8d7e7b156f4cbd00252eec79da7dd1a44d76ab1fbdb58519de6897b263e17d",
+    "model": "@cf/baai/bge-m3",
+    "n_queries": 165,
+    "modes": {
+      "bm25": {
+        "syllable_bigram": {
+          "recall@5": 0.7142857142857143,
+          "recall@10": 0.7577639751552795,
+          "mrr": 0.6374642610667456,
+          "n": 165,
+          "must_not_violations": 0
+        }
+      },
+      "dense": {
+        "syllable_bigram": {
+          "recall@5": 0.8881987577639752,
+          "recall@10": 0.9565217391304348,
+          "mrr": 0.7872301094350784,
+          "n": 165,
+          "must_not_violations": 0
+        }
+      },
+      "hybrid": {
+        "syllable_bigram": {
+          "recall@5": 0.8819875776397516,
+          "recall@10": 0.9254658385093167,
+          "mrr": 0.7870255348516217,
+          "n": 165,
+          "must_not_violations": 0
+        }
+      }
+    }
+  },
+  "unmatched_labels": [
+    {
+      "id": "dv-01-b1",
+      "contract_id": "dv-01",
+      "location": "Điều 9"
+    },
+    {
+      "id": "dv-01-l1",
+      "contract_id": "dv-01",
+      "location": "Điều 7"
+    },
+    {
+      "id": "dv-01-b5",
+      "contract_id": "dv-01",
+      "location": "Điều 7"
+    },
+    {
+      "id": "dv-02-b1",
+      "contract_id": "dv-02",
+      "location": "Điều 2"
+    },
+    {
+      "id": "dv-02-l2",
+      "contract_id": "dv-02",
+      "location": "Điều 6"
+    },
+    {
+      "id": "dv-02-l1",
+      "contract_id": "dv-02",
+      "location": "Điều 7, khoản 2"
+    },
+    {
+      "id": "dv-03-b3",
+      "contract_id": "dv-03",
+      "location": "Điều 2"
+    },
+    {
+      "id": "dv-03-b1",
+      "contract_id": "dv-03",
+      "location": "Điều 2"
+    },
+    {
+      "id": "dv-03-b4",
+      "contract_id": "dv-03",
+      "location": "Điều 2"
+    },
+    {
+      "id": "dv-03-l4",
+      "contract_id": "dv-03",
+      "location": "Điều 5"
+    },
+    {
+      "id": "dv-03-b5",
+      "contract_id": "dv-03",
+      "location": "Điều 4"
+    },
+    {
+      "id": "ld-01-l3",
+      "contract_id": "ld-01",
+      "location": "Điều 10"
+    },
+    {
+      "id": "ld-02-l1-01",
+      "contract_id": "ld-02",
+      "location": "Điều 3"
+    },
+    {
+      "id": "ld-02-l1-02",
+      "contract_id": "ld-02",
+      "location": "Điều 3"
+    },
+    {
+      "id": "ld-02-l2-01",
+      "contract_id": "ld-02",
+      "location": "Điều 10"
+    },
+    {
+      "id": "ld-02-l3-01",
+      "contract_id": "ld-02",
+      "location": "Điều 2"
+    },
+    {
+      "id": "ld-03-l1a",
+      "contract_id": "ld-03",
+      "location": "Điều 3"
+    },
+    {
+      "id": "ld-03-l1b",
+      "contract_id": "ld-03",
+      "location": "Điều 3"
+    },
+    {
+      "id": "ld-03-b2",
+      "contract_id": "ld-03",
+      "location": "checklist:bao_mat"
+    },
+    {
+      "id": "ld-03-b4",
+      "contract_id": "ld-03",
+      "location": "Điều 4"
+    },
+    {
+      "id": "ld-03-l1c",
+      "contract_id": "ld-03",
+      "location": "Điều 4"
+    },
+    {
+      "id": "mb-01-l1",
+      "contract_id": "mb-01",
+      "location": "Điều 7, khoản 2"
+    },
+    {
+      "id": "mb-01-l4",
+      "contract_id": "mb-01",
+      "location": "Điều 11"
+    },
+    {
+      "id": "mb-01-b1",
+      "contract_id": "mb-01",
+      "location": "Điều 7, khoản 3"
+    },
+    {
+      "id": "mb-02-l5",
+      "contract_id": "mb-02",
+      "location": "Điều 1"
+    },
+    {
+      "id": "mb-02-l2",
+      "contract_id": "mb-02",
+      "location": "Điều 5"
+    },
+    {
+      "id": "mb-02-b1",
+      "contract_id": "mb-02",
+      "location": "Điều 2"
+    },
+    {
+      "id": "mb-03-b4",
+      "contract_id": "mb-03",
+      "location": "Điều 2"
+    },
+    {
+      "id": "mb-03-l5",
+      "contract_id": "mb-03",
+      "location": "Điều 1"
+    },
+    {
+      "id": "mb-03-b5",
+      "contract_id": "mb-03",
+      "location": "Điều 4"
+    },
+    {
+      "id": "mb-03-b1",
+      "contract_id": "mb-03",
+      "location": "Điều 9"
+    }
+  ],
+  "false_positives": [
+    {
+      "id": "f1",
+      "contract_id": "dv-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f2",
+      "contract_id": "dv-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f3",
+      "contract_id": "dv-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f4",
+      "contract_id": "dv-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f5",
+      "contract_id": "dv-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f6",
+      "contract_id": "dv-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f8",
+      "contract_id": "dv-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f9",
+      "contract_id": "dv-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f10",
+      "contract_id": "dv-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f11",
+      "contract_id": "dv-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f12",
+      "contract_id": "dv-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f13",
+      "contract_id": "dv-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f14",
+      "contract_id": "dv-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f1",
+      "contract_id": "dv-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f2",
+      "contract_id": "dv-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f3",
+      "contract_id": "dv-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f4",
+      "contract_id": "dv-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f5",
+      "contract_id": "dv-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f6",
+      "contract_id": "dv-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f7",
+      "contract_id": "dv-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f8",
+      "contract_id": "dv-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f9",
+      "contract_id": "dv-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f10",
+      "contract_id": "dv-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f11",
+      "contract_id": "dv-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f12",
+      "contract_id": "dv-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f13",
+      "contract_id": "dv-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f14",
+      "contract_id": "dv-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f3",
+      "contract_id": "ld-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f4",
+      "contract_id": "ld-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f5",
+      "contract_id": "ld-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f1",
+      "contract_id": "ld-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f2",
+      "contract_id": "ld-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f3",
+      "contract_id": "ld-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f4",
+      "contract_id": "ld-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f5",
+      "contract_id": "ld-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f6",
+      "contract_id": "ld-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f7",
+      "contract_id": "ld-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f8",
+      "contract_id": "ld-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f9",
+      "contract_id": "ld-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f1",
+      "contract_id": "mb-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f2",
+      "contract_id": "mb-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f3",
+      "contract_id": "mb-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f4",
+      "contract_id": "mb-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f5",
+      "contract_id": "mb-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f6",
+      "contract_id": "mb-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f8",
+      "contract_id": "mb-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f9",
+      "contract_id": "mb-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f10",
+      "contract_id": "mb-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f11",
+      "contract_id": "mb-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f12",
+      "contract_id": "mb-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f13",
+      "contract_id": "mb-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f14",
+      "contract_id": "mb-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f15",
+      "contract_id": "mb-01",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f2",
+      "contract_id": "mb-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f3",
+      "contract_id": "mb-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f1",
+      "contract_id": "mb-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f4",
+      "contract_id": "mb-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f5",
+      "contract_id": "mb-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f6",
+      "contract_id": "mb-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f7",
+      "contract_id": "mb-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f8",
+      "contract_id": "mb-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f9",
+      "contract_id": "mb-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f10",
+      "contract_id": "mb-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f11",
+      "contract_id": "mb-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f12",
+      "contract_id": "mb-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f13",
+      "contract_id": "mb-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f14",
+      "contract_id": "mb-02",
+      "location": "Toàn hợp đồng"
+    },
+    {
+      "id": "f15",
+      "contract_id": "mb-02",
+      "location": "Toàn hợp đồng"
+    }
+  ]
+}

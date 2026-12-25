@@ -1,0 +1,113 @@
+id: vay-03
+split: holdout
+kind: seeded
+contract_type: vay
+run_role: ben_ban
+signed_date: '2026-08-15'
+upload_date: '2026-12-25'
+frame:
+  kind: llm_frame
+  ref: llm_frame vay.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: ben_ban
+  name: Ngân hàng TMCP Thử Nghiệm Việt Nam
+- key: B
+  role_code: ben_mua
+  name: Công ty TNHH Thử Nghiệm Bình Minh
+expected_assumptions: []
+labels:
+- id: vay-03-b3
+  category: unfavorable
+  group: B3
+  also_accept_groups:
+  - B1
+  anchor: Bên A có quyền điều chỉnh biểu phí dịch vụ tín dụng tùy từng thời điểm mà
+    không cần thông báo trước cho Bên B.
+  checklist_topic: null
+  legal_basis: []
+  rule_id: GEN-VAGUE-TERMS
+  disadvantaged:
+  - B
+  severity: low
+  rationale: Cụm "tùy từng thời điểm" không xác định tiêu chí, tần suất hay giới hạn
+    điều chỉnh biểu phí và cho phép Bên A thay đổi không cần báo trước, gây bất lợi
+    cho Bên B.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: vay-03-l2
+  category: illegal
+  group: L2
+  also_accept_groups: []
+  anchor: Bên B đồng ý để Bên A tự động thu thập, lưu trữ và chuyển giao toàn bộ dữ
+    liệu cá nhân của cổ đông, người lao động của Bên B cho các đối tác thương mại
+    của Bên A mà không cần sự đồng ý của chủ thể dữ liệu đó.
+  checklist_topic: null
+  legal_basis:
+  - law: 91/2025/QH15
+    article: '11'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Khoản 1 Điều 11 Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 quy định dữ
+    liệu cá nhân được thu thập phải được sự đồng ý của chủ thể dữ liệu cá nhân trước
+    khi thu thập, trừ trường hợp pháp luật có quy định khác (Điều 19). Bên B không
+    thể thay mặt cổ đông, người lao động cho phép Bên A thu thập và chuyển giao dữ
+    liệu cá nhân của họ cho đối tác thương mại khi không có sự đồng ý của chính chủ
+    thể dữ liệu.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: vay-03-b1
+  category: unfavorable
+  group: B1
+  also_accept_groups: []
+  anchor: Bên A không được quyền chuyển nợ quá hạn, thu hồi nợ trước hạn hoặc xử lý
+    tài sản bảo đảm ngay cả khi Bên B vi phạm nghĩa vụ trả nợ quá 90 ngày, trừ khi
+    có bản án có hiệu lực pháp luật của Tòa án.
+  checklist_topic: null
+  legal_basis: []
+  rule_id: null
+  disadvantaged:
+  - A
+  severity: medium
+  rationale: Điều khoản tước bỏ quyền chuyển nợ quá hạn, thu hồi nợ trước hạn và xử
+    lý tài sản bảo đảm của Bên A ngay cả khi Bên B chậm trả quá 90 ngày cho đến khi
+    có bản án có hiệu lực, gây bất lợi nghiêm trọng và rủi ro tín dụng lớn cho Bên
+    A.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: vay-03-l4
+  category: illegal
+  group: L4
+  also_accept_groups: []
+  anchor: Người ký hợp đồng bên phía Bên B là trưởng phòng kế toán của Bên B, không
+    phải người đại diện theo pháp luật và chưa có văn bản ủy quyền của người đại diện
+    theo pháp luật để xác lập giao dịch vay vốn này.
+  checklist_topic: null
+  legal_basis:
+  - law: 59/2020/QH14
+    article: '12'
+  - law: 91/2015/QH13
+    article: '142'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Người ký bên phía Bên B không phải người đại diện theo pháp luật của
+    doanh nghiệp (khoản 1 Điều 12 Luật Doanh nghiệp 59/2020/QH14) và chưa có ủy quyền
+    hợp lệ để xác lập hợp đồng tín dụng; theo Điều 142 Bộ luật Dân sự 91/2015/QH13,
+    giao dịch do người không có quyền đại diện xác lập không làm phát sinh quyền,
+    nghĩa vụ đối với Bên B (trừ các trường hợp ngoại lệ luật định).
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+acceptable: []
+negatives: []
+expect_basis_out_of_window: false

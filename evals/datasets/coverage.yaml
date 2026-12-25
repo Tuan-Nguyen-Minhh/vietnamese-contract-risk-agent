@@ -1,37 +1,4 @@
 items:
-- id: cov-clean-01-01
-  contract_id: clean-01
-  category: illegal
-  group: L1
-  rule_id: TM-301-PENALTY-CAP
-  law: 36/2005/QH11
-  article: '301'
-  number_form: null
-  near_miss: false
-  cross_doc: false
-  status: planned
-- id: cov-clean-02-01
-  contract_id: clean-02
-  category: illegal
-  group: L1
-  rule_id: BLLD-26-PROBATION-WAGE-PCT
-  law: 45/2019/QH14
-  article: '26'
-  number_form: null
-  near_miss: false
-  cross_doc: false
-  status: planned
-- id: cov-clean-03-01
-  contract_id: clean-03
-  category: illegal
-  group: L4
-  rule_id: null
-  law: 59/2020/QH14
-  article: '12'
-  number_form: null
-  near_miss: false
-  cross_doc: false
-  status: planned
 - id: cov-mb-01-01
   contract_id: mb-01
   category: illegal
@@ -141,7 +108,7 @@ items:
   number_form: space_percent
   near_miss: false
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-vay-02-01
   contract_id: vay-02
   category: illegal
@@ -152,7 +119,7 @@ items:
   number_form: words_percent
   near_miss: false
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-vay-01-02
   contract_id: vay-01
   category: illegal
@@ -163,7 +130,7 @@ items:
   number_form: null
   near_miss: true
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-ld-01-01
   contract_id: ld-01
   category: illegal
@@ -174,7 +141,7 @@ items:
   number_form: dots_money
   near_miss: false
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-ld-02-01
   contract_id: ld-02
   category: illegal
@@ -185,7 +152,7 @@ items:
   number_form: comma_percent
   near_miss: false
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-ld-01-02
   contract_id: ld-01
   category: illegal
@@ -196,7 +163,7 @@ items:
   number_form: null
   near_miss: true
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-ld-03-01
   contract_id: ld-03
   category: illegal
@@ -207,7 +174,7 @@ items:
   number_form: space_percent
   near_miss: false
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-ld-01-03
   contract_id: ld-01
   category: illegal
@@ -218,7 +185,7 @@ items:
   number_form: words_percent
   near_miss: false
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-ld-03-02
   contract_id: ld-03
   category: illegal
@@ -229,7 +196,7 @@ items:
   number_form: null
   near_miss: true
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-ld-02-02
   contract_id: ld-02
   category: illegal
@@ -240,7 +207,7 @@ items:
   number_form: dots_money
   near_miss: false
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-ld-03-03
   contract_id: ld-03
   category: illegal
@@ -251,7 +218,7 @@ items:
   number_form: comma_percent
   near_miss: false
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-ld-02-03
   contract_id: ld-02
   category: illegal
@@ -262,7 +229,7 @@ items:
   number_form: null
   near_miss: true
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-ld-01-04
   contract_id: ld-01
   category: illegal
@@ -273,7 +240,7 @@ items:
   number_form: null
   near_miss: false
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-ld-02-04
   contract_id: ld-02
   category: illegal
@@ -284,7 +251,7 @@ items:
   number_form: null
   near_miss: false
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-ld-01-05
   contract_id: ld-01
   category: illegal
@@ -295,7 +262,7 @@ items:
   number_form: null
   near_miss: true
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-tm-01-01
   contract_id: tm-01
   category: unfavorable
@@ -306,7 +273,7 @@ items:
   number_form: null
   near_miss: false
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-tm-02-01
   contract_id: tm-02
   category: unfavorable
@@ -317,7 +284,7 @@ items:
   number_form: null
   near_miss: false
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-tm-01-02
   contract_id: tm-01
   category: unfavorable
@@ -328,7 +295,7 @@ items:
   number_form: null
   near_miss: true
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-tm-03-01
   contract_id: tm-03
   category: illegal
@@ -460,7 +427,7 @@ items:
   number_form: null
   near_miss: false
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-dv-01-03
   contract_id: dv-01
   category: unfavorable
@@ -471,7 +438,7 @@ items:
   number_form: null
   near_miss: false
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-ld-03-04
   contract_id: ld-03
   category: unfavorable
@@ -482,7 +449,7 @@ items:
   number_form: null
   near_miss: false
   cross_doc: false
-  status: pending
+  status: planned
 - id: cov-tm-01-03
   contract_id: tm-01
   category: unfavorable

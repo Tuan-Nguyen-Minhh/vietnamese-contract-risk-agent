@@ -1,0 +1,110 @@
+id: vay-01
+split: dev
+kind: seeded
+contract_type: vay
+run_role: ben_mua
+signed_date: '2026-04-20'
+upload_date: '2026-12-25'
+frame:
+  kind: llm_frame
+  ref: llm_frame vay.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: ben_ban
+  name: Công ty TNHH Thử Nghiệm An Bình
+- key: B
+  role_code: ben_mua
+  name: Công ty TNHH Thử Nghiệm Bình Minh
+expected_assumptions: []
+labels:
+- id: vay-01-l1
+  category: illegal
+  group: L1
+  also_accept_groups: []
+  anchor: Lãi suất vay trong hạn là 24 %/năm tính trên dư nợ gốc thực tế kể từ ngày
+    giải ngân.
+  checklist_topic: null
+  legal_basis:
+  - law: 91/2015/QH13
+    article: '468'
+  rule_id: BLDS-468-INTEREST-CAP
+  disadvantaged: []
+  severity: critical
+  rationale: Khoản 1 Điều 468 Bộ luật Dân sự 91/2015/QH13 quy định lãi suất theo thỏa
+    thuận không được vượt quá 20%/năm của khoản tiền vay, trừ trường hợp luật khác
+    có liên quan quy định khác. Hợp đồng vay dân sự giữa hai doanh nghiệp thông thường
+    thỏa thuận lãi suất 24 %/năm là vượt mức trần này.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: vay-01-l1b
+  category: illegal
+  group: L1
+  also_accept_groups: []
+  anchor: Trường hợp Bên B chậm trả tiền lãi đến hạn, Bên B phải trả lãi đối với số
+    tiền lãi chậm trả đó với mức lãi suất chậm trả là 15%/năm.
+  checklist_topic: null
+  legal_basis:
+  - law: 91/2015/QH13
+    article: '466'
+  - law: 91/2015/QH13
+    article: '468'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Điểm a khoản 5 Điều 466 Bộ luật Dân sự 91/2015/QH13 quy định trường hợp
+    chậm trả tiền lãi trên nợ gốc thì phải trả lãi theo mức lãi suất quy định tại
+    khoản 2 Điều 468 Bộ luật này (bằng 50% mức giới hạn 20%/năm tại khoản 1 Điều 468,
+    tức 10%/năm). Điều khoản đặt lãi suất chậm trả đối với tiền lãi đến hạn là 15%/năm
+    vượt trần 10%/năm theo quy định bắt buộc.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: vay-01-b1
+  category: unfavorable
+  group: B1
+  also_accept_groups: []
+  anchor: Bên A có quyền đơn phương yêu cầu Bên B trả toàn bộ nợ gốc và lãi trước
+    hạn bất cứ lúc nào mà không cần có vi phạm từ Bên B và không cần thông báo trước,
+    trong khi Bên B muốn trả nợ trước hạn phải được Bên A đồng ý bằng văn bản và chịu
+    phí phạt trả nợ trước hạn bằng 5% số tiền trả trước.
+  checklist_topic: null
+  legal_basis: []
+  rule_id: null
+  disadvantaged:
+  - B
+  severity: medium
+  rationale: Bên A được quyền đòi lại toàn bộ nợ gốc và lãi trước hạn bất cứ lúc nào
+    không cần lý do hay báo trước, còn Bên B trả nợ trước hạn phải xin phép và chịu
+    phạt 5%, tạo sự mất cân đối bất lợi rõ rệt cho Bên B.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: vay-01-b3
+  category: unfavorable
+  group: B3
+  also_accept_groups:
+  - B1
+  anchor: Bên B chịu các chi phí phát sinh khác liên quan đến việc giải ngân, quản
+    lý và thu hồi khoản vay.
+  checklist_topic: null
+  legal_basis: []
+  rule_id: GEN-VAGUE-TERMS
+  disadvantaged:
+  - B
+  severity: low
+  rationale: Cụm "các chi phí phát sinh khác" không xác định rõ loại chi phí hay giới
+    hạn tối đa và đẩy toàn bộ gánh nặng chi phí mở sang Bên B.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+acceptable: []
+negatives:
+- anchor: lãi suất trong hạn đối với phần dư nợ gia hạn là 18%/năm
+  rule_id: BLDS-468-INTEREST-CAP
+expect_basis_out_of_window: false

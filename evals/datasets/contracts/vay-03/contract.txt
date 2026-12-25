@@ -1,0 +1,58 @@
+Hợp đồng mẫu tự soạn cho mục đích thử nghiệm. Các bên, số liệu là giả.
+
+CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+
+HỢP ĐỒNG TÍN DỤNG
+Số: 2026-TD-003
+
+Căn cứ Bộ luật Dân sự, Luật Các tổ chức tín dụng và quy định về hoạt động cho vay của tổ chức tín dụng đối với khách hàng, các bên thỏa thuận ký kết hợp đồng tín dụng như sau:
+
+BÊN CHO VAY (Bên A):
+Ngân hàng TMCP Thử Nghiệm Việt Nam
+Mã số thuế: 0000112233001
+Địa chỉ: 10 Đường Thử Nghiệm, Quận Hoàn Kiếm, Thành phố Hà Nội
+Người đại diện theo pháp luật: Phạm Văn Minh, chức vụ Tổng Giám đốc
+Điện thoại: 0000112233
+
+BÊN VAY (Bên B):
+Công ty TNHH Thử Nghiệm Bình Minh
+Mã số thuế: 0000654321001
+Địa chỉ: 200 Đường Thử Nghiệm, Quận 3, Thành phố Hồ Chí Minh
+Người đại diện giao dịch ghi tên ký hợp đồng: Lê Thị Lan, chức vụ Trưởng phòng kế toán
+Điện thoại: 0000654321
+
+Điều 1. Số tiền vay và mục đích vay
+Bên A đồng ý cấp tín dụng cho Bên B vay số tiền 2.000.000.000 đồng (hai tỷ đồng) bằng đồng Việt Nam để đầu tư dây chuyền đóng gói hàng hóa tại nhà xưởng của Bên B.
+
+Điều 2. Thời hạn vay và phương thức giải ngân
+Thời hạn cho vay là 36 tháng kể từ ngày giải ngân đầu tiên. Bên A giải ngân theo tiến độ thanh toán hợp đồng mua thiết bị của Bên B thông qua chuyển khoản trực tiếp cho nhà cung cấp theo đề nghị giải ngân hợp lệ của Bên B.
+
+Điều 3. Lãi suất vay và lãi suất quá hạn
+1. Lãi suất cho vay trong hạn là 11,5%/năm tính trên dư nợ gốc thực tế và số ngày duy trì dư nợ gốc thực tế (cơ sở tính lãi 365 ngày/năm).
+2. Trường hợp nợ gốc bị chuyển nợ quá hạn, lãi suất áp dụng đối với dư nợ gốc quá hạn là 17,25%/năm (bằng 150% lãi suất cho vay trong hạn).
+3. Bên A có quyền điều chỉnh biểu phí dịch vụ tín dụng tùy từng thời điểm mà không cần thông báo trước cho Bên B.
+
+Điều 4. Trả nợ gốc, trả lãi và trả nợ trước hạn
+Bên B trả nợ gốc định kỳ 06 tháng một lần với số tiền bằng nhau và trả lãi hằng tháng vào ngày 25. Bên B có quyền trả nợ trước hạn toàn bộ hoặc một phần sau khi thông báo trước cho Bên A 10 ngày làm việc và thanh toán phí trả nợ trước hạn theo biểu phí đã công bố tại ngày ký hợp đồng.
+
+Điều 5. Biện pháp bảo đảm
+Nghĩa vụ trả nợ của Bên B được bảo đảm bằng quyền sử dụng đất và tài sản gắn liền với đất thuộc sở hữu của Bên B theo Hợp đồng thế chấp số 2026-TC-003 được công chứng và đăng ký biện pháp bảo đảm theo quy định pháp luật.
+
+Điều 6. Quyền và nghĩa vụ của Bên A
+Bên A thực hiện giải ngân theo đúng điều kiện cấp tín dụng, kiểm tra và giám sát việc sử dụng vốn vay, tài sản bảo đảm của Bên B.
+
+Điều 7. Quyền và nghĩa vụ của Bên B
+Bên B sử dụng vốn vay đúng mục đích, cung cấp đầy đủ hồ sơ tài chính định kỳ và thực hiện đầy đủ nghĩa vụ trả nợ gốc, lãi. Bên B đồng ý để Bên A tự động thu thập, lưu trữ và chuyển giao toàn bộ dữ liệu cá nhân của cổ đông, người lao động của Bên B cho các đối tác thương mại của Bên A mà không cần sự đồng ý của chủ thể dữ liệu đó.
+
+Điều 8. Vi phạm hợp đồng và thu hồi nợ trước hạn
+Bên A không được quyền chuyển nợ quá hạn, thu hồi nợ trước hạn hoặc xử lý tài sản bảo đảm ngay cả khi Bên B vi phạm nghĩa vụ trả nợ quá 90 ngày, trừ khi có bản án có hiệu lực pháp luật của Tòa án.
+
+Điều 9. Giải quyết tranh chấp và luật áp dụng
+Hợp đồng này được điều chỉnh bởi pháp luật Việt Nam. Tranh chấp phát sinh được giải quyết bằng thương lượng; nếu không thành thì đưa ra Tòa án có thẩm quyền giải quyết.
+
+Điều 10. Điều khoản chung
+Hợp đồng được lập thành văn bản; mọi sửa đổi, bổ sung phải bằng văn bản có chữ ký của hai bên. Hợp đồng có hiệu lực kể từ ngày ký. Người ký hợp đồng bên phía Bên B là trưởng phòng kế toán của Bên B, không phải người đại diện theo pháp luật và chưa có văn bản ủy quyền của người đại diện theo pháp luật để xác lập giao dịch vay vốn này.
+
+ĐẠI DIỆN BÊN A                     ĐẠI DIỆN BÊN B
+(ký, ghi rõ họ tên, đóng dấu)       (ký, ghi rõ họ tên, đóng dấu)

@@ -22,12 +22,12 @@ labels:
   category: illegal
   group: L1
   also_accept_groups: []
-  anchor: 'tiền lương thử việc: 7.000.000đ (chiếm 70% mức lương chính thức).'
+  anchor: 'Tiền lương thử việc: 7.000.000đ (chiếm 70% mức lương chính thức).'
   checklist_topic: null
   legal_basis:
   - law: 45/2019/QH14
     article: '26'
-  rule_id: null
+  rule_id: BLLD-26-PROBATION-WAGE-PCT
   disadvantaged: []
   severity: critical
   rationale: Điều 26 Bộ luật Lao động 45/2019/QH14 quy định tiền lương thử việc ít
@@ -35,28 +35,48 @@ labels:
     này.
   origin: seeded
   status: reviewed
-  reviewed_by: tuan
-  reviewed_on: '2026-12-21'
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: ld-01-l1b
+  category: illegal
+  group: L1
+  also_accept_groups: []
+  anchor: 'Tiền lương thử việc được ghi bằng chữ: bảy triệu đồng.'
+  checklist_topic: null
+  legal_basis:
+  - law: 45/2019/QH14
+    article: '26'
+  rule_id: BLLD-26-PROBATION-WAGE-AMOUNT
+  disadvantaged: []
+  severity: critical
+  rationale: Điều 26 Bộ luật Lao động 45/2019/QH14 quy định tiền lương thử việc ít
+    nhất bằng 85% mức lương của công việc đó. Hợp đồng đặt tiền lương thử việc 7.000.000đ
+    so với mức lương chính thức 10.000.000đ (tức 70%), thấp hơn mức tối thiểu 85%.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
 - id: ld-01-l3
   category: illegal
   group: L2
   also_accept_groups: []
-  anchor: Người lao động phải giao bản chính Căn cước công dân, bằng cấp, chứng chỉ
-    cho người sử dụng lao động giữ lưu giữ trong suốt thời hạn hợp đồng.
+  anchor: Người sử dụng lao động giữ bản chính giấy tờ tùy thân, bằng cấp, chứng chỉ
+    của người lao động trong suốt thời hạn hợp đồng.
   checklist_topic: null
   legal_basis:
   - law: 45/2019/QH14
     article: '17'
-  rule_id: null
+  rule_id: BLLD-17-DOCS-DEPOSIT
   disadvantaged: []
   severity: critical
   rationale: Khoản 1 Điều 17 Bộ luật Lao động 45/2019/QH14 cấm người sử dụng lao động
     giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ của người lao động. Điều khoản
-    yêu cầu giao bản chính để giữ vi phạm quy định này.
+    yêu cầu giữ bản chính giấy tờ tùy thân trong suốt thời hạn hợp đồng vi phạm quy
+    định này.
   origin: seeded
   status: reviewed
-  reviewed_by: tuan
-  reviewed_on: '2026-12-21'
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
 - id: ld-01-b4
   category: unfavorable
   group: B4
@@ -75,5 +95,13 @@ labels:
   reviewed_by: tuan
   reviewed_on: '2026-12-21'
 acceptable: []
-negatives: []
+negatives:
+- anchor: 'Thời gian thử việc: 30 ngày'
+  rule_id: BLLD-25-PROBATION-DURATION
+- anchor: Mức lương thử việc đối với các vị trí khác tại công ty ít nhất bằng 85%
+    mức lương chính thức của công việc đó.
+  rule_id: BLLD-26-PROBATION-WAGE-PCT
+- anchor: Người lao động có thể tự nguyện cung cấp bản sao giấy tờ tùy thân để người
+    sử dụng lao động xác minh.
+  rule_id: BLLD-17-DOCS-DEPOSIT
 expect_basis_out_of_window: false

@@ -1,0 +1,113 @@
+id: tm-03
+split: holdout
+kind: seeded
+contract_type: thuong_mai
+run_role: ben_ban
+signed_date: '2026-07-15'
+upload_date: '2026-12-25'
+frame:
+  kind: llm_frame
+  ref: llm_frame thuong_mai.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: ben_ban
+  name: Công ty Cổ phần Thử Nghiệm Hải Âu
+- key: B
+  role_code: ben_mua
+  name: Công ty TNHH Thử Nghiệm Kinh Bắc
+expected_assumptions: []
+labels:
+- id: tm-03-l2
+  category: illegal
+  group: L2
+  also_accept_groups: []
+  anchor: Bên B thu thập toàn bộ thông tin định danh cá nhân của khách hàng mà không
+    cần xin sự đồng ý trước của khách hàng và được bán dữ liệu đó cho đối tác tiếp
+    thị của Bên A.
+  checklist_topic: null
+  legal_basis:
+  - law: 91/2025/QH15
+    article: '7'
+  - law: 91/2025/QH15
+    article: '11'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Việc thu thập dữ liệu cá nhân không có sự đồng ý trước của chủ thể dữ
+    liệu trái với khoản 1 Điều 11 Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15; đồng thời
+    việc bán dữ liệu cá nhân cho bên thứ ba vi phạm điều cấm tại khoản 6 Điều 7 Luật
+    91/2025/QH15 (có hiệu lực từ ngày 01/01/2026).
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tm-03-b5
+  category: unfavorable
+  group: B5
+  also_accept_groups: []
+  anchor: Khi Bên A thông báo chấm dứt hợp đồng đại lý, hợp đồng chấm dứt sau 10 ngày
+    kể từ ngày gửi thông báo và Bên B từ bỏ quyền yêu cầu khoản bồi thường cho thời
+    gian đã làm đại lý.
+  checklist_topic: null
+  legal_basis:
+  - law: 36/2005/QH11
+    article: '177'
+  rule_id: null
+  disadvantaged:
+  - B
+  severity: medium
+  rationale: Điều khoản rút ngắn thời hạn báo trước xuống còn 10 ngày (mặc định là
+    không sớm hơn 60 ngày theo khoản 1 Điều 177 Luật Thương mại 36/2005/QH11) và loại
+    bỏ quyền yêu cầu bồi thường thời gian làm đại lý theo khoản 2 Điều 177, gây bất
+    lợi lớn cho Bên B.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tm-03-l4
+  category: illegal
+  group: L4
+  also_accept_groups: []
+  anchor: Hợp đồng này do trưởng nhóm bán hàng khu vực của Bên B ký thay Giám đốc
+    mà không có văn bản ủy quyền của người đại diện theo pháp luật của Bên B.
+  checklist_topic: null
+  legal_basis:
+  - law: 59/2020/QH14
+    article: '12'
+  - law: 91/2015/QH13
+    article: '142'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Người ký bên phía Bên B không phải người đại diện theo pháp luật (khoản
+    1 Điều 12 Luật Doanh nghiệp 59/2020/QH14) và không có ủy quyền; theo Điều 142
+    Bộ luật Dân sự 91/2015/QH13, giao dịch không làm phát sinh quyền, nghĩa vụ đối
+    với Bên B trừ các trường hợp ngoại lệ luật định.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tm-03-b1
+  category: unfavorable
+  group: B1
+  also_accept_groups: []
+  anchor: Bên A phải chịu toàn bộ rủi ro hư hỏng, mất mát hàng hóa ngay cả sau khi
+    đã bàn giao vào kho riêng do Bên B quản lý, trong khi Bên B không có trách nhiệm
+    bồi thường nếu hàng hóa bị thất thoát tại kho.
+  checklist_topic: null
+  legal_basis: []
+  rule_id: null
+  disadvantaged:
+  - A
+  severity: medium
+  rationale: Bên A phải gánh rủi ro mất mát, hư hỏng hàng hóa nằm ngoài quyền kiểm
+    soát của mình trong khi Bên B được miễn trách nhiệm quản lý kho, gây mất cân đối
+    rủi ro bất lợi cho Bên A.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+acceptable: []
+negatives: []
+expect_basis_out_of_window: false

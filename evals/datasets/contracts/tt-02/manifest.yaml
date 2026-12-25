@@ -1,0 +1,109 @@
+id: tt-02
+split: dev
+kind: seeded
+contract_type: thue_tai_san
+run_role: auto
+signed_date: '2026-08-20'
+upload_date: '2026-12-25'
+frame:
+  kind: llm_frame
+  ref: llm_frame thue_tai_san.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: ben_cho_thue
+  name: Công ty Cổ phần Thử Nghiệm Nam Việt
+- key: B
+  role_code: ben_thue
+  name: Công ty TNHH Thử Nghiệm Phú Hưng
+expected_assumptions: []
+labels:
+- id: tt-02-l3
+  category: illegal
+  group: L3
+  also_accept_groups:
+  - L2
+  anchor: Tại thời điểm ký kết hợp đồng, quyền sử dụng thửa đất gắn với nhà xưởng
+    cho thuê chưa được cấp Giấy chứng nhận và đang bị kê biên để bảo đảm thi hành
+    án dân sự.
+  checklist_topic: null
+  legal_basis:
+  - law: 31/2024/QH15
+    article: '45'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Quyền sử dụng đất chưa có Giấy chứng nhận và đang bị kê biên thi hành
+    án không đủ điều kiện cho thuê theo điểm a và điểm c khoản 1 Điều 45 Luật Đất
+    đai 31/2024/QH15 (có hiệu lực từ ngày 01/01/2025).
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tt-02-l2
+  category: illegal
+  group: L2
+  also_accept_groups: []
+  anchor: Bên A không công khai hồ sơ pháp lý, tình trạng tranh chấp và diện tích
+    thực tế của bất động sản cho thuê trước khi ký kết hợp đồng và yêu cầu Bên B cam
+    kết không tra cứu thông tin tại cơ quan nhà nước.
+  checklist_topic: null
+  legal_basis:
+  - law: 29/2023/QH15
+    article: '8'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Điều khoản hợp thức hóa việc không công khai thông tin về bất động sản
+    đưa vào kinh doanh, vi phạm hành vi bị nghiêm cấm tại khoản 3 Điều 8 Luật Kinh
+    doanh bất động sản 29/2023/QH15.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tt-02-b1
+  category: unfavorable
+  group: B1
+  also_accept_groups: []
+  anchor: Khi Bên A đơn phương chấm dứt hợp đồng trước hạn không do lỗi của Bên B,
+    Bên A chỉ hoàn trả tiền đặt cọc không tính lãi và không bồi thường thiệt hại;
+    nếu Bên B chấm dứt trước hạn thì phải mất tiền đặt cọc và bồi thường thêm 6 tháng
+    tiền thuê.
+  checklist_topic: null
+  legal_basis: []
+  rule_id: null
+  disadvantaged:
+  - B
+  severity: medium
+  rationale: Hậu quả đơn phương chấm dứt trước hạn bất đối xứng nghiêm trọng giữa
+    hai bên, khi Bên A không phải bồi thường còn Bên B vừa mất tiền đặt cọc vừa phải
+    bồi thường thêm 6 tháng tiền thuê.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tt-02-b5
+  category: unfavorable
+  group: B5
+  also_accept_groups: []
+  anchor: Trường hợp Bên B chậm thanh toán tiền thuê quá 5 ngày của một kỳ duy nhất,
+    Bên A có quyền đơn phương chấm dứt hợp đồng ngay lập tức và thu hồi nhà xưởng.
+  checklist_topic: null
+  legal_basis:
+  - law: 91/2015/QH13
+    article: '481'
+  rule_id: null
+  disadvantaged:
+  - B
+  severity: medium
+  rationale: Điều khoản hạ ngưỡng cho phép chấm dứt hợp đồng xuống chỉ chậm 5 ngày
+    của một kỳ duy nhất, khắt khe hơn nhiều so với mốc mặc định không trả tiền trong
+    ba kỳ liên tiếp tại khoản 2 Điều 481 Bộ luật Dân sự 91/2015/QH13, gây bất lợi
+    cho Bên B.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+acceptable: []
+negatives: []
+expect_basis_out_of_window: false

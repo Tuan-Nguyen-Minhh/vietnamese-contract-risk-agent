@@ -1,0 +1,111 @@
+id: tt-03
+split: holdout
+kind: seeded
+contract_type: thue_tai_san
+run_role: ben_cho_thue
+signed_date: '2026-09-25'
+upload_date: '2026-12-25'
+frame:
+  kind: llm_frame
+  ref: llm_frame thue_tai_san.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: ben_cho_thue
+  name: Công ty TNHH Thử Nghiệm Quang Trung
+- key: B
+  role_code: ben_thue
+  name: Công ty Cổ phần Thử Nghiệm Sông Hồng
+expected_assumptions: []
+labels:
+- id: tt-03-l3
+  category: illegal
+  group: L3
+  also_accept_groups: []
+  anchor: Mọi tranh chấp phát sinh liên quan đến việc hoàn trả tiền đặt cọc sẽ được
+    giải quyết bằng trọng tài theo thỏa thuận miệng riêng giữa hai bên mà không cần
+    lập thành văn bản.
+  checklist_topic: null
+  legal_basis:
+  - law: 54/2010/QH12
+    article: '16'
+  - law: 54/2010/QH12
+    article: '18'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Thỏa thuận trọng tài bắt buộc phải được xác lập dưới dạng văn bản theo
+    khoản 2 Điều 16 Luật Trọng tài thương mại 54/2010/QH12; thỏa thuận miệng không
+    đáp ứng yêu cầu hình thức nên vô hiệu theo khoản 4 Điều 18 Luật 54/2010/QH12.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tt-03-l2
+  category: illegal
+  group: L2
+  also_accept_groups:
+  - L5
+  anchor: Hai bên thống nhất ghi giá thuê trên hợp đồng này bằng 30% giá thuê thực
+    tế nhằm mục đích kê khai giảm nghĩa vụ thuế; phần tiền thuê chênh lệch còn lại
+    được thanh toán riêng bằng tiền mặt ngoài sổ sách.
+  checklist_topic: null
+  legal_basis:
+  - law: 91/2015/QH13
+    article: '123'
+  - law: 91/2015/QH13
+    article: '124'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Thỏa thuận ghi giá thuê thấp hơn thực tế nhằm che giấu giao dịch thật
+    và trốn tránh nghĩa vụ thuế là giao dịch giả tạo nhằm trốn tránh nghĩa vụ với
+    bên thứ ba, vô hiệu theo Điều 123 và Điều 124 Bộ luật Dân sự 91/2015/QH13.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tt-03-b1
+  category: unfavorable
+  group: B1
+  also_accept_groups: []
+  anchor: Bên B có quyền đơn phương chấm dứt hợp đồng bất kỳ lúc nào mà chỉ cần báo
+    trước 5 ngày và được hoàn trả 100% tiền đặt cọc, trong khi Bên A không được chấm
+    dứt hợp đồng trước hạn và phải bồi thường 12 tháng tiền thuê nếu vi phạm.
+  checklist_topic: null
+  legal_basis: []
+  rule_id: null
+  disadvantaged:
+  - A
+  severity: medium
+  rationale: Điều khoản chấm dứt hợp đồng trước hạn cực kỳ bất cân xứng khi Bên B
+    được rút lui bất kỳ lúc nào với thông báo 5 ngày và nhận lại đủ cọc, còn Bên A
+    bị cấm chấm dứt và chịu mức bồi thường tới 12 tháng tiền thuê.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tt-03-b5
+  category: unfavorable
+  group: B5
+  also_accept_groups: []
+  anchor: Bên B được toàn quyền cho bên thứ ba thuê lại toàn bộ tài sản thuê mà không
+    cần thông báo hay có sự đồng ý trước của Bên A.
+  checklist_topic: null
+  legal_basis:
+  - law: 91/2015/QH13
+    article: '475'
+  rule_id: null
+  disadvantaged:
+  - A
+  severity: medium
+  rationale: Theo Điều 475 Bộ luật Dân sự 91/2015/QH13, bên thuê chỉ có quyền cho
+    thuê lại tài sản nếu được bên cho thuê đồng ý. Việc tước bỏ quyền kiểm soát và
+    chấp thuận của Bên A gây rủi ro lớn về quản lý tài sản cho Bên A.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+acceptable: []
+negatives: []
+expect_basis_out_of_window: false

@@ -1,0 +1,496 @@
+{
+  "eval_id": "2026-12-22-c8a12a",
+  "config": {
+    "parts": {
+      "contracts": [
+        "dv-01",
+        "mb-01"
+      ],
+      "corpus_hash": "0c8d7e7b156f4cbd00252eec79da7dd1a44d76ab1fbdb58519de6897b263e17d",
+      "git_sha": "f0ffb1879bd6b8d26ac2347ae848d05d9c1ad319-dirty",
+      "prompt_versions": {
+        "b1_metadata": 3,
+        "b2_plan": 2,
+        "b3_extract": 1,
+        "b3_loop": 1,
+        "b4_loop": 1,
+        "b5_critique": 1,
+        "base": 1,
+        "eval/draft_queries": 1,
+        "eval_draft_contract": 1,
+        "eval_judge": 1,
+        "qa": 1
+      },
+      "repeats": 1,
+      "routes": {
+        "b1.metadata": [
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "zai/glm-4.5-flash"
+        ],
+        "b2.plan": [
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "zai/glm-4.5-flash",
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free"
+        ],
+        "b3.extract": [
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "zai/glm-4.5-flash"
+        ],
+        "b3.loop": [
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "zai/glm-4.5-flash",
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "cohere/command-a-03-2025"
+        ],
+        "b4.loop": [
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "zai/glm-4.5-flash",
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "cohere/command-a-03-2025"
+        ],
+        "b5.critique": [
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "zai/glm-4.5-flash",
+          "cohere/command-a-03-2025",
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free"
+        ],
+        "eval.draft": [
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "zai/glm-4.5-flash",
+          "cohere/command-a-03-2025",
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free"
+        ],
+        "eval.draft_queries": [
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "zai/glm-4.5-flash"
+        ],
+        "eval.judge": [
+          "cohere/command-a-03-2025",
+          "zai/glm-4.5-flash",
+          "gemini/gemini-3-flash-preview",
+          "gemini-25/gemini-2.5-flash",
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b"
+        ],
+        "qa.loop": [
+          "groq/openai/gpt-oss-120b",
+          "groq-oss20/openai/gpt-oss-20b",
+          "zai/glm-4.5-flash",
+          "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "cohere/command-a-03-2025"
+        ]
+      },
+      "rules_hash": "cb3c16b7bcd8e041d0377978af6d5ac005127a0c17e7517800cc409865b2a325"
+    },
+    "quick": true
+  },
+  "contracts": [
+    "dv-01",
+    "mb-01"
+  ],
+  "per_group": {
+    "L1": {
+      "n_labels": 2,
+      "recall": {
+        "mean": 0.5,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      }
+    },
+    "L4": {
+      "n_labels": 1,
+      "recall": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision": {
+        "mean": null,
+        "min": null,
+        "max": null
+      }
+    },
+    "B1": {
+      "n_labels": 2,
+      "recall": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision": {
+        "mean": null,
+        "min": null,
+        "max": null
+      }
+    },
+    "B2": {
+      "n_labels": 2,
+      "recall": {
+        "mean": 0.5,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "precision": {
+        "mean": 0.5,
+        "min": 0.5,
+        "max": 0.5
+      }
+    },
+    "B4": {
+      "n_labels": 1,
+      "recall": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "precision": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      }
+    },
+    "B5": {
+      "n_labels": 1,
+      "recall": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "precision": {
+        "mean": null,
+        "min": null,
+        "max": null
+      }
+    }
+  },
+  "illegal_precision": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+  },
+  "recall_by_category": {
+    "illegal": {
+      "mean": 0.5,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "unfavorable": {
+      "mean": 0.25,
+      "min": 0.0,
+      "max": 0.5
+    }
+  },
+  "precision_by_category": {
+    "illegal": {
+      "mean": 1.0,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "unfavorable": {
+      "mean": 0.6666666666666666,
+      "min": 0.6666666666666666,
+      "max": 0.6666666666666666
+    }
+  },
+  "macro_recall": {
+    "mean": 0.3,
+    "min": 0.0,
+    "max": 0.6
+  },
+  "clean_fp_per_contract": {},
+  "negatives_hit_rate": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+  },
+  "group_mismatch_rate": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+  },
+  "recall_by_source": {
+    "rule": {
+      "mean": 0.2,
+      "min": 0.0,
+      "max": 0.4
+    },
+    "checklist": {
+      "mean": 0.1,
+      "min": 0.0,
+      "max": 0.2
+    },
+    "llm": {
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  },
+  "recall_by_contract_type": {
+    "dich_vu": {
+      "mean": 0.6,
+      "min": 0.6,
+      "max": 0.6
+    },
+    "mua_ban_hang_hoa": {
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  },
+  "stability": {
+    "all": 3,
+    "some": 0,
+    "none": 6
+  },
+  "pre_b5": {
+    "recall": {
+      "mean": 0.3,
+      "min": 0.0,
+      "max": 0.6
+    }
+  },
+  "post_b5": {
+    "recall": {
+      "mean": 0.3,
+      "min": 0.0,
+      "max": 0.6
+    }
+  },
+  "retract": {
+    "correct": 0,
+    "wrong": 0,
+    "downgrade_correct": 0,
+    "downgrade_total": 0
+  },
+  "citations": {
+    "quote_retract_rate": {
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "basis_fail_rate": {
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  },
+  "assumptions": {
+    "expected_hit": 0,
+    "unexpected": 2
+  },
+  "ops": {
+    "duration_ms": {
+      "mean": 997250.0,
+      "min": 997250.0,
+      "max": 997250.0
+    },
+    "llm_calls": {
+      "mean": 31.0,
+      "min": 31.0,
+      "max": 31.0
+    },
+    "tokens_in": {
+      "mean": 90252.0,
+      "min": 90252.0,
+      "max": 90252.0
+    },
+    "tokens_out": {
+      "mean": 10929.0,
+      "min": 10929.0,
+      "max": 10929.0
+    },
+    "incomplete_rate": {
+      "mean": 0.5,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "error_rate": {
+      "mean": 0.5,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "bm25_only": {
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  },
+  "demo_samples": {},
+  "judge": {
+    "n": 3,
+    "n_ok": 3,
+    "n_judge_error": 0,
+    "n_judge_skipped": 0,
+    "explanation_mean": 2.6666666666666665,
+    "suggestion_mean": 2.6666666666666665,
+    "distribution_by_category": {
+      "illegal": {
+        "explanation": {
+          "1": 0,
+          "2": 0,
+          "3": 1
+        },
+        "suggestion": {
+          "1": 0,
+          "2": 0,
+          "3": 1
+        }
+      },
+      "unfavorable": {
+        "explanation": {
+          "1": 0,
+          "2": 1,
+          "3": 1
+        },
+        "suggestion": {
+          "1": 0,
+          "2": 1,
+          "3": 1
+        }
+      }
+    },
+    "distribution_by_source": {
+      "rule": {
+        "explanation": {
+          "1": 0,
+          "2": 0,
+          "3": 2
+        },
+        "suggestion": {
+          "1": 0,
+          "2": 0,
+          "3": 2
+        }
+      },
+      "checklist": {
+        "explanation": {
+          "1": 0,
+          "2": 1,
+          "3": 0
+        },
+        "suggestion": {
+          "1": 0,
+          "2": 1,
+          "3": 0
+        }
+      },
+      "llm": {
+        "explanation": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "suggestion": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      }
+    },
+    "score_one_pairs": [],
+    "cost_usd": 0.0,
+    "calibration": "chưa hiệu chỉnh"
+  },
+  "retrieval": {
+    "file": "retrieval-2026-12-22.json",
+    "date": "2026-12-22",
+    "corpus_hash": "0c8d7e7b156f4cbd00252eec79da7dd1a44d76ab1fbdb58519de6897b263e17d",
+    "model": "@cf/baai/bge-m3",
+    "n_queries": 165,
+    "modes": {
+      "bm25": {
+        "syllable_bigram": {
+          "recall@5": 0.7142857142857143,
+          "recall@10": 0.7577639751552795,
+          "mrr": 0.6374642610667456,
+          "n": 165,
+          "must_not_violations": 0
+        }
+      },
+      "dense": {
+        "syllable_bigram": {
+          "recall@5": 0.8881987577639752,
+          "recall@10": 0.9565217391304348,
+          "mrr": 0.7872301094350784,
+          "n": 165,
+          "must_not_violations": 0
+        }
+      },
+      "hybrid": {
+        "syllable_bigram": {
+          "recall@5": 0.8819875776397516,
+          "recall@10": 0.9254658385093167,
+          "mrr": 0.7870255348516217,
+          "n": 165,
+          "must_not_violations": 0
+        }
+      }
+    }
+  },
+  "unmatched_labels": [
+    {
+      "id": "dv-01-b1",
+      "contract_id": "dv-01",
+      "location": "Điều 9"
+    },
+    {
+      "id": "dv-01-b5",
+      "contract_id": "dv-01",
+      "location": "Điều 7"
+    },
+    {
+      "id": "mb-01-l1",
+      "contract_id": "mb-01",
+      "location": "Điều 7, khoản 2"
+    },
+    {
+      "id": "mb-01-l4",
+      "contract_id": "mb-01",
+      "location": "Điều 11"
+    },
+    {
+      "id": "mb-01-b1",
+      "contract_id": "mb-01",
+      "location": "Điều 7, khoản 3"
+    },
+    {
+      "id": "mb-01-b2",
+      "contract_id": "mb-01",
+      "location": "checklist:luat_ap_dung"
+    }
+  ],
+  "false_positives": [
+    {
+      "id": "f3",
+      "contract_id": "dv-01",
+      "location": "Toàn hợp đồng"
+    }
+  ]
+}

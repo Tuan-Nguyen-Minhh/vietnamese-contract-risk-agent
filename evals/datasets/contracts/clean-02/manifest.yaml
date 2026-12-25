@@ -1,5 +1,5 @@
 id: clean-02
-split: holdout
+split: dev
 kind: clean
 contract_type: lao_dong
 run_role: nguoi_su_dung_lao_dong

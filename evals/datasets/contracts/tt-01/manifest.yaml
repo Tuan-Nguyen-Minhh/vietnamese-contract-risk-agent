@@ -1,0 +1,132 @@
+id: tt-01
+split: dev
+kind: seeded
+contract_type: thue_tai_san
+run_role: ben_thue
+signed_date: '2026-06-10'
+upload_date: '2026-12-25'
+frame:
+  kind: llm_frame
+  ref: llm_frame thue_tai_san.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: ben_cho_thue
+  name: Công ty TNHH Thử Nghiệm Lam Sơn
+- key: B
+  role_code: ben_thue
+  name: Công ty TNHH Thử Nghiệm Minh Khai
+expected_assumptions: []
+labels:
+- id: tt-01-l2
+  category: illegal
+  group: L2
+  also_accept_groups: []
+  anchor: Tài sản thuê là căn hộ chung cư số 05 tầng 08 tại khu nhà ở thử nghiệm và
+    được hai bên thỏa thuận sử dụng làm văn phòng giao dịch và kho chứa hàng thương
+    mại.
+  checklist_topic: null
+  legal_basis:
+  - law: 27/2023/QH15
+    article: '3'
+  - law: 91/2015/QH13
+    article: '123'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Thỏa thuận thuê căn hộ chung cư để làm văn phòng giao dịch và kho chứa
+    hàng vi phạm hành vi bị nghiêm cấm "sử dụng căn hộ chung cư vào mục đích không
+    phải để ở" tại điểm c khoản 8 Điều 3 Luật Nhà ở 27/2023/QH15 và vô hiệu theo Điều
+    123 Bộ luật Dân sự 91/2015/QH13.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tt-01-l4
+  category: illegal
+  group: L4
+  also_accept_groups: []
+  anchor: Người ký kết hợp đồng bên phía Bên A là chuyên viên quản lý tài sản của
+    Bên A, không phải người đại diện theo pháp luật và chưa có giấy ủy quyền hợp lệ
+    của Bên A.
+  checklist_topic: null
+  legal_basis:
+  - law: 59/2020/QH14
+    article: '12'
+  - law: 91/2015/QH13
+    article: '142'
+  rule_id: null
+  disadvantaged: []
+  severity: critical
+  rationale: Người ký bên phía Bên A không phải người đại diện theo pháp luật (khoản
+    1 Điều 12 Luật Doanh nghiệp 59/2020/QH14) và chưa có ủy quyền hợp lệ; theo Điều
+    142 Bộ luật Dân sự 91/2015/QH13, giao dịch không làm phát sinh quyền, nghĩa vụ
+    đối với Bên A trừ các trường hợp ngoại lệ luật định.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tt-01-b1
+  category: unfavorable
+  group: B1
+  also_accept_groups: []
+  anchor: Bên A có quyền tăng giá thuê định kỳ 20% mỗi sáu tháng mà không cần sự đồng
+    ý của Bên B; nếu Bên B từ chối tiếp tục thuê thì mất toàn bộ khoản tiền đặt cọc
+    60.000.000 đ (sáu mươi triệu đồng).
+  checklist_topic: null
+  legal_basis: []
+  rule_id: null
+  disadvantaged:
+  - B
+  severity: medium
+  rationale: Bên A được đơn phương tăng giá thuê rất cao (20% mỗi 6 tháng) kèm chế
+    tài tịch thu toàn bộ tiền đặt cọc 60.000.000 đ nếu Bên B từ chối, tạo quyền đơn
+    phương bất cân xứng và rủi ro tài chính lớn cho Bên B.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tt-01-b3
+  category: unfavorable
+  group: B3
+  also_accept_groups: []
+  anchor: Bên B phải thanh toán thêm các chi phí phát sinh khác liên quan đến việc
+    vận hành mặt bằng thuê theo thông báo của Bên A.
+  checklist_topic: null
+  legal_basis: []
+  rule_id: GEN-VAGUE-TERMS
+  disadvantaged:
+  - B
+  severity: low
+  rationale: Cụm từ "các chi phí phát sinh khác" không liệt kê danh mục, đơn giá hay
+    giới hạn tối đa, gây bất lợi và dễ dẫn đến tranh chấp cho Bên B.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tt-01-b5
+  category: unfavorable
+  group: B5
+  also_accept_groups: []
+  anchor: Bên B tự chịu toàn bộ chi phí sửa chữa kết cấu chính, hệ thống điện nước
+    âm tường và các hư hỏng lớn của tài sản thuê dù không do lỗi của Bên B; Bên A
+    được miễn trừ hoàn toàn nghĩa vụ sửa chữa lớn.
+  checklist_topic: null
+  legal_basis:
+  - law: 91/2015/QH13
+    article: '477'
+  rule_id: null
+  disadvantaged:
+  - B
+  severity: medium
+  rationale: Theo khoản 1 Điều 477 Bộ luật Dân sự 91/2015/QH13, bên cho thuê có nghĩa
+    vụ sửa chữa hư hỏng, khuyết tật của tài sản thuê (trừ hư hỏng nhỏ). Điều khoản
+    miễn trừ hoàn toàn nghĩa vụ này và đẩy cả sửa chữa kết cấu chính sang Bên B là
+    bất lợi cho Bên B.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+acceptable: []
+negatives: []
+expect_basis_out_of_window: false

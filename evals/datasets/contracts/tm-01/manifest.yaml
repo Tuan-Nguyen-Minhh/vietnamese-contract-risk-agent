@@ -1,0 +1,103 @@
+id: tm-01
+split: dev
+kind: seeded
+contract_type: thuong_mai
+run_role: ben_mua
+signed_date: '2026-04-10'
+upload_date: '2026-12-25'
+frame:
+  kind: llm_frame
+  ref: llm_frame thuong_mai.txt; xem frames/SOURCES.md
+  url: null
+parties:
+- key: A
+  role_code: ben_ban
+  name: Công ty TNHH Thử Nghiệm An Bình
+- key: B
+  role_code: ben_mua
+  name: Công ty TNHH Thử Nghiệm Bình Minh
+expected_assumptions: []
+labels:
+- id: tm-01-b5
+  category: unfavorable
+  group: B5
+  also_accept_groups: []
+  anchor: Thời hạn khiếu nại về số lượng hàng hóa là 15 ngày kể từ ngày giao hàng.
+  checklist_topic: null
+  legal_basis:
+  - law: 36/2005/QH11
+    article: '318'
+  rule_id: TM-318-SHORT-CLAIM-PERIOD
+  disadvantaged:
+  - B
+  severity: low
+  rationale: Thời hạn khiếu nại về số lượng hàng hóa chỉ 15 ngày ngắn hơn mốc mặc
+    định 3 tháng quy định tại khoản 1 Điều 318 Luật Thương mại 36/2005/QH11, gây bất
+    lợi cho bên đại lý (Bên B) khi phát hiện thiếu hụt hàng hóa.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tm-01-b3
+  category: unfavorable
+  group: B3
+  also_accept_groups: []
+  anchor: Bên A thanh toán thù lao đại lý cho Bên B trong thời gian hợp lý kể từ ngày
+    hai bên đối soát doanh số.
+  checklist_topic: null
+  legal_basis: []
+  rule_id: GEN-VAGUE-TERMS
+  disadvantaged:
+  - B
+  severity: low
+  rationale: Cụm từ "trong thời gian hợp lý" không xác định mốc ngày thanh toán cụ
+    thể, dễ gây tranh chấp và bất lợi cho Bên B khi đòi thanh toán thù lao đại lý.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tm-01-l1
+  category: illegal
+  group: L1
+  also_accept_groups: []
+  anchor: Bên vi phạm nghĩa vụ giao hàng hoặc thanh toán phải chịu phạt vi phạm bằng
+    12% giá trị phần nghĩa vụ hợp đồng bị vi phạm.
+  checklist_topic: null
+  legal_basis:
+  - law: 36/2005/QH11
+    article: '301'
+  rule_id: TM-301-PENALTY-CAP
+  disadvantaged: []
+  severity: critical
+  rationale: Mức phạt vi phạm 12% vượt quá trần tối đa 8% giá trị phần nghĩa vụ hợp
+    đồng bị vi phạm theo Điều 301 Luật Thương mại 36/2005/QH11.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+- id: tm-01-b1
+  category: unfavorable
+  group: B1
+  also_accept_groups: []
+  anchor: Bên A có quyền đơn phương chấm dứt hợp đồng bất kỳ lúc nào mà không cần
+    thông báo trước và không phải bồi thường; Bên B chỉ được chấm dứt hợp đồng nếu
+    báo trước bằng văn bản ít nhất 90 ngày và phải chịu toàn bộ chi phí thu hồi hàng
+    hóa.
+  checklist_topic: null
+  legal_basis: []
+  rule_id: null
+  disadvantaged:
+  - B
+  severity: medium
+  rationale: Điều khoản chấm dứt hợp đồng bất đối xứng nghiêm trọng khi Bên A được
+    chấm dứt ngay không cần báo trước và không bồi thường, còn Bên B phải báo trước
+    90 ngày và chịu toàn bộ chi phí thu hồi hàng hóa.
+  origin: seeded
+  status: reviewed
+  reviewed_by: auto-neon-high
+  reviewed_on: '2026-12-25'
+acceptable: []
+negatives:
+- anchor: Thời hạn khiếu nại về chất lượng hàng hóa là 90 ngày kể từ ngày giao hàng.
+  rule_id: TM-318-SHORT-CLAIM-PERIOD
+expect_basis_out_of_window: false

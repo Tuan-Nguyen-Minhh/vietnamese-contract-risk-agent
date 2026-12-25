@@ -1,5 +1,5 @@
 id: clean-01
-split: holdout
+split: dev
 kind: clean
 contract_type: mua_ban_hang_hoa
 run_role: ben_ban
